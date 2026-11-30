@@ -816,7 +816,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v3.2 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v3.3 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -833,8 +833,8 @@
     </section>
 
     <div class="bl-seg" id="blSeg" role="tablist" aria-label="Rubrique">
-      <button type="button" role="tab" data-bl="feeds" aria-selected="true">Biberons</button>
-      <button type="button" role="tab" data-bl="sleep" aria-selected="false">Sommeil</button>
+      <button type="button" role="tab" data-bl="sleep" aria-selected="true">Sommeil</button>
+      <button type="button" role="tab" data-bl="feeds" aria-selected="false">Biberons</button>
       <button type="button" role="tab" data-bl="care" aria-selected="false">Santé</button>
     </div>
 
@@ -1728,11 +1728,11 @@
   }
 
   /* ---------- Bilan : vue d'ensemble et rubriques ---------- */
-  var blTab = "feeds";
-  try { var _b = localStorage.getItem("carnet-biberons:bl"); if (_b === "sleep" || _b === "care") blTab = _b; } catch (e) { /* ignoré */ }
+  var blTab = "sleep";
+  try { var _b = localStorage.getItem("carnet-biberons:bl2"); if (_b === "feeds" || _b === "care") blTab = _b; } catch (e) { /* ignoré */ }
   function showBl(t) {
     blTab = t;
-    try { localStorage.setItem("carnet-biberons:bl", t); } catch (e) { /* ignoré */ }
+    try { localStorage.setItem("carnet-biberons:bl2", t); } catch (e) { /* ignoré */ }
     ["feeds", "sleep", "care"].forEach(function (k) { $("bl-" + k).hidden = k !== t; });
     document.querySelectorAll("[data-bl]").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-bl") === t ? "true" : "false"); });
   }
@@ -1742,8 +1742,8 @@
     var tmax = temps.length ? Math.max.apply(null, temps.map(function (e) { return e.temp; })) : null;
     var oldestEv = state.events.length ? midnight(state.events[state.events.length - 1].ts).getTime() : t0, days = Math.max(1, Math.round((Math.min(t1, midnight(Date.now()).getTime() + DAY) - Math.max(t0, oldestEv)) / DAY));
     var cards = [
-      ["feeds", "Biberons", st.feeds.length ? nf.format(Math.round(st.avgMl)) + "<small>ml/j</small>" : "—", st.feeds.length ? (Math.round(st.avgN * 10) / 10).toString().replace(".", ",") + " par jour" : "rien de noté"],
       ["sleep", "Sommeil", SLX ? fmtDur(SLX.avgTot).replace(" h ", "h") : "—", SLX ? "par 24 h en moyenne" : "rien de noté"],
+      ["feeds", "Biberons", st.feeds.length ? nf.format(Math.round(st.avgMl)) + "<small>ml/j</small>" : "—", st.feeds.length ? (Math.round(st.avgN * 10) / 10).toString().replace(".", ",") + " par jour" : "rien de noté"],
       ["care", "Santé", ev.length ? (Math.round(poops / days * 10) / 10).toString().replace(".", ",") + "<small>caca/j</small>" : "—", tmax !== null ? "max " + fmtTemp(tmax) : (ev.length ? "pas de fièvre notée" : "rien de noté")]
     ];
     $("blOv").innerHTML = cards.map(function (c) {
