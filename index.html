@@ -394,7 +394,7 @@
 
   .add, .hero, .tile,
   section[aria-labelledby="todayTitle"], section[aria-labelledby="goalTitle"],
-  section[aria-labelledby="weekTitle"], section[aria-labelledby="planTitle"], section[aria-labelledby="logTitle"] {
+  section.bl-feedwk, section[aria-labelledby="planTitle"], section[aria-labelledby="logTitle"] {
     background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 100%, #fff 0%), color-mix(in srgb, var(--surface) 94%, var(--accent) 6%));
     border: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
     border-radius: 26px;
@@ -405,7 +405,7 @@
       0 28px 50px -28px var(--sh);
   }
   section[aria-labelledby="todayTitle"], section[aria-labelledby="goalTitle"],
-  section[aria-labelledby="weekTitle"], section[aria-labelledby="planTitle"], section[aria-labelledby="logTitle"] { padding: 22px 18px 20px; }
+  section.bl-feedwk, section[aria-labelledby="planTitle"], section[aria-labelledby="logTitle"] { padding: 22px 18px 20px; }
   .tile { border-radius: 20px; box-shadow: inset 0 1px 0 rgba(255,255,255,var(--hi)), 0 10px 24px -16px var(--sh); }
   .chart .val { stroke: var(--surface); }
   .hero {
@@ -694,6 +694,44 @@
   section[aria-labelledby="slStatsTitle"] { background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface) 92%, #5B6BB5 8%)); border: 1px solid color-mix(in srgb, var(--line) 65%, transparent); }
 .jp-sig{text-align:center;margin:26px 0 4px;font:500 10px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.06em;opacity:.42;font-style:normal;text-transform:none}
 .jp-sig b{display:block;font-weight:800;font-size:11px;letter-spacing:.32em;text-transform:uppercase}
+
+  /* Bilan réorganisé */
+  .bl-top { padding: 20px 18px 18px; border-radius: 26px; border: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+    background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface) 94%, var(--accent) 6%)); box-shadow: inset 0 1px 0 rgba(255,255,255,var(--hi)), 0 8px 16px -10px color-mix(in srgb, var(--sh) 55%, transparent); }
+  .bl-ov { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .bl-card { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 10px 11px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); background: color-mix(in srgb, var(--surface) 70%, transparent); text-align: left; min-width: 0; color: inherit; }
+  .bl-card .k { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+  .bl-card .k i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .bl-card.sleep .k i { background: #5B6BB5; } .bl-card.care .k i { background: #D9672E; }
+  .bl-card .v { font: 700 20px/1.15 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bl-card .v small { font: 500 11.5px var(--font-body); color: var(--muted); margin-left: 2px; }
+  .bl-card .d { font-size: 11.5px; color: var(--muted); line-height: 1.25; }
+  .bl-card[aria-selected="true"] { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .bl-seg { position: sticky; top: calc(env(safe-area-inset-top) + 8px); z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 16px; margin: -12px 0 -14px;
+    background: color-mix(in srgb, var(--surface) 82%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); box-shadow: 0 8px 20px -14px var(--sh); }
+  .bl-seg button { min-height: 40px; border: 0; border-radius: 12px; background: none; font-weight: 600; font-size: 14.5px; color: var(--muted); }
+  .bl-seg button[aria-selected="true"] { background: var(--accent); color: #fff; box-shadow: 0 6px 14px -8px var(--accent); }
+  .bl-pane { display: flex; flex-direction: column; gap: 30px; }
+  .bl-pane[hidden] { display: none; }
+  #slLab, #careLab { display: none; }
+  section[aria-labelledby="slAdvTitle"] { padding: 22px 18px 20px; border-radius: 26px; border: 1px solid color-mix(in srgb, var(--line) 65%, transparent); background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface) 92%, #5B6BB5 8%)); }
+  section[aria-labelledby="slAdvTitle"] h2::before { content: ""; display: inline-block; width: 6px; height: .8em; margin-right: 10px; border-radius: 3px; vertical-align: -0.05em; background: linear-gradient(180deg, #8C9BE0, #4B5AA8); }
+  .advs { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-direction: column; gap: 10px; }
+  .adv { padding: 13px 14px 12px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); background: color-mix(in srgb, var(--surface) 75%, transparent); border-left: 4px solid var(--accent); }
+  .adv.try { border-left-color: #E3A43A; } .adv.watch { border-left-color: var(--peach); } .adv.info { border-left-color: #7F8FD8; }
+  .adv-tag { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+  .adv.try .adv-tag { background: rgba(227,164,58,.16); color: #A66E0F; } .adv.watch .adv-tag { background: color-mix(in srgb, var(--peach) 16%, transparent); color: var(--peach); } .adv.info .adv-tag { background: rgba(127,143,216,.16); color: #4B5AA8; }
+  .adv > b { display: block; margin-top: 7px; font: 700 16px/1.3 var(--font-display); }
+  .adv > p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.45; }
+  .adv ul { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 14px; line-height: 1.4; color: color-mix(in srgb, var(--ink) 82%, transparent); }
+  .sl-plan { list-style: none; padding: 0; margin: 12px 0 0; position: relative; }
+  .sl-plan::before { content: ""; position: absolute; left: 70px; top: 10px; bottom: 10px; width: 2px; background: color-mix(in srgb, #7F8FD8 35%, transparent); border-radius: 1px; }
+  .sl-plan li { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 26px; padding: 6px 0; position: relative; }
+  .sl-plan li::after { content: ""; position: absolute; left: 66px; width: 10px; height: 10px; border-radius: 50%; background: #A9B5F0; box-shadow: 0 0 0 3px var(--surface); }
+  .sl-plan li:first-child::after { background: #F0B44C; } .sl-plan li.bed::after { background: #3F4C99; }
+  .sl-plan time { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 14.5px; text-align: left; }
+  .sl-plan span { padding-left: 4px; font-size: 14.5px; }
+  section[aria-labelledby="slStatsTitle"], section[aria-labelledby="careStatsTitle"] { padding: 22px 18px 20px; border-radius: 26px; }
 </style>
 </head>
 <body>
@@ -778,11 +816,29 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v3.1 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v3.2 — Developed by J.P</p>
     </footer>
   </div>
 
   <div class="tabpanel" id="tab-goal" role="tabpanel" aria-labelledby="tabbtn-goal" hidden>
+    <section class="bl-top" aria-labelledby="weekTitle">
+      <div class="wk-head">
+        <div><h2 id="weekTitle">7 derniers jours</h2><p class="wk-lab" id="wkLab"></p></div>
+        <div class="wk-nav">
+          <button class="navbtn" type="button" id="wkPrev" aria-label="Semaine précédente">‹</button>
+          <button class="navbtn" type="button" id="wkNext" aria-label="Semaine suivante">›</button>
+        </div>
+      </div>
+      <div class="bl-ov" id="blOv" role="tablist" aria-label="Rubriques du bilan"></div>
+    </section>
+
+    <div class="bl-seg" id="blSeg" role="tablist" aria-label="Rubrique">
+      <button type="button" role="tab" data-bl="feeds" aria-selected="true">Biberons</button>
+      <button type="button" role="tab" data-bl="sleep" aria-selected="false">Sommeil</button>
+      <button type="button" role="tab" data-bl="care" aria-selected="false">Santé</button>
+    </div>
+
+    <div class="bl-pane" id="bl-feeds">
     <section aria-labelledby="goalTitle">
       <div class="sec-head">
         <div>
@@ -796,14 +852,8 @@
       <ul class="facts" id="goalFacts"></ul>
     </section>
 
-    <section aria-labelledby="weekTitle">
-      <div class="wk-head">
-        <div><h2 id="weekTitle">7 derniers jours</h2><p class="wk-lab" id="wkLab"></p></div>
-        <div class="wk-nav">
-          <button class="navbtn" type="button" id="wkPrev" aria-label="Semaine précédente">‹</button>
-          <button class="navbtn" type="button" id="wkNext" aria-label="Semaine suivante">›</button>
-        </div>
-      </div>
+    <section aria-labelledby="feedWkTitle" class="bl-feedwk">
+      <div class="wk-head"><div><h2 id="feedWkTitle">Biberons de la semaine</h2></div></div>
       <div id="chart"></div>
       <p class="sub" id="dayHint">Touche un jour du graphique pour voir ses biberons.</p>
       <div id="dayDetail" aria-live="polite"></div>
@@ -821,15 +871,26 @@
       </div>
     </section>
 
+    </div>
+
+    <div class="bl-pane" id="bl-sleep" hidden>
     <section aria-labelledby="slStatsTitle">
       <div class="wk-head"><div><h2 id="slStatsTitle">Sommeil</h2><p class="wk-lab" id="slLab"></p></div></div>
       <div id="slStats"></div>
     </section>
 
+    <section aria-labelledby="slAdvTitle">
+      <h2 id="slAdvTitle">Conseils sommeil</h2>
+      <div id="slAdvice"></div>
+    </section>
+    </div>
+
+    <div class="bl-pane" id="bl-care" hidden>
     <section aria-labelledby="careStatsTitle">
       <div class="wk-head"><div><h2 id="careStatsTitle">Santé et couches</h2><p class="wk-lab" id="careLab"></p></div></div>
       <div id="careStats"></div>
     </section>
+    </div>
   </div>
 
   <div class="tabpanel" id="tab-plan" role="tabpanel" aria-labelledby="tabbtn-plan" hidden>
@@ -1665,6 +1726,31 @@
     return '<div class="day"><div class="day-head"><h3>' + title + '</h3><p>' + nf.format(sum) + ' ml · ' + list.length + (list.length > 1 ? " biberons" : " biberon") + '</p></div>' + stripHTML(list.map(function (it) { return it.f; })) + '<ul class="entries">' +
       list.map(function (it) { return entryHTML(it.f, it.prev); }).join("") + '</ul></div>';
   }
+
+  /* ---------- Bilan : vue d'ensemble et rubriques ---------- */
+  var blTab = "feeds";
+  try { var _b = localStorage.getItem("carnet-biberons:bl"); if (_b === "sleep" || _b === "care") blTab = _b; } catch (e) { /* ignoré */ }
+  function showBl(t) {
+    blTab = t;
+    try { localStorage.setItem("carnet-biberons:bl", t); } catch (e) { /* ignoré */ }
+    ["feeds", "sleep", "care"].forEach(function (k) { $("bl-" + k).hidden = k !== t; });
+    document.querySelectorAll("[data-bl]").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-bl") === t ? "true" : "false"); });
+  }
+  function renderBlOverview() {
+    var st = windowStats(weekOff), r = windowRange(weekOff), t0 = r.a.getTime(), t1 = r.b.getTime();
+    var ev = state.events.filter(function (e) { return e.ts >= t0 && e.ts < t1; }), poops = ev.filter(function (e) { return e.kind === "poop"; }).length, temps = ev.filter(function (e) { return e.temp !== null; });
+    var tmax = temps.length ? Math.max.apply(null, temps.map(function (e) { return e.temp; })) : null;
+    var oldestEv = state.events.length ? midnight(state.events[state.events.length - 1].ts).getTime() : t0, days = Math.max(1, Math.round((Math.min(t1, midnight(Date.now()).getTime() + DAY) - Math.max(t0, oldestEv)) / DAY));
+    var cards = [
+      ["feeds", "Biberons", st.feeds.length ? nf.format(Math.round(st.avgMl)) + "<small>ml/j</small>" : "—", st.feeds.length ? (Math.round(st.avgN * 10) / 10).toString().replace(".", ",") + " par jour" : "rien de noté"],
+      ["sleep", "Sommeil", SLX ? fmtDur(SLX.avgTot).replace(" h ", "h") : "—", SLX ? "par 24 h en moyenne" : "rien de noté"],
+      ["care", "Santé", ev.length ? (Math.round(poops / days * 10) / 10).toString().replace(".", ",") + "<small>caca/j</small>" : "—", tmax !== null ? "max " + fmtTemp(tmax) : (ev.length ? "pas de fièvre notée" : "rien de noté")]
+    ];
+    $("blOv").innerHTML = cards.map(function (c) {
+      return '<button type="button" role="tab" class="bl-card ' + c[0] + '" data-bl="' + c[0] + '" aria-selected="' + (blTab === c[0]) + '"><span class="k"><i></i>' + c[1] + '</span><span class="v">' + c[2] + '</span><span class="d">' + c[3] + '</span></button>';
+    }).join("");
+  }
+  function renderBilan() { renderChart(); renderSleepStats(); renderCareStats(); renderBlOverview(); }
   function renderChart() {
     var pl = planFor(cur()), now = new Date(), days = [], i, map = {};
     for (i = 6; i >= 0; i--) {
@@ -1704,7 +1790,7 @@
     var oldest = state.feeds.length ? state.feeds[state.feeds.length - 1].ts : Infinity;
     $("wkPrev").disabled = !(oldest < days[0].d.getTime());
     $("wkNext").disabled = weekOff === 0;
-    $("weekTitle").textContent = weekOff === 0 ? "7 derniers jours" : (weekOff === 1 ? "Semaine précédente" : "Il y a " + weekOff + " semaines");
+    $("weekTitle").textContent = weekOff === 0 ? "Bilan des 7 derniers jours" : (weekOff === 1 ? "Semaine précédente" : "Il y a " + weekOff + " semaines");
     $("wkLab").textContent = "du " + fmtDate(days[0].d) + " au " + fmtDate(days[6].d);
     renderStats();
  $("dayDetail").innerHTML = selDay ? dayDetailHTML(selDay) : "";
@@ -1797,7 +1883,7 @@
   }
 
   function render() {
-    computePeople(); renderHead(); renderHero(); renderToday(); renderGoal(); renderChart(); renderHistory(); renderSleep(); renderCare(); renderSleepStats(); renderCareStats(); renderPlan(); renderFoot(); renderMot(); updateQtyUI(); checkFete();
+    computePeople(); renderHead(); renderHero(); renderToday(); renderGoal(); renderChart(); renderHistory(); renderSleep(); renderCare(); renderSleepStats(); renderCareStats(); renderBlOverview(); renderPlan(); renderFoot(); renderMot(); updateQtyUI(); checkFete();
   }
 
   /* ---------- Santé et couches : Doliprane, température, caca ---------- */
@@ -2156,7 +2242,7 @@
     var r = windowRange(weekOff), t0 = r.a.getTime(), t1 = r.b.getTime(), now = Date.now(), i;
     $("slLab").textContent = $("wkLab").textContent;
     var list = state.sleeps.filter(function (s) { return sEnd(s) > t0 && s.start < t1; });
-    if (!list.length) { $("slStats").innerHTML = '<p class="sub">Aucun sommeil noté sur cette période. Utilise « Il s\'endort » sur la 1re page : l\'analyse apparaît ici.</p>'; return; }
+    if (!list.length) { SLX = null; $("slStats").innerHTML = '<p class="sub">Aucun sommeil noté sur cette période. Utilise « Il s\'endort » sur la 1re page : l\'analyse apparaît ici.</p>'; $("slAdvice").innerHTML = '<p class="sub">Les conseils apparaîtront dès que quelques sommeils seront notés.</p>'; return; }
     var days = [];
     for (i = 0; i < 7; i++) { var d = new Date(r.a.getFullYear(), r.a.getMonth(), r.a.getDate() + i); days.push({ d: d, a: d.getTime(), b: d.getTime() + DAY, tot: 0, nap: 0, napN: 0 }); }
     list.forEach(function (s) {
@@ -2166,7 +2252,7 @@
       });
     });
     var oldest = state.sleeps.length ? midnight(state.sleeps[state.sleeps.length - 1].start).getTime() : t0;
-    var full = days.filter(function (x) { return x.b <= now && x.a >= oldest && x.tot > 0; });
+    var full = days.filter(function (x) { return x.b <= now && x.a > oldest && x.tot > 0; });
     var base = full.length ? full : days.filter(function (x) { return x.tot > 0; });
     var avgTot = base.reduce(function (t, x) { return t + x.tot; }, 0) / base.length, avgNap = base.reduce(function (t, x) { return t + x.nap; }, 0) / base.length, avgNapN = base.reduce(function (t, x) { return t + x.napN; }, 0) / base.length;
     var nights = list.filter(function (s) { return isNight(s) && s.end !== null; }), longest = nights.concat(list.filter(function (s) { return s.end !== null; })).reduce(function (m, s) { return !m || s.end - s.start > m.end - m.start ? s : m; }, null);
@@ -2200,19 +2286,127 @@
     var tick = ""; [0, 6, 12, 18, 24].forEach(function (h) { tick += '<span style="left:' + (h / 24 * 100) + '%">' + h + ' h</span>'; });
     html += '<div class="sect"><h3>Frise du sommeil</h3><div class="sl-week">' + rows + '<div class="sl-row"><span class="dl"></span><div class="sl-ticks">' + tick + '</div><span class="tt"></span></div></div>' +
       '<p class="sub legend2"><span class="lg nt"></span>Nuit <span class="lg np"></span>Sieste</p></div>';
-    /* Lecture */
-    var ins = [], avgH = avgTot / 3600000;
-    ins.push("En moyenne " + fmtDur(avgTot) + " de sommeil par 24 h" + (base.length < 7 ? " (sur " + base.length + " jour" + (base.length > 1 ? "s" : "") + ")" : "") + ". " +
-      (avgH < need[0] - 1 ? "C'est sous le repère de " + need[0] + " à " + need[1] + " h pour son âge : peut-être des sommeils pas tous notés, ou des journées agitées." :
-        avgH > need[1] + 1 ? "C'est au-dessus du repère de " + need[0] + " à " + need[1] + " h pour son âge." : "C'est dans le repère de " + need[0] + " à " + need[1] + " h pour son âge."));
-    if (bedT.length >= 2) ins.push("Coucher le soir vers " + clock(median(bedT)) + (upT.length >= 2 ? ", réveil du matin vers " + clock(median(upT)) : "") + ".");
-    var wakes = Object.keys(nightGroups).map(function (k) { return nightGroups[k].length - 1; });
-    if (wakes.length >= 2) ins.push("Réveils la nuit : " + (Math.round(wakes.reduce(function (t, x) { return t + x; }, 0) / wakes.length * 10) / 10).toString().replace(".", ",") + " par nuit en moyenne.");
-    var ws = wakeSamples(), wr = wakeRange(ageParts(cur().birthDate, now).months);
-    if (ws.length >= 3) ins.push("Entre deux sommeils de journée, il reste éveillé " + fmtDur(median(ws) * 60000) + " en général (repère pour son âge : " + fmtDur(wr[0] * 60000) + " à " + fmtDur(wr[1] * 60000) + ").");
-    html += '<div class="sect"><h3>Ce qu\'on en tire</h3><ul class="insights">' + ins.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + '</ul><p class="sub">Repères indicatifs : chaque bébé a son rythme. En cas de doute, parles-en à ton médecin.</p></div>';
+    /* Conseils détaillés, à partir des données de la période */
+    $("slAdvice").innerHTML = sleepAdviceHTML({ list: list, base: base, avgTot: avgTot, avgNapN: avgNapN, need: need, nightGroups: nightGroups, bedT: bedT, upT: upT, t0: t0, t1: t1, now: now });
+    SLX = { avgTot: avgTot, n: list.length };
     $("slStats").innerHTML = html;
   }
+  var SLX = null;
+  /* Repères indicatifs du nombre de siestes selon l'âge */
+  function napRange(m) { return m < 3 ? [4, 6] : m < 6 ? [3, 4] : m < 9 ? [2, 3] : m < 15 ? [2, 2] : m < 18 ? [1, 2] : [1, 1]; }
+  function spread(a) { if (a.length < 2) return 0; var md = median(a); return median(a.map(function (x) { return Math.abs(x - md); })); }
+  function clk(m) { m = Math.round(m); m = ((m % 1440) + 1440) % 1440; return Math.floor(m / 60) + " h " + pad(m % 60); }
+  function sleepAdviceHTML(c) {
+    var months = ageParts(cur().birthDate, c.now).months, wr = wakeRange(months), nr = napRange(months), name = cur().name || "Bébé", A = [];
+    function add(lvl, title, obs, tips) { A.push({ lvl: lvl, title: title, obs: obs, tips: tips || [] }); }
+    var done = c.list.filter(function (s) { return s.end !== null; }).sort(function (a, b) { return a.start - b.start; });
+    var naps = done.filter(function (s) { return !isNight(s); });
+    /* éveils de journée dans la période */
+    var ws = [];
+    for (var i = 1; i < done.length; i++) {
+      var p = done[i - 1], n = done[i], g = n.start - p.end, h = new Date(p.end).getHours();
+      if (h >= 6 && h < 20 && g >= 20 * 60000 && g <= 6 * 3600000) ws.push(g / 60000);
+    }
+    /* dernier éveil avant la nuit */
+    var lastWW = [];
+    Object.keys(c.nightGroups).forEach(function (k) {
+      var bed = c.nightGroups[k].slice().sort(function (a, b) { return a.start - b.start; })[0], prev = null;
+      done.forEach(function (s) { if (s.end <= bed.start && bed.start - s.end < 8 * 3600000 && !isNight(s)) prev = s; });
+      if (prev) lastWW.push((bed.start - prev.end) / 60000);
+    });
+    var avgH = c.avgTot / 3600000, dayN = c.base.length;
+    if (dayN < 3 || done.length < 6) add("info", "Encore peu de données", "Seulement " + done.length + " sommeil" + (done.length > 1 ? "s" : "") + " noté" + (done.length > 1 ? "s" : "") + " sur la période : les conseils seront plus précis au fil des jours.", ["Note chaque sieste et la nuit avec « Il s'endort » et « Il se réveille », même les petites siestes en poussette ou en voiture."]);
+    /* 1. Total sur 24 h */
+    if (dayN) {
+      if (avgH < c.need[0] - 0.75) add("watch", "Un peu moins de sommeil que le repère", fmtDur(c.avgTot) + " par 24 h en moyenne, pour un repère de " + c.need[0] + " à " + c.need[1] + " h à son âge.", ["Vérifie d'abord que toutes les siestes sont notées : une sieste oubliée fait vite baisser le total.", "Avance le coucher du soir de 15 à 30 min pendant quelques jours.", "Propose la sieste dès les premiers signes de fatigue plutôt que d'attendre qu'il pleure."]);
+      else if (avgH > c.need[1] + 1) add("info", "Beaucoup de sommeil", fmtDur(c.avgTot) + " par 24 h en moyenne, au-dessus du repère de " + c.need[0] + " à " + c.need[1] + " h.", ["Rien d'inquiétant s'il est éveillé et tonique le reste du temps. Si tu le trouves inhabituellement mou ou difficile à réveiller, parles-en à ton médecin."]);
+      else add("ok", "Bonne quantité de sommeil", fmtDur(c.avgTot) + " par 24 h en moyenne, dans le repère de " + c.need[0] + " à " + c.need[1] + " h pour " + (months < 1 ? "un nouveau-né" : months + " mois") + ".");
+    }
+    /* 2. Fenêtres d'éveil */
+    if (ws.length >= 3) {
+      var mw = median(ws);
+      if (mw > wr[1] + 10) add("try", "Il reste éveillé un peu longtemps", "Entre deux sommeils, " + name + " reste éveillé " + fmtDur(mw * 60000) + " en général, alors que le repère est de " + fmtDur(wr[0] * 60000) + " à " + fmtDur(wr[1] * 60000) + ". Un bébé trop fatigué pleure davantage et s'endort plus difficilement.", ["Vise une mise au lit vers " + fmtDur(wr[1] * 60000) + " après le réveil, en lançant le rituel 10 à 15 min avant.", "Guette les signes de fatigue : il se frotte les yeux, bâille, fixe dans le vide, devient grognon.", "Utilise la prévision de la carte Sommeil : couche-le quand la barre passe dans la zone dorée."]);
+      else if (mw < wr[0] - 10) add("try", "Éveils plutôt courts", "Il se rendort après " + fmtDur(mw * 60000) + " d'éveil en général (repère : " + fmtDur(wr[0] * 60000) + " à " + fmtDur(wr[1] * 60000) + ").", ["S'il a du mal à s'endormir ou fait des siestes très courtes, essaie d'allonger l'éveil de 10 à 15 min avec un moment calme (tapis d'éveil, sortie à la lumière du jour)."]);
+      else add("ok", "Rythme éveil-sommeil adapté", "Il reste éveillé " + fmtDur(mw * 60000) + " en général entre deux sommeils, dans le repère de " + fmtDur(wr[0] * 60000) + " à " + fmtDur(wr[1] * 60000) + ".");
+    }
+    /* 3. Siestes courtes */
+    if (naps.length >= 3) {
+      var short = naps.filter(function (s) { return s.end - s.start < 40 * 60000; }), pc = Math.round(short.length / naps.length * 100);
+      var nd = median(naps.map(function (s) { return s.end - s.start; }));
+      if (pc >= 40 && months >= 3) add("try", "Beaucoup de siestes courtes", pc + " % des siestes durent moins de 40 min (sieste type : " + fmtDur(nd) + "). Un cycle de sommeil dure 30 à 45 min : il se réveille sans réussir à enchaîner.", ["Pièce sombre pour les siestes et bruit blanc continu à faible volume.", "À son réveil après 30 à 40 min, attends 5 à 10 min avant d'intervenir : il peut se rendormir seul.", "Couche-le somnolent mais encore éveillé, pour qu'il apprenne à s'endormir là où il se réveille."]);
+      else if (pc >= 40) add("info", "Siestes courtes", pc + " % des siestes durent moins de 40 min. C'est courant avant 3 mois : les siestes s'allongent en général entre 3 et 6 mois.");
+      else add("ok", "Siestes de bonne durée", "Une sieste dure " + fmtDur(nd) + " en général" + (short.length ? " ; " + short.length + " sur " + naps.length + " font moins de 40 min." : "."));
+    }
+    /* 4. Nombre de siestes */
+    if (dayN >= 3 && naps.length) {
+      if (c.avgNapN > nr[1] + 0.5) add("try", "Beaucoup de petites siestes", (Math.round(c.avgNapN * 10) / 10).toString().replace(".", ",") + " siestes par jour en moyenne, pour un repère de " + nr[0] + (nr[1] !== nr[0] ? " à " + nr[1] : "") + " à son âge.", ["Allonger un peu les éveils permet souvent de regrouper en moins de siestes, mais plus longues."]);
+      else if (c.avgNapN < nr[0] - 0.5) add("try", "Peu de siestes", (Math.round(c.avgNapN * 10) / 10).toString().replace(".", ",") + " sieste" + (c.avgNapN >= 2 ? "s" : "") + " par jour en moyenne, pour un repère de " + nr[0] + (nr[1] !== nr[0] ? " à " + nr[1] : "") + " à son âge.", ["Vérifie que toutes les siestes sont notées.", "Si ce n'est pas un oubli, propose une sieste supplémentaire, même courte, en fin d'après-midi."]);
+    }
+    /* 5. Coucher : heure et régularité */
+    if (c.bedT.length >= 3) {
+      var mb = median(c.bedT), sb = spread(c.bedT);
+      if (sb > 40) add("try", "Heure du coucher irrégulière", "Coucher vers " + clk(mb) + " en général, mais avec environ " + Math.round(sb) + " min d'écart d'un soir à l'autre.", ["Garde le coucher à 30 min près chaque soir, week-end compris.", "Répète le même rituel dans le même ordre : bain ou toilette, pyjama, biberon, câlin, chanson, lumière tamisée.", "Le corps de bébé s'habitue à l'horaire : l'endormissement devient plus facile en 1 à 2 semaines."]);
+      else add("ok", "Coucher régulier", "Coucher vers " + clk(mb) + " (à " + Math.round(sb) + " min près), c'est très bien pour caler son horloge interne.");
+      if (months >= 3 && mb > 21.5 * 60) add("try", "Coucher assez tardif", "Coucher vers " + clk(mb) + ". À son âge, la plupart des bébés s'endorment pour la nuit entre 18 h 30 et 20 h 30.", ["Avance le coucher de 15 min tous les 2 ou 3 jours jusqu'à l'heure visée.", "Le soir, lumière douce et ambiance calme dès 1 h avant le coucher."]);
+    }
+    /* 6. Dernier éveil avant la nuit */
+    if (lastWW.length >= 2) {
+      var ml = median(lastWW);
+      if (ml > wr[1] * 1.3) add("try", "Dernier éveil long avant la nuit", "Entre la dernière sieste et le coucher, il reste éveillé " + fmtDur(ml * 60000) + " en général. Trop fatigué au coucher, il risque de pleurer et de se réveiller plus la nuit.", ["Propose une courte sieste de fin d'après-midi (20 à 30 min), ou avance le coucher.", "Vise un dernier éveil d'environ " + fmtDur(Math.round(wr[1] * 1.1) * 60000) + "."]);
+      else if (ml < wr[0] * 0.8) add("try", "Coucher très proche de la dernière sieste", "Il est couché " + fmtDur(ml * 60000) + " après sa dernière sieste : pas assez fatigué, il peut mettre longtemps à s'endormir.", ["Réveille-le un peu plus tôt de la dernière sieste, ou décale le coucher de 15 à 30 min."]);
+    }
+    /* 7. Nuits : réveils et biberons de nuit */
+    var keys = Object.keys(c.nightGroups);
+    if (keys.length >= 2) {
+      var wk = keys.map(function (k) { return c.nightGroups[k].length - 1; }), aw = wk.reduce(function (t, x) { return t + x; }, 0) / wk.length;
+      var nf = 0; keys.forEach(function (k) { var g = c.nightGroups[k], a = Math.min.apply(null, g.map(function (s) { return s.start; })), b = Math.max.apply(null, g.map(function (s) { return s.end; })); nf += state.feeds.filter(function (f) { return f.ts > a + 30 * 60000 && f.ts < b; }).length; });
+      var anf = nf / keys.length, fmt1 = function (x) { return (Math.round(x * 10) / 10).toString().replace(".", ","); };
+      if (aw >= 2) add("watch", "Réveils fréquents la nuit", fmt1(aw) + " réveils par nuit en moyenne" + (anf ? ", avec " + fmt1(anf) + " biberon" + (anf >= 2 ? "s" : "") + " de nuit." : "."), ["Garde les réveils nocturnes calmes et dans la pénombre : pas de grande lumière ni de jeu.", "S'il grogne sans pleurer, laisse-lui quelques minutes pour se rendormir seul.", months >= 6 ? "Après 6 mois, beaucoup de bébés n'ont plus besoin de manger la nuit : parles-en à ton pédiatre avant de réduire." : "À son âge, les biberons de nuit restent normaux.", "Si les pleurs nocturnes sont intenses ou s'il semble avoir mal (coliques), demande conseil à ton médecin."]);
+      else if (aw >= 1) add("info", "Quelques réveils la nuit", fmt1(aw) + " réveil" + (aw >= 2 ? "s" : "") + " par nuit en moyenne" + (anf ? ", " + fmt1(anf) + " biberon" + (anf >= 2 ? "s" : "") + " de nuit." : ".") + (months < 6 ? " C'est fréquent à son âge." : ""));
+      else add("ok", "Nuits d'une traite", "Pas de réveil noté la nuit en moyenne. Bravo !");
+    }
+    /* 8. Lever du matin */
+    if (c.upT.length >= 3 && spread(c.upT) > 45) add("try", "Lever du matin irrégulier", "Réveil du matin vers " + clk(median(c.upT)) + ", à environ " + Math.round(spread(c.upT)) + " min près.", ["Une heure de lever stable cale toute la journée : ouvre les volets et lance la journée à la même heure, à 30 min près.", "Lumière du jour le matin, pénombre le soir : ça aide son horloge interne."]);
+    /* 9. Équilibre jour / nuit */
+    var dayMs = naps.reduce(function (t, s) { return t + s.end - s.start; }, 0), nightMs = done.filter(isNight).reduce(function (t, s) { return t + s.end - s.start; }, 0);
+    if (months >= 3 && dayMs + nightMs > 0 && dayMs / (dayMs + nightMs) > 0.4 && keys.length >= 2) add("try", "Beaucoup de sommeil de jour", Math.round(dayMs / (dayMs + nightMs) * 100) + " % de son sommeil a lieu en journée.", ["Limite la dernière sieste de l'après-midi à 45 min environ.", "Journées lumineuses et animées, nuits sombres et calmes : ça l'aide à faire la différence."]);
+    /* Repères du moment selon l'âge */
+    var AGE = months < 3 ? ["Ses premières semaines", ["Il ne fait pas encore la différence jour/nuit : lumière et bruit normal le jour, pénombre et calme la nuit l'aident à la construire.", "Les pleurs du soir et les coliques sont fréquents, avec un pic vers 6 semaines : bercement, portage, bruit blanc et peau à peau peuvent apaiser.", "Il s'endort souvent en mangeant, c'est normal à cet âge."]] :
+      months < 6 ? ["Autour de 4-5 mois", ["Vers 4 mois, le sommeil devient plus léger (la « régression des 4 mois ») : plus de réveils et de siestes courtes pendant 2 à 6 semaines, c'est passager.", "C'est le bon moment pour le coucher somnolent mais encore éveillé, pour qu'il apprenne à s'endormir seul.", "Un rituel court et toujours identique (10 à 20 min) l'aide à comprendre que la nuit arrive.", "Les coliques diminuent en général vers 3-4 mois : si les pleurs restent intenses, parles-en à ton pédiatre."]] :
+      months < 9 ? ["Entre 6 et 9 mois", ["Il passe en général de 3 à 2 siestes : la sieste de fin d'après-midi raccourcit puis disparaît.", "L'angoisse de séparation peut apparaître : un rituel rassurant et une présence calme au coucher aident.", "Essaie de dissocier biberon et endormissement : le biberon au début du rituel, pas pour l'endormir."]] :
+      months < 15 ? ["Entre 9 et 15 mois", ["Deux siestes par jour en général, une le matin et une l'après-midi.", "Les dents et les nouvelles acquisitions (se mettre debout, marcher) perturbent souvent les nuits quelques jours.", "Garde les mêmes horaires même quand les nuits sont agitées : ça l'aide à se recaler."]] :
+      ["Après 15 mois", ["Le passage à une seule sieste se fait en général entre 15 et 18 mois.", "Un coucher stable et un rituel prévisible restent les meilleurs alliés."]];
+    if (months < 12) AGE[1].push("Toujours sur le dos pour dormir, dans son lit, sans oreiller, couverture ni tour de lit.");
+    add("info", AGE[0], "Ce qui est courant à " + (months < 1 ? "son âge" : months + " mois") + " :", AGE[1]);
+    var order = { watch: 0, try: 1, info: 2, ok: 3 }, lab = { watch: "À surveiller", try: "À essayer", info: "Bon à savoir", ok: "Point fort" };
+    A.sort(function (a, b) { return order[a.lvl] - order[b.lvl]; });
+    function nb(t) { return esc(t).replace(/(\d) h/g, "$1\u00a0h").replace(/ (min|%|°C)/g, "\u00a0$1"); }
+    var h = A.map(function (x) {
+      return '<li class="adv ' + x.lvl + '"><span class="adv-tag">' + lab[x.lvl] + '</span><b>' + esc(x.title) + '</b><p>' + nb(x.obs) + '</p>' +
+        (x.tips.length ? '<ul>' + x.tips.map(function (t) { return "<li>" + nb(t) + "</li>"; }).join("") + '</ul>' : "") + '</li>';
+    }).join("");
+    /* Journée type proposée (période en cours seulement) */
+    var plan = "";
+    if (weekOff === 0) {
+      var sp = sleepPlan(), up = c.upT.length ? Math.round(median(c.upT) / 5) * 5 : 7 * 60, nn = Math.max(nr[0], Math.min(nr[1], Math.round(c.avgNapN || nr[0])));
+      var nd2 = naps.length >= 3 ? median(naps.map(function (s) { return s.end - s.start; })) / 60000 : (months < 3 ? 50 : months < 6 ? 70 : 80);
+      nd2 = Math.max(35, Math.min(150, nd2));
+      var t = up, rows = '<li><time>' + clk(up) + '</time><span>Réveil, lumière du jour</span></li>';
+      for (var k = 0; k < nn; k++) {
+        var ww = sp.lo + (sp.hi - sp.lo) * (nn > 1 ? k / (nn - 1) : 0.5);
+        t += ww; var d = k === nn - 1 && nn >= 3 ? Math.min(nd2, 45) : nd2;
+        rows += '<li><time>' + clk(Math.round(t / 5) * 5) + '</time><span>Sieste ' + (k + 1) + ' · environ ' + fmtDur(d * 60000) + '</span></li>';
+        t += d;
+      }
+      var bedA = t + wr[0], bedB = t + wr[1] * 1.3, bedC = t + Math.min(wr[1] * 1.15, sp.hi + 15);
+      if (c.bedT.length >= 2) { var ub = median(c.bedT); t = ub >= bedA && ub <= bedB ? ub : bedC; } else t = bedC;
+      rows += '<li class="bed"><time>' + clk(Math.round(t / 5) * 5) + '</time><span>Coucher pour la nuit (rituel 15 min avant)</span></li>';
+      plan = '<div class="sect"><h3>Journée type proposée</h3><p class="sub">Construite à partir de ' + (c.upT.length ? "son heure de lever habituelle" : "un lever à 7 h") + ', de ses éveils et de la durée de ses siestes. C\'est un repère souple : suis aussi ses signes de fatigue.</p><ol class="sl-plan">' + rows + '</ol></div>';
+    }
+    return (A.length ? '<ul class="advs">' + h + '</ul>' : '<p class="sub">Pas encore assez de données pour des conseils.</p>') + plan +
+      '<p class="sub">Conseils indicatifs, basés sur des repères généraux de sommeil du nourrisson. Ils ne remplacent pas l\'avis de ton pédiatre.</p>';
+  }
+
 
   /* Feuille d'édition du sommeil */
   var slEditId = null, slBy = "", slDelArmed = false, slDelTimer = null, slOpen = false;
@@ -3025,8 +3219,10 @@
       var again = $("chart").querySelector('[data-day="' + k + '"]');
       if (again && selDay) again.focus();
     }
-    $("wkPrev").addEventListener("click", function () { weekOff++; selDay = null; renderChart(); });
-    $("wkNext").addEventListener("click", function () { if (weekOff > 0) weekOff--; selDay = null; renderChart(); });
+    $("wkPrev").addEventListener("click", function () { weekOff++; selDay = null; renderBilan(); });
+    $("wkNext").addEventListener("click", function () { if (weekOff > 0) weekOff--; selDay = null; renderBilan(); });
+    $("tab-goal").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-bl]"); if (b) { showBl(b.getAttribute("data-bl")); if (b.classList.contains("bl-card")) $("blSeg").scrollIntoView({ block: "start", behavior: "smooth" }); } });
+    showBl(blTab);
     $("chart").addEventListener("click", function (e) { pickDay(e.target.closest && e.target.closest("[data-day]")); });
     $("chart").addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " ") { var t = e.target.closest && e.target.closest("[data-day]"); if (t) { e.preventDefault(); pickDay(t); } }
