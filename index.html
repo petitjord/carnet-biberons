@@ -732,21 +732,41 @@
   .sl-plan time { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 14.5px; text-align: left; }
   .sl-plan span { padding-left: 4px; font-size: 14.5px; }
   section[aria-labelledby="slStatsTitle"], section[aria-labelledby="careStatsTitle"] { padding: 22px 18px 20px; border-radius: 26px; }
+
+  /* Accueil réorganisé */
+  .hm-head .head { align-items: center; gap: 14px; justify-content: flex-start; }
+  .hm-av { flex: none; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border: 2px solid var(--surface); box-shadow: 0 6px 14px -8px var(--sh); }
+  .hm-id { flex: 1; min-width: 0; }
+  .hm-head h1 { font-size: 32px; }
+  .hm-head .age { margin-top: 2px; }
+  .hm-gear { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  .hm-gear svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .hm-head .share-row { margin-top: 10px; flex-wrap: nowrap; }
+  .hm-head .share-row p { font-size: 13px; flex: 1 1 auto; }
+  .hm-share { flex: none; border: 0; background: none; color: var(--accent); font-weight: 700; font-size: 14px; padding: 8px 0; min-height: 40px; }
+  .hm-now { margin-top: -14px; }
+  .hm-ov { margin-top: 0; }
+  .bl-card.feeds .k i { background: var(--accent); }
+  .bl-card .v.sm2 { font-size: 17px; }
+  #hmSeg { margin: -12px 0 -14px; }
+  section.sleep { padding: 22px 18px 20px; border-radius: 26px; }
+  .bl-card .d .due { color: var(--peach); font-weight: 700; }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="bb-skin" cx=".38" cy=".28" r=".9"><stop offset="0" stop-color="#C58B63"/><stop offset=".5" stop-color="#9B6444"/><stop offset="1" stop-color="#63371F"/></radialGradient><radialGradient id="bb-skin2" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#A86F4C"/><stop offset="1" stop-color="#6A4029"/></radialGradient><radialGradient id="bb-hair" cx=".33" cy=".26" r=".9"><stop offset="0" stop-color="#6A5040"/><stop offset=".5" stop-color="#2D1C13"/><stop offset="1" stop-color="#100804"/></radialGradient><radialGradient id="bb-iris" cx=".4" cy=".32" r=".85"><stop offset="0" stop-color="#9A7050"/><stop offset=".6" stop-color="#5A3A26"/><stop offset="1" stop-color="#2A170D"/></radialGradient><radialGradient id="bb-vig" cx=".5" cy=".5" r=".52"><stop offset=".65" stop-color="#2A140A" stop-opacity="0"/><stop offset="1" stop-color="#2A140A" stop-opacity=".34"/></radialGradient><radialGradient id="bb-shine" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="bb-cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCEBFA"/><stop offset="1" stop-color="#94BBE0"/></linearGradient><linearGradient id="bb-cloth2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B7D2EE"/><stop offset="1" stop-color="#7FA8D2"/></linearGradient><filter id="bb-b1" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="bb-b2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.4"/></filter><clipPath id="bb-circ"><circle cx="48" cy="48" r="46"/></clipPath><clipPath id="bb-eL"><ellipse cx="37.500" cy="54.500" rx="6.200" ry="6.600"/></clipPath><clipPath id="bb-eR"><ellipse cx="58.500" cy="54.500" rx="6.200" ry="6.600"/></clipPath></defs></svg>
 <main class="app">
   <div class="tabpanel" id="tab-feeds" role="tabpanel" aria-labelledby="tabbtn-feeds">
-  <header>
+  <header class="hm-head">
     <p class="now" id="now"></p>
     <div class="head">
-      <div>
+      <img class="hm-av" src="baby-head.webp" alt="" width="56" height="56">
+      <div class="hm-id">
         <h1 id="babyName">Bébé</h1>
         <p class="age" id="babyAge"></p>
-        <p class="born" id="babyBorn"></p>
+        <p class="born" id="babyBorn" hidden></p>
       </div>
-      <button class="ghost" id="editBtn" type="button">Fiche et réglages</button>
+      <button class="hm-gear" id="editBtn" type="button" aria-label="Fiche et réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
     </div>
     <div class="example" id="example" hidden>
       <span>La date de naissance est un exemple. Renseigne celle de ton bébé pour des prévisions justes.</span>
@@ -754,17 +774,22 @@
     </div>
     <div class="share-row" id="shareRow">
       <p id="shareStatus"></p>
-      <button class="ghost" id="shareBtn" type="button">Partager</button>
+      <button class="hm-share" id="shareBtn" type="button">Partager</button>
     </div>
   </header>
 
-  <section class="hero" id="hero" aria-label="Dernier biberon" aria-live="off"></section>
+  <section class="hm-now" aria-label="En ce moment">
+    <div class="bl-ov hm-ov" id="hmOv" role="tablist" aria-label="Rubriques"></div>
+  </section>
 
-  <aside class="mot" id="mot" hidden aria-labelledby="motTitle">
-    <div class="mot-head"><span id="motTitle">Le mot de bébé</span><button type="button" id="motClose" aria-label="Masquer le mot de bébé">×</button></div>
-    <p id="motText"></p>
-    <svg class="mot-ill" id="motIll" viewBox="0 0 96 96" aria-hidden="true"></svg>
-  </aside>
+  <div class="bl-seg" id="hmSeg" role="tablist" aria-label="Rubrique">
+    <button type="button" role="tab" data-hm="feeds" aria-selected="true">Biberons</button>
+    <button type="button" role="tab" data-hm="sleep" aria-selected="false">Sommeil</button>
+    <button type="button" role="tab" data-hm="care" aria-selected="false">Santé</button>
+  </div>
+
+  <div class="bl-pane" id="hm-feeds">
+  <section class="hero" id="hero" aria-label="Dernier biberon" aria-live="off"></section>
 
   <section class="add" aria-labelledby="addTitle">
     <h2 class="sr" id="addTitle">Noter un biberon</h2>
@@ -788,20 +813,6 @@
     </details>
   </section>
 
-    <section class="sleep" aria-labelledby="slH">
-      <div class="sl-head"><h2 id="slH">Sommeil</h2><button type="button" class="sl-add" id="slAdd">+ Ajouter</button></div>
-      <div id="slCard"></div>
-      <div class="sl-daybar" id="slDayBar"></div>
-      <p class="sl-sum" id="slSum"></p>
-      <ul class="care-list" id="slList"></ul>
-    </section>
-
-    <section class="care" aria-labelledby="careTitle">
-      <h2 id="careTitle">Santé et couches</h2>
-      <div class="care-btns" id="careBtns"></div>
-      <ul class="care-list" id="careList"></ul>
-    </section>
-
     <section aria-labelledby="logTitle">
       <div class="sec-head">
         <div>
@@ -814,9 +825,34 @@
       <div class="history" id="history"></div>
     </section>
 
+  <aside class="mot" id="mot" hidden aria-labelledby="motTitle">
+    <div class="mot-head"><span id="motTitle">Le mot de bébé</span><button type="button" id="motClose" aria-label="Masquer le mot de bébé">×</button></div>
+    <p id="motText"></p>
+    <svg class="mot-ill" id="motIll" viewBox="0 0 96 96" aria-hidden="true"></svg>
+  </aside>
+  </div>
+
+  <div class="bl-pane" id="hm-sleep" hidden>
+    <section class="sleep" aria-labelledby="slH">
+      <div class="sl-head"><h2 id="slH">Sommeil</h2><button type="button" class="sl-add" id="slAdd">+ Ajouter</button></div>
+      <div id="slCard"></div>
+      <div class="sl-daybar" id="slDayBar"></div>
+      <p class="sl-sum" id="slSum"></p>
+      <ul class="care-list" id="slList"></ul>
+    </section>
+  </div>
+
+  <div class="bl-pane" id="hm-care" hidden>
+    <section class="care" aria-labelledby="careTitle">
+      <h2 id="careTitle">Santé et couches</h2>
+      <div class="care-btns" id="careBtns"></div>
+      <ul class="care-list" id="careList"></ul>
+    </section>
+  </div>
+
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v3.3 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v3.4 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -1879,11 +1915,11 @@
       : "Le carnet est enregistré sur cet appareil seulement. Pour le partager avec l'autre parent, appuie sur « Partager ».";
     var info = syncInfo();
     $("shareStatus").innerHTML = '<span class="dot' + (info.ok ? "" : " wait") + '"></span><span>' + info.text + '</span>';
-    $("shareBtn").textContent = state.code ? "Partage" : "Partager avec l'autre parent";
+    $("shareBtn").textContent = state.code ? "Gérer" : "Partager";
   }
 
   function render() {
-    computePeople(); renderHead(); renderHero(); renderToday(); renderGoal(); renderChart(); renderHistory(); renderSleep(); renderCare(); renderSleepStats(); renderCareStats(); renderBlOverview(); renderPlan(); renderFoot(); renderMot(); updateQtyUI(); checkFete();
+    computePeople(); renderHead(); renderHero(); renderToday(); renderGoal(); renderChart(); renderHistory(); renderSleep(); renderCare(); renderSleepStats(); renderCareStats(); renderBlOverview(); renderHmOverview(); renderPlan(); renderFoot(); renderMot(); updateQtyUI(); checkFete();
   }
 
   /* ---------- Santé et couches : Doliprane, température, caca ---------- */
@@ -2926,6 +2962,42 @@
     catch (ex) { $("formErr").textContent = errMsg(ex); $("formErr").hidden = false; }
   }
 
+
+  /* ---------- Accueil : en ce moment et rubriques ---------- */
+  var hmTab = "feeds", curTab = "feeds";
+  try { var _h = localStorage.getItem("carnet-biberons:hm"); if (_h === "sleep" || _h === "care") hmTab = _h; } catch (e) { /* ignoré */ }
+  function showHm(t) {
+    hmTab = t;
+    try { localStorage.setItem("carnet-biberons:hm", t); } catch (e) { /* ignoré */ }
+    ["feeds", "sleep", "care"].forEach(function (k) { $("hm-" + k).hidden = k !== t; });
+    document.querySelectorAll("[data-hm]").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-hm") === t ? "true" : "false"); });
+    $("dock").hidden = !(curTab === "feeds" && hmTab === "feeds");
+  }
+  function renderHmOverview() {
+    var now = Date.now(), last = state.feeds[0], pl = planFor(cur()), on = ongoingSleep(), lastS = null, i;
+    for (i = 0; i < state.sleeps.length; i++) if (state.sleeps[i].end !== null) { lastS = state.sleeps[i]; break; }
+    var f;
+    if (last) {
+      var nextTs = last.ts + pl.gap * 3600000;
+      f = ["feeds", "Dernier biberon", fmtDur(now - last.ts).replace(" h ", "h"), nextTs <= now ? '<b class="due">à donner</b>' : "prochain " + fmtTime(nextTs)];
+    } else f = ["feeds", "Dernier biberon", "—", "rien de noté"];
+    var sl;
+    if (on) sl = ["sleep", "Dort depuis", fmtDur(now - on.start).replace(" h ", "h"), "depuis " + fmtTime(on.start)];
+    else if (lastS && now - lastS.end < 12 * 3600000) {
+      var p = sleepPlan(), el = (now - lastS.end) / 60000;
+      sl = ["sleep", "Éveillé depuis", fmtDur(now - lastS.end).replace(" h ", "h"), el > p.hi ? '<b class="due">sieste !</b>' : el >= p.lo ? '<b class="due">bon moment</b>' : "sieste vers " + fmtTime(roundTo5(lastS.end + p.lo * 60000))];
+    } else sl = ["sleep", "Sommeil", "—", "rien de noté"];
+    var poop = null, temp = null;
+    for (i = 0; i < state.events.length; i++) { var e = state.events[i]; if (!poop && e.kind === "poop") poop = e; if (!temp && e.temp !== null) temp = e; }
+    var c;
+    if (temp && now - temp.ts < 24 * 3600000 && temp.temp >= 38) c = ["care", "Fièvre", fmtTemp(temp.temp), "à " + fmtTime(temp.ts)];
+    else if (poop) c = ["care", "Dernier caca", agoText(poop.ts).replace("il y a ", "").replace(" jours", " j").replace(" jour", " j").replace(" h ", "h"), "à " + fmtTime(poop.ts)];
+    else c = ["care", "Santé", "—", "rien de noté"];
+    $("hmOv").innerHTML = [f, sl, c].map(function (x) {
+      return '<button type="button" role="tab" class="bl-card ' + x[0] + '" data-hm="' + x[0] + '" aria-selected="' + (hmTab === x[0]) + '"><span class="k"><i></i>' + x[1] + '</span><span class="v' + (x[2].length > 6 ? " sm2" : "") + '">' + x[2] + '</span><span class="d">' + x[3] + '</span></button>';
+    }).join("");
+  }
+
   /* ---------- Onglets ---------- */
   var TABS = ["feeds", "goal", "plan"];
   function showTab(name) {
@@ -2934,7 +3006,7 @@
       $("tab-" + t).hidden = !on;
       $("tabbtn-" + t).setAttribute("aria-selected", on ? "true" : "false");
     });
-    $("dock").hidden = name !== "feeds";
+    curTab = name; $("dock").hidden = !(name === "feeds" && hmTab === "feeds");
     var pn = $("tab-" + name);
     pn.classList.remove("enter"); void pn.offsetWidth; pn.classList.add("enter");
     window.scrollTo(0, 0);
@@ -3223,6 +3295,8 @@
     $("wkNext").addEventListener("click", function () { if (weekOff > 0) weekOff--; selDay = null; renderBilan(); });
     $("tab-goal").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-bl]"); if (b) { showBl(b.getAttribute("data-bl")); if (b.classList.contains("bl-card")) $("blSeg").scrollIntoView({ block: "start", behavior: "smooth" }); } });
     showBl(blTab);
+    $("tab-feeds").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-hm]"); if (b) { showHm(b.getAttribute("data-hm")); renderHmOverview(); } });
+    showHm(hmTab);
     $("chart").addEventListener("click", function (e) { pickDay(e.target.closest && e.target.closest("[data-day]")); });
     $("chart").addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " ") { var t = e.target.closest && e.target.closest("[data-day]"); if (t) { e.preventDefault(); pickDay(t); } }
@@ -3296,7 +3370,7 @@
   bind();
   render();
   setInterval(render, 60000);
-  setInterval(function () { renderNow(); renderHero(); if (ongoingSleep() && !slOpen) renderSleep(); }, 15000);
+  setInterval(function () { renderNow(); renderHero(); renderHmOverview(); if (ongoingSleep() && !slOpen) renderSleep(); }, 15000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { render(); checkFete(); } });
   window.addEventListener("pageshow", render);
   window.addEventListener("online", function () { renderFoot(); tryConnect(); });
