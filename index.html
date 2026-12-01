@@ -751,6 +751,17 @@
   #hmSeg { margin: -12px 0 -14px; }
   section.sleep { padding: 22px 18px 20px; border-radius: 26px; }
   .bl-card .d .due { color: var(--peach); font-weight: 700; }
+
+  /* Mot de bébé en bulle, sous l'en-tête : c'est Léo qui parle */
+  .mot.bubble { min-height: 0; margin: 16px 0 0; padding: 12px 40px 13px 16px; border-radius: 6px 20px 20px 20px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, var(--surface)), var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); box-shadow: 0 10px 22px -16px var(--sh); }
+  .mot.bubble::before { content: ""; position: absolute; left: 22px; top: -9px; width: 16px; height: 16px; transform: rotate(45deg);
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-left: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); border-top: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); border-radius: 3px 0 0 0; }
+  .mot.bubble .mot-ill { display: none; }
+  .mot.bubble .mot-head { font-size: 10.5px; }
+  .mot.bubble .mot-head button { position: absolute; top: 4px; right: 4px; margin: 0; width: 36px; height: 36px; font-size: 20px; }
+  .mot.bubble p { margin-top: 3px; font: italic 400 16px/1.42 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+  .mot.bubble.open p { -webkit-line-clamp: unset; display: block; }
 </style>
 </head>
 <body>
@@ -768,6 +779,11 @@
       </div>
       <button class="hm-gear" id="editBtn" type="button" aria-label="Fiche et réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
     </div>
+    <aside class="mot bubble" id="mot" hidden aria-labelledby="motTitle">
+      <div class="mot-head"><span id="motTitle">Le mot de bébé</span><button type="button" id="motClose" aria-label="Masquer le mot de bébé">×</button></div>
+      <p id="motText"></p>
+      <svg class="mot-ill" id="motIll" viewBox="0 0 96 96" aria-hidden="true"></svg>
+    </aside>
     <div class="example" id="example" hidden>
       <span>La date de naissance est un exemple. Renseigne celle de ton bébé pour des prévisions justes.</span>
       <button type="button" id="exampleBtn">Renseigner</button>
@@ -825,11 +841,7 @@
       <div class="history" id="history"></div>
     </section>
 
-  <aside class="mot" id="mot" hidden aria-labelledby="motTitle">
-    <div class="mot-head"><span id="motTitle">Le mot de bébé</span><button type="button" id="motClose" aria-label="Masquer le mot de bébé">×</button></div>
-    <p id="motText"></p>
-    <svg class="mot-ill" id="motIll" viewBox="0 0 96 96" aria-hidden="true"></svg>
-  </aside>
+
   </div>
 
   <div class="bl-pane" id="hm-sleep" hidden>
@@ -852,7 +864,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v3.4 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v3.5 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -3208,6 +3220,7 @@
       applyTheme(t, true); render();
     });
     $("fMot").addEventListener("change", function () { setMot($("fMot").checked); });
+    $("motText").addEventListener("click", function () { $("mot").classList.toggle("open"); });
     $("motClose").addEventListener("click", function () {
       try { localStorage.setItem("carnet-biberons:mot", iso(new Date())); } catch (e) {}
       $("mot").hidden = true;
