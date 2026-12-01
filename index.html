@@ -762,6 +762,18 @@
   .mot.bubble .mot-head button { position: absolute; top: 4px; right: 4px; margin: 0; width: 36px; height: 36px; font-size: 20px; }
   .mot.bubble p { margin-top: 3px; font: italic 400 16px/1.42 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
   .mot.bubble.open p { -webkit-line-clamp: unset; display: block; }
+
+  .sl-row.pick { width: 100%; border: 0; background: none; padding: 4px 6px; margin: 0 -6px; width: calc(100% + 12px); border-radius: 10px; color: inherit; text-align: left; }
+  .sl-row.pick.sel { background: color-mix(in srgb, #7F8FD8 16%, transparent); }
+  .sl-row.pick:active { background: color-mix(in srgb, #7F8FD8 10%, transparent); }
+  .sl-week { gap: 2px; }
+  #slDayDetail .day { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  #slDayDetail .sl-track { margin-top: 10px; }
+  .sl-hint { margin-top: 10px; }
+  .sl-hist { margin-top: 10px; border: 0; background: none; color: var(--accent); font-weight: 600; font-size: 14.5px; padding: 8px 0; min-height: 40px; }
+  #slDayDetail .day-head { display: block; border: 0; padding-bottom: 0; }
+  #slDayDetail .day-head h3 { text-transform: capitalize; }
+  #slDayDetail .day-head p { margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -851,6 +863,7 @@
       <div class="sl-daybar" id="slDayBar"></div>
       <p class="sl-sum" id="slSum"></p>
       <ul class="care-list" id="slList"></ul>
+      <button type="button" class="sl-hist" id="slHist">Historique des jours passés ›</button>
     </section>
   </div>
 
@@ -864,7 +877,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v3.5 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v3.6 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -2277,12 +2290,30 @@
     $("slDayBar").innerHTML = '<div class="sl-track">' + segs + '<b class="now" style="left:' + ((now - t0) / DAY * 100).toFixed(2) + '%"></b></div><div class="sl-ticks">' + tick + '</div>';
     $("slSum").textContent = (naps.length ? naps.length + (naps.length > 1 ? " siestes" : " sieste") + " · " + fmtDur(napMs) + " de jour" : "Aucune sieste aujourd'hui") +
       (nightMs ? " · nuit dernière " + fmtDur(nightMs) + (nightN > 1 ? " (" + (nightN - 1) + " réveil" + (nightN > 2 ? "s" : "") + ")" : "") : "");
-    $("slList").innerHTML = todays.length ? todays.map(function (s) {
-      var lab = isNight(s) ? "Nuit" : "Sieste", d = s.end === null ? "en cours" : fmtDur(s.end - s.start);
-      return '<li><button type="button" class="ev-row" data-sl="' + s.id + '" aria-label="Modifier : ' + lab + ' de ' + fmtTime(s.start) + '">' +
-        '<span class="care-ic k-' + (isNight(s) ? "night" : "nap") + ' sm">' + MOON + '</span>' +
-        '<span class="ev-main"><b>' + lab + ' · ' + d + '</b>' + evWho(s) + '</span><time>' + fmtTime(s.start) + (s.end !== null ? "–" + fmtTime(s.end) : "") + '</time><span class="chev" aria-hidden="true">›</span></button></li>';
-    }).join("") : "";
+    $("slList").innerHTML = todays.length ? todays.map(slRowHTML).join("") : "";
+  }
+  function slRowHTML(s) {
+    var lab = isNight(s) ? "Nuit" : "Sieste", d = s.end === null ? "en cours" : fmtDur(s.end - s.start);
+    return '<li><button type="button" class="ev-row" data-sl="' + s.id + '" aria-label="Modifier : ' + lab + ' de ' + fmtTime(s.start) + '">' +
+      '<span class="care-ic k-' + (isNight(s) ? "night" : "nap") + ' sm">' + MOON + '</span>' +
+      '<span class="ev-main"><b>' + lab + ' · ' + d + '</b>' + evWho(s) + '</span><time>' + fmtTime(s.start) + (s.end !== null ? "–" + fmtTime(s.end) : "") + '</time><span class="chev" aria-hidden="true">›</span></button></li>';
+  }
+  /* Détail d'un jour passé (historique du sommeil) */
+  var slSelDay = null;
+  function slDayHTML(key) {
+    var a = parseISO(key).getTime(), b = a + DAY, now = Date.now();
+    var l = state.sleeps.filter(function (s) { return sEnd(s) > a && s.start < b; }).slice().sort(function (x, y) { return x.start - y.start; });
+    var title = dayLabel(a);
+    if (!l.length) return '<div class="day"><div class="day-head"><h3>' + title + '</h3></div><p class="empty">Aucun sommeil noté ce jour-là.</p></div>';
+    var tot = 0, nap = 0, napN = 0, segs = "";
+    l.forEach(function (s) {
+      var x = Math.max(s.start, a), y = Math.min(sEnd(s), b, now);
+      if (y > x) { tot += y - x; if (!isNight(s)) { nap += y - x; napN++; } segs += '<i class="' + (isNight(s) ? "n" : "d") + '" style="left:' + ((x - a) / DAY * 100).toFixed(2) + '%;width:' + Math.max(0.6, (y - x) / DAY * 100).toFixed(2) + '%"></i>'; }
+    });
+    var tick = ""; [0, 6, 12, 18, 24].forEach(function (h) { tick += '<span style="left:' + (h / 24 * 100) + '%">' + h + ' h</span>'; });
+    return '<div class="day"><div class="day-head"><h3>' + title + '</h3><p>' + fmtDur(tot) + ' de sommeil · ' + napN + (napN > 1 ? " siestes" : " sieste") + (nap ? " (" + fmtDur(nap) + ")" : "") + '</p></div>' +
+      '<div class="sl-track">' + segs + '</div><div class="sl-ticks">' + tick + '</div>' +
+      '<ul class="care-list">' + l.map(slRowHTML).join("") + '</ul></div>';
   }
 
   /* Bilan : 7 jours de sommeil */
@@ -2290,6 +2321,7 @@
     var r = windowRange(weekOff), t0 = r.a.getTime(), t1 = r.b.getTime(), now = Date.now(), i;
     $("slLab").textContent = $("wkLab").textContent;
     var list = state.sleeps.filter(function (s) { return sEnd(s) > t0 && s.start < t1; });
+    if (slSelDay && (slSelDay < dayKey(t0) || slSelDay > dayKey(t1 - 1))) slSelDay = null;
     if (!list.length) { SLX = null; $("slStats").innerHTML = '<p class="sub">Aucun sommeil noté sur cette période. Utilise « Il s\'endort » sur la 1re page : l\'analyse apparaît ici.</p>'; $("slAdvice").innerHTML = '<p class="sub">Les conseils apparaîtront dès que quelques sommeils seront notés.</p>'; return; }
     var days = [];
     for (i = 0; i < 7; i++) { var d = new Date(r.a.getFullYear(), r.a.getMonth(), r.a.getDate() + i); days.push({ d: d, a: d.getTime(), b: d.getTime() + DAY, tot: 0, nap: 0, napN: 0 }); }
@@ -2329,11 +2361,13 @@
         var a = Math.max(s.start, x.a), b = Math.min(sEnd(s), x.b, now);
         if (b > a) segs += '<i class="' + (isNight(s) ? "n" : "d") + '" style="left:' + ((a - x.a) / DAY * 100).toFixed(2) + '%;width:' + Math.max(0.6, (b - a) / DAY * 100).toFixed(2) + '%"></i>';
       });
-      rows += '<div class="sl-row"><span class="dl' + (isToday ? " today" : "") + '">' + (isToday ? "auj." : x.d.toLocaleDateString("fr-FR", { weekday: "short" })) + '</span><div class="sl-track sm">' + segs + '</div><span class="tt">' + (x.tot ? fmtDur(x.tot).replace(" h ", "h") : "") + '</span></div>';
+      var key = dayKey(x.a), on = key === slSelDay;
+      rows += '<button type="button" class="sl-row pick' + (on ? " sel" : "") + '" data-slday="' + key + '" aria-pressed="' + on + '" aria-label="Voir le ' + dayLabel(x.a).toLowerCase() + '"><span class="dl' + (isToday ? " today" : "") + '">' + (isToday ? "auj." : x.d.toLocaleDateString("fr-FR", { weekday: "short" })) + '</span><div class="sl-track sm">' + segs + '</div><span class="tt">' + (x.tot ? fmtDur(x.tot).replace(" h ", "h") : "") + '</span></button>';
     });
     var tick = ""; [0, 6, 12, 18, 24].forEach(function (h) { tick += '<span style="left:' + (h / 24 * 100) + '%">' + h + ' h</span>'; });
     html += '<div class="sect"><h3>Frise du sommeil</h3><div class="sl-week">' + rows + '<div class="sl-row"><span class="dl"></span><div class="sl-ticks">' + tick + '</div><span class="tt"></span></div></div>' +
-      '<p class="sub legend2"><span class="lg nt"></span>Nuit <span class="lg np"></span>Sieste</p></div>';
+      '<p class="sub legend2"><span class="lg nt"></span>Nuit <span class="lg np"></span>Sieste</p>' +
+      (slSelDay ? '<div id="slDayDetail">' + slDayHTML(slSelDay) + '</div>' : '<p class="sub sl-hint">Touche un jour pour voir le détail de ses sommeils et les modifier.</p>') + '</div>';
     /* Conseils détaillés, à partir des données de la période */
     $("slAdvice").innerHTML = sleepAdviceHTML({ list: list, base: base, avgTot: avgTot, avgNapN: avgNapN, need: need, nightGroups: nightGroups, bedT: bedT, upT: upT, t0: t0, t1: t1, now: now });
     SLX = { avgTot: avgTot, n: list.length };
@@ -3308,6 +3342,12 @@
     $("wkNext").addEventListener("click", function () { if (weekOff > 0) weekOff--; selDay = null; renderBilan(); });
     $("tab-goal").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-bl]"); if (b) { showBl(b.getAttribute("data-bl")); if (b.classList.contains("bl-card")) $("blSeg").scrollIntoView({ block: "start", behavior: "smooth" }); } });
     showBl(blTab);
+    $("slStats").addEventListener("click", function (e) {
+      var r = e.target.closest && e.target.closest("[data-slday]"), b = e.target.closest && e.target.closest("button[data-sl]");
+      if (b) { openSl(b.getAttribute("data-sl")); return; }
+      if (r) { var k = r.getAttribute("data-slday"); slSelDay = slSelDay === k ? null : k; renderSleepStats(); var d = $("slDayDetail"); if (d) d.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+    });
+    $("slHist").addEventListener("click", function () { showTab("goal"); showBl("sleep"); renderBlOverview(); });
     $("tab-feeds").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-hm]"); if (b) { showHm(b.getAttribute("data-hm")); renderHmOverview(); } });
     showHm(hmTab);
     $("chart").addEventListener("click", function (e) { pickDay(e.target.closest && e.target.closest("[data-day]")); });
