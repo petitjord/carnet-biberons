@@ -748,7 +748,8 @@
   .hm-ov { margin-top: 0; }
   .bl-card.feeds .k i { background: var(--accent); }
   .bl-card .v.sm2 { font-size: 17px; }
-  #hmSeg { margin: -12px 0 -14px; }
+  #hmSeg { margin: -12px 0 -14px; grid-template-columns: repeat(4, 1fr); }
+  #hmSeg button { font-size: 14px; }
   section.sleep { padding: 22px 18px 20px; border-radius: 26px; }
   .bl-card .d .due { color: var(--peach); font-weight: 700; }
 
@@ -774,6 +775,52 @@
   #slDayDetail .day-head { display: block; border: 0; padding-bottom: 0; }
   #slDayDetail .day-head h3 { text-transform: capitalize; }
   #slDayDetail .day-head p { margin-top: 2px; }
+
+  /* Repas (diversification) */
+  section.food { padding: 22px 18px 20px; border-radius: 26px; border: 1px solid color-mix(in srgb, var(--line) 65%, transparent); background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface) 92%, #E9A23B 8%)); }
+  section.food h2::before { content: ""; display: inline-block; width: 6px; height: .8em; margin-right: 10px; border-radius: 3px; vertical-align: -0.05em; background: linear-gradient(180deg, #F6C66B, #E08A2E); }
+  .fd-tip { margin: 10px 0 0; font-size: 15px; line-height: 1.45; }
+  .fd-alert { margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--peach) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--peach) 35%, transparent); }
+  .fd-alert b { color: var(--peach); } .fd-alert p { margin: 4px 0 0; font-size: 14px; line-height: 1.4; }
+  .sl-go.fd-go { background: linear-gradient(160deg, #F6B45B, #D9792A); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 12px 22px -12px rgba(217,121,42,.8); }
+  .fd-go svg, .care-ic.k-food svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .fd-go svg { width: 24px; height: 24px; }
+  .care-ic.k-food { background: linear-gradient(160deg, #F6B45B, #D9792A); }
+  .care-ic.k-food svg { width: 20px; height: 20px; }
+  .fd-h { margin: 20px 0 8px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .fd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fd-chip { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 7px 12px; font-size: 14px; color: var(--ink); min-height: 36px; }
+  .fd-chip small { color: var(--muted); }
+  .fd-chip.warn { border-color: color-mix(in srgb, var(--peach) 50%, transparent); }
+  .fd-all { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fd-all span { padding: 6px 11px; border-radius: 99px; font-size: 13.5px; border: 1px dashed color-mix(in srgb, var(--muted) 50%, transparent); color: var(--muted); }
+  .fd-all span.on { border: 1px solid transparent; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-weight: 600; }
+  .fd-new { font-size: 11.5px; font-weight: 700; color: #B86A12; background: rgba(233,162,59,.16); padding: 2px 8px; border-radius: 99px; margin-right: 4px; }
+  .fd-rx { font-size: 12px; color: var(--peach); font-weight: 600; margin-right: 4px; }
+  .fd-like { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .fd-like button { min-height: 58px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); font-size: 13.5px; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .fd-like button span { font-size: 22px; }
+  .fd-like button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); font-weight: 700; }
+  .fd-sug { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 150px; overflow-y: auto; }
+  .fd-grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .fd-grp > span { font-size: 11.5px; font-weight: 700; color: var(--muted); width: 100%; }
+  .fd-grp .chip.done { opacity: .6; }
+  #fdName { width: 100%; }
+  /* Doliprane : délai entre prises */
+  .dose-card { margin-top: 14px; padding: 13px 14px; border-radius: 18px; border: 1px solid color-mix(in srgb, #D9672E 30%, transparent); background: color-mix(in srgb, #F4A261 10%, var(--surface)); }
+  .dose-card.ok { border-color: color-mix(in srgb, var(--accent) 30%, transparent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+  .dc-top { display: flex; gap: 12px; align-items: center; }
+  .dc-top b { display: block; font-size: 16px; } .dc-top span:not(.care-ic) { font-size: 13px; color: var(--muted); }
+  .dose-card.wait .dc-top b { color: #B4501C; }
+  .dc-bar { height: 8px; border-radius: 99px; margin-top: 12px; background: color-mix(in srgb, var(--line) 80%, transparent); overflow: hidden; }
+  .dc-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #F4A261, #D9672E); }
+  .dc-warn { margin: 10px 0 0; font-size: 14px; font-weight: 600; color: var(--peach); }
+  .dc-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.35; }
+  .ev-warn { margin: 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--peach) 12%, transparent); color: var(--ink); font-size: 14px; line-height: 1.4; }
+  /* Widget */
+  .wg-box { margin-top: 4px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--milk); }
+  .wg-box ol { margin: 8px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; }
+  .wg-box .ghost { margin-top: 10px; width: 100%; }
 </style>
 </head>
 <body>
@@ -814,6 +861,7 @@
     <button type="button" role="tab" data-hm="feeds" aria-selected="true">Biberons</button>
     <button type="button" role="tab" data-hm="sleep" aria-selected="false">Sommeil</button>
     <button type="button" role="tab" data-hm="care" aria-selected="false">Santé</button>
+    <button type="button" role="tab" data-hm="food" aria-selected="false">Repas</button>
   </div>
 
   <div class="bl-pane" id="hm-feeds">
@@ -870,14 +918,22 @@
   <div class="bl-pane" id="hm-care" hidden>
     <section class="care" aria-labelledby="careTitle">
       <h2 id="careTitle">Santé et couches</h2>
+      <div class="dose-card" id="doseCard" hidden></div>
       <div class="care-btns" id="careBtns"></div>
       <ul class="care-list" id="careList"></ul>
     </section>
   </div>
 
+  <div class="bl-pane" id="hm-food" hidden>
+    <section class="food" aria-labelledby="fdH">
+      <h2 id="fdH">Diversification</h2>
+      <div id="fdBody"></div>
+    </section>
+  </div>
+
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v3.6 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v3.7 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -1028,6 +1084,18 @@
       </div>
     </div>
     <button type="button" class="ghost" id="fetePreview">Voir l'animation du mois-anniversaire</button>
+    <div class="field"><label>Widget écran verrouillé</label>
+      <div class="wg-box">
+        <span class="sub" id="wgState">Affiche « Dort depuis… », le dernier biberon et le Doliprane sur l'écran verrouillé, sans ouvrir l'appli.</span>
+        <ol>
+          <li>Installe l'appli gratuite <b>Scriptable</b> depuis l'App Store.</li>
+          <li>Touche « Copier le script » ci-dessous.</li>
+          <li>Dans Scriptable : <b>+</b> en haut à droite, colle, puis renomme le script « Carnet ».</li>
+          <li>Écran verrouillé : appui long › Personnaliser › Écran verrouillé › touche la zone sous l'heure › Scriptable › choisis le rectangle. Touche-le et choisis le script « Carnet ».</li>
+        </ol>
+        <button type="button" class="ghost" id="wgCopy">Copier le script du widget</button>
+      </div>
+    </div>
     <p class="err" id="formErr" role="alert" hidden></p>
     <div class="actions">
       <button class="ghost" type="button" id="fCancel">Annuler</button>
@@ -1170,6 +1238,25 @@
         <button class="ghost" type="button" id="slCancel">Annuler</button>
         <button class="solid" type="submit">Enregistrer</button>
       </div>
+    </div>
+  </form>
+</div>
+
+<div class="sheet" id="fdSheet" hidden>
+  <div class="backdrop" id="fdBack"></div>
+  <form class="panel" id="fdForm" role="dialog" aria-modal="true" aria-labelledby="fdTitle" novalidate>
+    <h2 id="fdTitle">Noter un repas</h2>
+    <div class="field"><label for="fdName">Aliment</label><input id="fdName" type="text" maxlength="40" autocomplete="off" placeholder="Carotte, pomme…"><div class="fd-sug" id="fdSug"></div></div>
+    <div class="field"><label id="fdLikeLab">Il a…</label><div class="fd-like" id="fdLike" role="group" aria-labelledby="fdLikeLab">
+      <button type="button" data-like="love" aria-pressed="false"><span>😍</span>Adoré</button><button type="button" data-like="ok" aria-pressed="false"><span>🙂</span>Bof</button><button type="button" data-like="no" aria-pressed="false"><span>😖</span>Refusé</button>
+    </div></div>
+    <div class="field"><label id="fdRxLab">Réaction dans les heures qui suivent</label><div class="adj" id="fdReact" role="group" aria-labelledby="fdRxLab"></div></div>
+    <div class="field"><label for="fdTime">Date et heure</label><input id="fdTime" type="datetime-local"></div>
+    <div class="field" id="fdByField"><label id="fdByLab">Noté par</label><div class="who-pick" id="fdBy" role="group" aria-labelledby="fdByLab"></div></div>
+    <p class="err" id="fdErr" role="alert" hidden></p>
+    <div class="actions between">
+      <button class="ghost leave" type="button" id="fdDelete" hidden>Supprimer</button>
+      <div class="right"><button class="ghost" type="button" id="fdCancel">Annuler</button><button class="solid" type="submit">Enregistrer</button></div>
     </div>
   </form>
 </div>
@@ -1331,7 +1418,7 @@
     { m: 12, nb: [2, 3], ml: [210, 270], n: 2, per: 270 }
   ];
 
-  var state = { profile: null, profileLocal: false, feeds: [], events: [], evDenied: false, evToast: false, sleeps: [], slDenied: false, slToast: false, mode: "local", code: null, sync: "none" };
+  var state = { profile: null, profileLocal: false, feeds: [], events: [], evDenied: false, evToast: false, sleeps: [], slDenied: false, slToast: false, foods: [], fdDenied: false, fdToast: false, mode: "local", code: null, sync: "none" };
   var qty = defaultMl;
   var lastPress = 0, flashTimer = null, toastTimer = null;
 
@@ -1424,10 +1511,12 @@
       sortEvents();
       state.sleeps = (o.sleeps || []).map(function (x) { return cleanSleep(x, !!x.local); }).filter(validSleep);
       sortSleeps();
+      state.foods = (o.foods || []).map(function (x) { return cleanFood(x, !!x.local); }).filter(validFood);
+      sortFoods();
     } catch (e) { /* stockage indisponible */ }
   }
   function persistLocal() {
-    try { localStorage.setItem(LS_KEY, JSON.stringify({ profile: state.profile, profileLocal: state.profileLocal, feeds: state.feeds, events: state.events, sleeps: state.sleeps })); } catch (e) { /* ignoré */ }
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ profile: state.profile, profileLocal: state.profileLocal, feeds: state.feeds, events: state.events, sleeps: state.sleeps, foods: state.foods })); } catch (e) { /* ignoré */ }
   }
 
   /* ---------- Code famille ---------- */
@@ -1512,12 +1601,15 @@
     if (!state.evDenied) pendEv.forEach(function (x) { x.local = false; sendEvent(fsm.doc(eventsCol(), x.id), x); });
     var pendSl = state.sleeps.filter(function (x) { return x.local; });
     if (!state.slDenied) pendSl.forEach(function (x) { x.local = false; sendSleep(fsm.doc(sleepsCol(), x.id), x); });
-    if (pend.length || pendEv.length || pendSl.length) persistLocal();
+    var pendFd = state.foods.filter(function (x) { return x.local; });
+    if (!state.fdDenied) pendFd.forEach(function (x) { x.local = false; sendFood(fsm.doc(foodsCol(), x.id), x); });
+    if (pend.length || pendEv.length || pendSl.length || pendFd.length) persistLocal();
     unsubs.push(fsm.onSnapshot(profileRef(), { includeMetadataChanges: true }, onProfileSnap, onSyncError));
     var q = fsm.query(feedsCol(), fsm.orderBy("ts", "desc"), fsm.limit(500));
     unsubs.push(fsm.onSnapshot(q, { includeMetadataChanges: true }, onFeedsSnap, onSyncError));
     unsubs.push(fsm.onSnapshot(fsm.query(eventsCol(), fsm.orderBy("ts", "desc"), fsm.limit(500)), { includeMetadataChanges: true }, onEventsSnap, onEventsError));
     unsubs.push(fsm.onSnapshot(fsm.query(sleepsCol(), fsm.orderBy("start", "desc"), fsm.limit(500)), { includeMetadataChanges: true }, onSleepsSnap, onSleepsError));
+    unsubs.push(fsm.onSnapshot(fsm.query(foodsCol(), fsm.orderBy("ts", "desc"), fsm.limit(500)), { includeMetadataChanges: true }, onFoodsSnap, onFoodsError));
     render();
   }
   function onProfileSnap(snap) {
@@ -1944,7 +2036,7 @@
   }
 
   function render() {
-    computePeople(); renderHead(); renderHero(); renderToday(); renderGoal(); renderChart(); renderHistory(); renderSleep(); renderCare(); renderSleepStats(); renderCareStats(); renderBlOverview(); renderHmOverview(); renderPlan(); renderFoot(); renderMot(); updateQtyUI(); checkFete();
+    computePeople(); renderHead(); renderHero(); renderToday(); renderGoal(); renderChart(); renderHistory(); renderSleep(); renderCare(); renderDose(); renderFood(); renderSleepStats(); renderCareStats(); renderBlOverview(); renderHmOverview(); renderPlan(); renderFoot(); renderMot(); updateQtyUI(); checkFete();
   }
 
   /* ---------- Santé et couches : Doliprane, température, caca ---------- */
@@ -2589,6 +2681,242 @@
     });
   }
 
+
+  /* ---------- Diversification alimentaire ---------- */
+  var FOOD_SUG = [
+    ["Légumes", ["Carotte", "Courgette", "Patate douce", "Potiron", "Haricots verts", "Brocoli", "Petits pois", "Panais", "Épinards", "Poireau"]],
+    ["Fruits", ["Pomme", "Poire", "Banane", "Pêche", "Abricot", "Mangue"]],
+    ["Féculents", ["Pomme de terre", "Riz", "Semoule"]],
+    ["Protéines", ["Poulet", "Bœuf", "Poisson blanc", "Œuf"]]
+  ];
+  var ALLERG = [
+    ["Œuf", /(oeuf|œuf)/], ["Gluten (blé)", /(bl[eé]|gluten|semoule|pain|p[aâ]tes|biscuit)/], ["Arachide", /(arachide|cacahu)/],
+    ["Poisson", /(poisson|saumon|cabillaud|colin|merlu|lieu|sardine|thon)/], ["Fruits à coque", /(amande|noisette|noix|cajou|pistache)/],
+    ["Produits laitiers", /(yaourt|yogourt|fromage|laitage|petit.suisse|beurre)/], ["Soja", /soja/], ["Sésame", /(s[eé]same|tahin)/]
+  ];
+  var LIKE = { love: ["😍", "Adoré"], ok: ["🙂", "Bof"], no: ["😖", "Refusé"] };
+  var REACTS = ["Rougeurs", "Boutons", "Vomissement", "Diarrhée", "Ventre gonflé", "Autre"];
+  var SPOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="4" ry="5"/><path d="M12 12v9"/></svg>';
+  function normFood(n) { return String(n || "").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/œ/g, "oe"); }
+  function cleanFood(x, local) {
+    x = x || {};
+    var like = x.like === "love" || x.like === "ok" || x.like === "no" ? x.like : "";
+    return { id: String(x.id), ts: Number(x.ts), name: String(x.name || "").trim().slice(0, 40), like: like, react: typeof x.react === "string" ? x.react.slice(0, 80) : "", by: cleanBy(x.by), local: !!local };
+  }
+  function validFood(f) { return isFinite(f.ts) && f.ts > 0 && f.name.length > 0; }
+  function sortFoods() { state.foods.sort(function (a, b) { return b.ts - a.ts; }); }
+  function foodsCol() { return fsm.collection(fsDb, "families", state.code, "foods"); }
+  function findFood(id) { for (var i = 0; i < state.foods.length; i++) if (state.foods[i].id === id) return state.foods[i]; return null; }
+  function sendFood(ref, f) {
+    var d = { ts: f.ts, name: f.name };
+    if (f.like) d.like = f.like;
+    if (f.react) d.react = f.react;
+    if (f.by && !noBy()) d.by = f.by;
+    return fsm.setDoc(ref, d).catch(function (err) {
+      if (err && err.code === "permission-denied") { fdDenied(f, ref.id); return; }
+      writeFailed(err);
+    });
+  }
+  function fdDeniedToast() { if (!state.fdToast) { state.fdToast = true; toast("Les repas restent sur ce téléphone : ajoute la règle « foods » dans Firestore pour les partager."); } }
+  function fdDenied(f, id) {
+    state.fdDenied = true;
+    var found = false;
+    state.foods.forEach(function (x) { if (x.id === id) { x.local = true; found = true; } });
+    if (!found) { state.foods.push(Object.assign({}, f, { id: id, local: true })); sortFoods(); }
+    persistLocal(); render(); fdDeniedToast();
+  }
+  function onFoodsSnap(snap) {
+    var m = snap.metadata;
+    if (m.fromCache && snap.empty && !m.hasPendingWrites && state.foods.length) return;
+    var keep = state.foods.filter(function (x) { return x.local; });
+    state.foods = snap.docs.map(function (d) { return cleanFood(Object.assign({}, d.data() || {}, { id: d.id }), false); }).filter(validFood).concat(keep.filter(function (k) {
+      return !snap.docs.some(function (d) { return d.id === k.id; });
+    }));
+    sortFoods(); persistLocal(); render();
+  }
+  function onFoodsError(e) { if (e && e.code === "permission-denied") { state.fdDenied = true; fdDeniedToast(); } render(); }
+  function fdShared() { return state.mode === "shared" && fsm && !state.fdDenied; }
+  async function addFood(f) {
+    if (fdShared()) { var ref = fsm.doc(foodsCol()); sendFood(ref, f); return ref.id; }
+    var id = uid(); state.foods.push(Object.assign({}, f, { id: id, local: true })); sortFoods(); persistLocal(); render(); return id;
+  }
+  async function updateFood(id, f) {
+    var ex = findFood(id);
+    if (fdShared() && ex && !ex.local) { sendFood(fsm.doc(foodsCol(), id), f); return; }
+    state.foods = state.foods.map(function (x) { return x.id === id ? Object.assign({}, f, { id: id, local: x.local }) : x; });
+    sortFoods(); persistLocal(); render();
+  }
+  async function deleteFood(id) {
+    var ex = findFood(id);
+    if (fdShared() && ex && !ex.local) { fsm.deleteDoc(fsm.doc(foodsCol(), id)).catch(writeFailed); return; }
+    state.foods = state.foods.filter(function (x) { return x.id !== id; }); persistLocal(); render();
+  }
+  /* Aliments distincts : première fois, nombre de fois, dernier avis, réactions */
+  function foodBook() {
+    var by = {};
+    state.foods.slice().sort(function (a, b) { return a.ts - b.ts; }).forEach(function (f) {
+      var k = normFood(f.name), x = by[k] || (by[k] = { name: f.name, first: f.ts, n: 0, like: "", react: [] });
+      x.n++; if (f.like) x.like = f.like; x.last = f.ts; if (f.react) x.react.push({ ts: f.ts, r: f.react });
+    });
+    return Object.keys(by).map(function (k) { return Object.assign({ key: k }, by[k]); }).sort(function (a, b) { return b.last - a.last; });
+  }
+  function dateShort(ts) { return new Date(ts).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); }
+  function renderFood() {
+    var now = Date.now(), book = foodBook(), months = ageParts(cur().birthDate, now).months, name = cur().name || "Bébé", h = "";
+    /* Conseil du moment */
+    var firsts = book.slice().sort(function (a, b) { return b.first - a.first; }), lastNew = firsts[0];
+    var reacts = book.filter(function (b) { return b.react.length && now - b.react[b.react.length - 1].ts < 30 * DAY; });
+    if (reacts.length) {
+      h += '<div class="fd-alert"><b>Réaction notée : ' + esc(reacts.map(function (r) { return r.name; }).join(", ")) + '</b><p>Parles-en à ton médecin avant de le lui redonner. En cas de gonflement du visage ou des lèvres, de gêne pour respirer ou de malaise : appelle le 15.</p></div>';
+    }
+    if (!book.length) {
+      h += '<p class="fd-tip">' + (months < 4 ? "La diversification commence en général entre 4 et 6 mois, quand ton pédiatre te donne le feu vert. Tu pourras noter ici chaque aliment goûté." :
+        "Note ici chaque aliment qu'il goûte. Introduis un seul nouvel aliment à la fois et attends 2 à 3 jours avant le suivant, pour repérer une éventuelle réaction.") + '</p>';
+    } else if (lastNew) {
+      var okAt = lastNew.first + 3 * DAY;
+      h += '<p class="fd-tip">' + (okAt > now ? "Dernier nouvel aliment : <b>" + esc(lastNew.name) + "</b> " + agoText(lastNew.first) + ". Prochain nouvel aliment conseillé à partir de <b>" + dateShort(midnight(okAt).getTime()) + "</b> (2 à 3 jours d'écart pour repérer une réaction)." :
+        "Tu peux introduire un nouvel aliment. Le dernier était <b>" + esc(lastNew.name) + "</b> " + agoText(lastNew.first) + ".") + '</p>';
+    }
+    h += '<button type="button" class="sl-go fd-go" id="fdNew">' + SPOON + '<span>Noter un repas</span></button>';
+    /* Aliments goûtés */
+    if (book.length) {
+      h += '<h3 class="fd-h">Déjà goûtés · ' + book.length + '</h3><div class="fd-chips">' + book.map(function (b) {
+        return '<button type="button" class="fd-chip' + (b.react.length ? " warn" : "") + '" data-fd-name="' + esc(b.name) + '">' + (b.like ? LIKE[b.like][0] + " " : "") + esc(b.name) + (b.n > 1 ? " <small>×" + b.n + "</small>" : "") + (b.react.length ? " ⚠️" : "") + '</button>';
+      }).join("") + '</div>';
+    }
+    /* Allergènes */
+    if (months >= 4 || book.length) {
+      var done = ALLERG.map(function (a) { return [a[0], book.some(function (b) { return a[1].test(b.key); })]; });
+      h += '<h3 class="fd-h">Allergènes à faire découvrir · ' + done.filter(function (d) { return d[1]; }).length + '/' + done.length + '</h3><div class="fd-all">' +
+        done.map(function (d) { return '<span class="' + (d[1] ? "on" : "") + '">' + (d[1] ? "✓ " : "") + d[0] + '</span>'; }).join("") + '</div>' +
+        '<p class="sub">Les recommandations actuelles conseillent de les introduire tôt, un à la fois, sans les retarder. Demande à ton pédiatre par lequel commencer, surtout s\'il a de l\'eczéma ou une allergie connue.</p>';
+    }
+    /* Derniers repas */
+    var recent = state.foods.slice(0, 12);
+    if (recent.length) h += '<h3 class="fd-h">Derniers repas</h3><ul class="care-list">' + recent.map(function (f) {
+      var isFirst = foodFirstId(f);
+      return '<li><button type="button" class="ev-row" data-fd="' + f.id + '" aria-label="Modifier : ' + esc(f.name) + '"><span class="care-ic k-food sm">' + SPOON + '</span><span class="ev-main"><b>' + esc(f.name) + (f.like ? " " + LIKE[f.like][0] : "") + '</b>' +
+        (isFirst ? '<span class="fd-new">1re fois</span>' : "") + (f.react ? '<span class="fd-rx">' + esc(f.react) + '</span>' : "") + evWho(f) + '</span><time>' + (dayKey(f.ts) === dayKey(now) ? fmtTime(f.ts) : new Date(f.ts).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })) + '</time><span class="chev" aria-hidden="true">›</span></button></li>';
+    }).join("") + '</ul>';
+    $("fdBody").innerHTML = h;
+  }
+  function foodFirstId(f) {
+    var k = normFood(f.name);
+    for (var i = state.foods.length - 1; i >= 0; i--) if (normFood(state.foods[i].name) === k) return state.foods[i].id === f.id;
+    return false;
+  }
+  /* Feuille de saisie */
+  var fdEditId = null, fdLike = "", fdReact = [], fdBy = "", fdDelArmed = false, fdDelTimer = null;
+  function renderFdSheet() {
+    $("fdTitle").textContent = fdEditId ? "Modifier le repas" : "Noter un repas";
+    $("fdDelete").hidden = !fdEditId; $("fdDelete").textContent = fdDelArmed ? "Confirmer" : "Supprimer";
+    $("fdLike").querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-like") === fdLike ? "true" : "false"); });
+    $("fdReact").innerHTML = '<button type="button" class="chip" data-rx="" aria-pressed="' + (!fdReact.length) + '">Aucune</button>' + REACTS.map(function (r) { return '<button type="button" class="chip" data-rx="' + r + '" aria-pressed="' + (fdReact.indexOf(r) >= 0) + '">' + r + '</button>'; }).join("");
+    var tasted = foodBook().map(function (b) { return b.key; }), q = normFood($("fdName").value);
+    $("fdSug").innerHTML = FOOD_SUG.map(function (g) {
+      var items = g[1].filter(function (n) { return !q || normFood(n).indexOf(q) === 0; });
+      return items.length ? '<div class="fd-grp"><span>' + g[0] + '</span>' + items.map(function (n) { var t = tasted.indexOf(normFood(n)) >= 0; return '<button type="button" class="chip' + (t ? " done" : "") + '" data-sug="' + n + '">' + (t ? "✓ " : "") + n + '</button>'; }).join("") + '</div>' : "";
+    }).join("");
+    var names = people.slice(); if (fdBy && names.indexOf(fdBy) < 0) names.push(fdBy);
+    $("fdByField").hidden = !names.length;
+    $("fdBy").innerHTML = names.map(function (n) { return '<button type="button" class="chip" data-by="' + esc(n) + '" aria-pressed="' + (n === fdBy) + '">' + esc(n) + '</button>'; }).join("") + '<button type="button" class="chip" data-by="" aria-pressed="' + (fdBy === "") + '">Personne</button>';
+  }
+  function openFd(id, preset) {
+    var f = id ? findFood(id) : null;
+    if (id && !f) return;
+    hideToast();
+    fdEditId = id || null; fdDelArmed = false; clearTimeout(fdDelTimer);
+    $("fdName").value = f ? f.name : (preset || "");
+    $("fdTime").value = toLocalInput(f ? f.ts : Date.now()); $("fdTime").max = toLocalInput(Date.now());
+    fdLike = f ? f.like : ""; fdReact = f && f.react ? f.react.split(", ").filter(Boolean) : []; fdBy = f ? (f.by || "") : curBy();
+    renderFdSheet(); $("fdErr").hidden = true; $("fdSheet").hidden = false;
+    if (!f && !preset) $("fdName").focus(); else $("fdCancel").focus();
+  }
+  function closeFd() { $("fdSheet").hidden = true; fdEditId = null; fdDelArmed = false; clearTimeout(fdDelTimer); }
+  async function submitFd(e) {
+    e.preventDefault();
+    var ex = fdEditId ? findFood(fdEditId) : null, name = $("fdName").value.trim().replace(/\s+/g, " "), ts = new Date($("fdTime").value).getTime(), err = "";
+    if (ex && $("fdTime").value === toLocalInput(ex.ts)) ts = ex.ts;
+    if (!name) err = "Écris ou choisis l'aliment.";
+    else if (name.length > 40) err = "Nom trop long (40 caractères au plus).";
+    else if (!isFinite(ts)) err = "Choisis la date et l'heure.";
+    else if ((!ex || ts !== ex.ts) && ts > Date.now() + 60000) err = "Cette heure est dans le futur.";
+    if (err) { $("fdErr").textContent = err; $("fdErr").hidden = false; return; }
+    name = name.charAt(0).toUpperCase() + name.slice(1);
+    var f = { ts: ts, name: name, like: fdLike, react: fdReact.join(", ").slice(0, 80), by: fdBy };
+    var isNew = !ex && !foodBook().some(function (b) { return b.key === normFood(name); });
+    try {
+      if (ex) await updateFood(ex.id, f); else await addFood(f);
+      closeFd();
+      toast(isNew ? "Première fois : " + name + " ! 🎉" : name + " noté");
+    } catch (x) { $("fdErr").textContent = errMsg(x); $("fdErr").hidden = false; }
+  }
+  function bindFood() {
+    $("fdBody").addEventListener("click", function (e) {
+      var t = e.target.closest && e.target.closest("button"); if (!t) return;
+      if (t.id === "fdNew") openFd(null);
+      else if (t.hasAttribute("data-fd")) openFd(t.getAttribute("data-fd"));
+      else if (t.hasAttribute("data-fd-name")) openFd(null, t.getAttribute("data-fd-name"));
+    });
+    $("fdForm").addEventListener("submit", submitFd);
+    $("fdCancel").addEventListener("click", closeFd);
+    $("fdBack").addEventListener("click", closeFd);
+    $("fdName").addEventListener("input", renderFdSheet);
+    $("fdSug").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button[data-sug]"); if (b) { $("fdName").value = b.getAttribute("data-sug"); renderFdSheet(); } });
+    $("fdLike").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button[data-like]"); if (!b) return; var v = b.getAttribute("data-like"); fdLike = fdLike === v ? "" : v; renderFdSheet(); });
+    $("fdReact").addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button[data-rx]"); if (!b) return; var v = b.getAttribute("data-rx");
+      if (!v) fdReact = []; else { var i = fdReact.indexOf(v); if (i >= 0) fdReact.splice(i, 1); else fdReact.push(v); }
+      renderFdSheet();
+    });
+    $("fdBy").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button[data-by]"); if (b) { fdBy = b.getAttribute("data-by"); renderFdSheet(); } });
+    $("fdDelete").addEventListener("click", function () {
+      clearTimeout(fdDelTimer);
+      if (!fdDelArmed) { fdDelArmed = true; renderFdSheet(); fdDelTimer = setTimeout(function () { fdDelArmed = false; renderFdSheet(); }, 4000); return; }
+      var f = findFood(fdEditId); closeFd(); if (!f) return;
+      deleteFood(f.id).then(function () { toast(f.name + " supprimé", function () { addFood(f); }); });
+    });
+  }
+
+  /* ---------- Doliprane : délai entre deux prises (notice nourrisson : 6 h, 4 prises max / 24 h) ---------- */
+  var DOSE_GAP = 6 * 3600000, DOSE_MAX = 4;
+  function doseStatus(now) {
+    now = now || Date.now();
+    var d = state.events.filter(function (e) { return e.kind === "dose" && e.ts <= now + 60000; });
+    if (!d.length || now - d[0].ts > 2 * DAY) return null;
+    var in24 = d.filter(function (e) { return e.ts > now - DAY; }), next = d[0].ts + DOSE_GAP;
+    if (in24.length >= DOSE_MAX) next = Math.max(next, in24[DOSE_MAX - 1].ts + DAY);
+    return { last: d[0], n24: in24.length, next: next, ok: now >= next, full: in24.length >= DOSE_MAX };
+  }
+  function renderDose() {
+    var s = doseStatus(), el = $("doseCard");
+    if (!s) { el.hidden = true; return; }
+    el.hidden = false;
+    el.className = "dose-card " + (s.ok ? "ok" : "wait");
+    el.innerHTML = '<div class="dc-top"><span class="care-ic k-dose sm">' + IC.dose + '</span><div><b>' + (s.ok ? "Nouvelle prise possible si besoin" : "Prochaine prise possible à " + fmtTime(s.next)) + '</b>' +
+      '<span>Dernier Doliprane à ' + fmtTime(s.last.ts) + (dayKey(s.last.ts) !== dayKey(Date.now()) ? " (" + dayLabel(s.last.ts).toLowerCase() + ")" : "") + (s.last.by ? " par " + esc(s.last.by) : "") + ' · ' + s.n24 + ' prise' + (s.n24 > 1 ? "s" : "") + ' sur 24 h</span></div></div>' +
+      (s.ok ? "" : '<div class="dc-bar"><i style="width:' + Math.min(100, (Date.now() - s.last.ts) / (s.next - s.last.ts) * 100).toFixed(1) + '%"></i></div>') +
+      (s.full && !s.ok ? '<p class="dc-warn">4 prises sur les dernières 24 h : c\'est le maximum indiqué par la notice.</p>' : "") +
+      '<p class="dc-note">Repère de la notice du Doliprane nourrisson : 6 h entre deux prises, 4 prises au plus par 24 h. Suis l\'avis de ton médecin s\'il t\'a indiqué autre chose.</p>';
+  }
+  /* Avertissement avant d'enregistrer une prise trop rapprochée */
+  function doseWarning(ts, exceptId) {
+    var d = state.events.filter(function (e) { return e.kind === "dose" && e.id !== exceptId; });
+    var near = d.filter(function (e) { return Math.abs(e.ts - ts) < DOSE_GAP; })[0];
+    var n24 = d.filter(function (e) { return e.ts > ts - DAY && e.ts <= ts; }).length + 1;
+    if (near) return "Une prise est déjà notée à " + fmtTime(near.ts) + ", soit " + fmtDur(Math.abs(ts - near.ts)) + " d'écart. La notice indique 6 h entre deux prises. Si elle a vraiment été donnée, appuie à nouveau sur Enregistrer ; en cas de doute, appelle ton médecin ou ton pharmacien.";
+    if (n24 > DOSE_MAX) return "Ce serait la " + n24 + "e prise sur 24 h, au-delà des 4 indiquées par la notice. Si elle a vraiment été donnée, appuie à nouveau sur Enregistrer ; en cas de doute, appelle ton médecin ou ton pharmacien.";
+    return "";
+  }
+
+  var WG_SRC = null;
+  function loadWidgetSrc() { if (WG_SRC) return; fetch("widget-scriptable.js", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) { if (t) WG_SRC = t; }).catch(function () {}); }
+  function copyWidget() {
+    if (!state.code) { toast("Active d'abord le partage (code famille) : le widget lit le carnet partagé."); return; }
+    if (!WG_SRC) { loadWidgetSrc(); toast("Script en cours de chargement, réessaie dans 2 secondes."); return; }
+    copyText(WG_SRC.replace("__CODE__", state.code).replace("__APP__", location.origin + location.pathname), "Script copié : colle-le dans Scriptable");
+  }
+
   /* Feuille de saisie */
   var evEditId = null, evKind = "dose", evBy = "", evDelArmed = false, evDelTimer = null;
   function renderEvBy() {
@@ -2610,6 +2938,7 @@
     $("evDelete").textContent = evDelArmed ? "Confirmer" : "Supprimer";
     $("evByLab").textContent = evKind === "dose" ? "Donné par" : "Noté par";
   }
+  var evWarnTs = null;
   function openEv(kind, id) {
     var e = id ? findEvent(id) : null;
     if (id && !e) return;
@@ -2621,7 +2950,9 @@
     $("evTemp").value = e ? (e.temp !== null ? String(e.temp).replace(".", ",") : "") : (evKind === "temp" ? "38,0" : "");
     evBy = e ? (e.by || "") : curBy();
     renderEvBy(); renderEvSheet();
-    $("evErr").hidden = true;
+    $("evErr").hidden = true; $("evErr").className = "err"; evWarnTs = null;
+    var dsn = evKind === "dose" && !e ? doseStatus() : null;
+    if (dsn && !dsn.ok) { $("evErr").className = "ev-warn"; $("evErr").textContent = "Dernière prise à " + fmtTime(dsn.last.ts) + " : prochaine prise possible à " + fmtTime(dsn.next) + " d'après la notice (6 h d'écart, 4 prises max par 24 h)."; $("evErr").hidden = false; }
     $("evSheet").hidden = false;
     $("evCancel").focus();
   }
@@ -2642,6 +2973,11 @@
     else if (EVT[evKind].temp === "req" && (t === null || !isFinite(t))) err = "Entre la température (par exemple 38,5).";
     else if (t !== null && (!isFinite(t) || t < 34 || t > 43)) err = "Entre une température entre 34 et 43 °C.";
     if (err) { $("evErr").textContent = err; $("evErr").hidden = false; return; }
+    if (evKind === "dose" && (!existing || ts !== existing.ts)) {
+      var w = doseWarning(ts, existing ? existing.id : null);
+      if (w && evWarnTs !== ts) { evWarnTs = ts; $("evErr").textContent = w; $("evErr").hidden = false; $("evErr").className = "ev-warn"; return; }
+    }
+    evWarnTs = null; $("evErr").className = "err";
     var label = EVT[evKind].label;
     try {
       if (existing) await updateEvent(existing.id, evKind, ts, t, evBy); else await addEvent(evKind, ts, t, evBy);
@@ -3011,11 +3347,11 @@
 
   /* ---------- Accueil : en ce moment et rubriques ---------- */
   var hmTab = "feeds", curTab = "feeds";
-  try { var _h = localStorage.getItem("carnet-biberons:hm"); if (_h === "sleep" || _h === "care") hmTab = _h; } catch (e) { /* ignoré */ }
+  try { var _h = localStorage.getItem("carnet-biberons:hm"); if (_h === "sleep" || _h === "care" || _h === "food") hmTab = _h; } catch (e) { /* ignoré */ }
   function showHm(t) {
     hmTab = t;
     try { localStorage.setItem("carnet-biberons:hm", t); } catch (e) { /* ignoré */ }
-    ["feeds", "sleep", "care"].forEach(function (k) { $("hm-" + k).hidden = k !== t; });
+    ["feeds", "sleep", "care", "food"].forEach(function (k) { $("hm-" + k).hidden = k !== t; });
     document.querySelectorAll("[data-hm]").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-hm") === t ? "true" : "false"); });
     $("dock").hidden = !(curTab === "feeds" && hmTab === "feeds");
   }
@@ -3035,8 +3371,9 @@
     } else sl = ["sleep", "Sommeil", "—", "rien de noté"];
     var poop = null, temp = null;
     for (i = 0; i < state.events.length; i++) { var e = state.events[i]; if (!poop && e.kind === "poop") poop = e; if (!temp && e.temp !== null) temp = e; }
-    var c;
-    if (temp && now - temp.ts < 24 * 3600000 && temp.temp >= 38) c = ["care", "Fièvre", fmtTemp(temp.temp), "à " + fmtTime(temp.ts)];
+    var c, ds = doseStatus(now);
+    if (ds && !ds.ok) c = ["care", "Doliprane", fmtTime(ds.next), "prochaine prise possible"];
+    else if (temp && now - temp.ts < 24 * 3600000 && temp.temp >= 38) c = ["care", "Fièvre", fmtTemp(temp.temp), "à " + fmtTime(temp.ts)];
     else if (poop) c = ["care", "Dernier caca", agoText(poop.ts).replace("il y a ", "").replace(" jours", " j").replace(" jour", " j").replace(" h ", "h"), "à " + fmtTime(poop.ts)];
     else c = ["care", "Santé", "—", "rien de noté"];
     $("hmOv").innerHTML = [f, sl, c].map(function (x) {
@@ -3185,13 +3522,14 @@
   function useCode(code) {
     if (state.mode === "shared") {
       stopSync();
-      state.feeds = []; state.events = []; state.evDenied = false; state.sleeps = []; state.slDenied = false; state.profile = null; state.profileLocal = false;
+      state.feeds = []; state.events = []; state.evDenied = false; state.sleeps = []; state.slDenied = false; state.foods = []; state.fdDenied = false; state.profile = null; state.profileLocal = false;
       state.mode = "local"; syncedCode = null;
     }
     if (state.mode !== "shared") {
       state.feeds.forEach(function (f) { f.local = true; });
       state.events.forEach(function (x) { x.local = true; });
       state.sleeps.forEach(function (x) { x.local = true; });
+      state.foods.forEach(function (x) { x.local = true; });
       if (state.profile) state.profileLocal = true;
     }
     state.code = code;
@@ -3300,7 +3638,7 @@
       var b = e.target.closest && e.target.closest("button[data-id]");
       if (b && !suppressClick) openFeed(b.getAttribute("data-id"));
     });
-    bindSwipe($("history")); bindSwipe($("dayDetail")); bindCare(); bindSleep();
+    bindSwipe($("history")); bindSwipe($("dayDetail")); bindCare(); bindSleep(); bindFood(); $("wgCopy").addEventListener("click", copyWidget); loadWidgetSrc();
     $("feteOk").addEventListener("click", closeFete);
     $("f2Ok").addEventListener("click", closeFete2);
     $("f3Ok").addEventListener("click", closeFete3);
@@ -3411,6 +3749,7 @@
       else if (!$("fete").hidden) closeFete();
       else if (!$("evSheet").hidden) closeEv();
       else if (!$("slSheet").hidden) closeSl();
+      else if (!$("fdSheet").hidden) closeFd();
       else if (!$("feedSheet").hidden) closeFeed();
       else if (!$("shareSheet").hidden) closeShare();
     });
@@ -3423,7 +3762,7 @@
   bind();
   render();
   setInterval(render, 60000);
-  setInterval(function () { renderNow(); renderHero(); renderHmOverview(); if (ongoingSleep() && !slOpen) renderSleep(); }, 15000);
+  setInterval(function () { renderNow(); renderHero(); renderHmOverview(); renderDose(); if (ongoingSleep() && !slOpen) renderSleep(); }, 15000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { render(); checkFete(); } });
   window.addEventListener("pageshow", render);
   window.addEventListener("online", function () { renderFoot(); tryConnect(); });

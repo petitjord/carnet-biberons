@@ -43,6 +43,22 @@ service cloud.firestore {
             || (request.resource.data.by is string && request.resource.data.by.size() <= 20));
     }
 
+    // Diversification : aliment goûté, avis, réaction éventuelle.
+    match /families/{code}/foods/{foodId} {
+      allow read, delete: if code.size() >= 16;
+      allow create, update: if code.size() >= 16
+        && request.resource.data.keys().hasOnly(['ts', 'name', 'like', 'react', 'by'])
+        && request.resource.data.keys().hasAll(['ts', 'name'])
+        && request.resource.data.ts is number
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 40
+        && (!('like' in request.resource.data) || request.resource.data.like in ['love', 'ok', 'no'])
+        && (!('react' in request.resource.data)
+            || (request.resource.data.react is string && request.resource.data.react.size() <= 80))
+        && (!('by' in request.resource.data)
+            || (request.resource.data.by is string && request.resource.data.by.size() <= 20));
+    }
+
     // Fiche du bébé
     match /families/{code}/baby/profile {
       allow read: if code.size() >= 16;
