@@ -1,5 +1,5 @@
 /* Service worker : permet d'ouvrir le carnet sans connexion. */
-var CACHE = "carnet-biberons-v42";
+var CACHE = "carnet-biberons-v43";
 var ASSETS = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "baby-head.webp", "baby-full.webp", "widget-scriptable.js", "baby-sleep.webp"];
 
 self.addEventListener("install", function (event) {

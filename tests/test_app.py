@@ -58,6 +58,8 @@ def main():
         check("carte dernier biberon", "dernier biberon" in p.inner_text("#hmOv").lower())
         check("animation : le bouton se remplit", p.locator("#giveBtn.filling .milk").count() == 1)
         check("animation : nouveau biberon mis en avant", p.locator(".entry.fresh").count() == 1)
+        check("biberon vivant dessiné", p.locator("#hero .ring.has-bottle canvas.bottle").count() == 1)
+        check("temps écoulé toujours lisible (lecteur d'écran)", "il y a" in (p.get_attribute("#hero .ring", "aria-label") or ""))
 
         # 3. Sommeil : endormi puis réveillé
         p.click('#hmSeg [data-hm="sleep"]'); p.wait_for_timeout(200)
