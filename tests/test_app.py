@@ -51,6 +51,16 @@ def main():
         check("prénom affiché", p.inner_text("#babyName") == "Léo")
         check("signature présente", "Developed by J.P" in p.inner_text(".jp-sig"))
 
+        # 1b. Quantité habituelle et barre du bas
+        p2, _ = page(br, url, seed(feeds=[{"id": "a", "ts": T(16, 8, 0), "ml": 180, "by": "Maman"}, {"id": "b", "ts": T(16, 4, 0), "ml": 180, "by": "Maman"}]))
+        check("quantité = habituelle (180 ml)", "180 ml" in p2.inner_text("#gSub"), p2.inner_text("#gSub"))
+        p2.click("#qtyPlus"); p2.wait_for_timeout(100)
+        check("+ dans la barre du bas", "190 ml" in p2.inner_text("#gSub"))
+        p2.click('#hmSeg [data-hm="care"]'); p2.wait_for_timeout(200)
+        check("barre du bas Santé : 3 boutons", p2.locator("#dCare [data-dk-kind]:visible").count() == 3)
+        p2.click('#dCare [data-dk-kind="dose"]'); p2.wait_for_timeout(500)
+        check("Doliprane depuis la barre du bas", not p2.locator("#evSheet").is_hidden())
+
         # 2. Biberon donné
         p.click("#giveBtn"); p.wait_for_timeout(300)
         stored = json.loads(p.evaluate("localStorage.getItem('carnet-biberons:v1')"))
@@ -63,9 +73,10 @@ def main():
 
         # 3. Sommeil : endormi puis réveillé
         p.click('#hmSeg [data-hm="sleep"]'); p.wait_for_timeout(200)
-        p.click("#slStart"); p.wait_for_timeout(300)
-        check("bouton réveil après endormissement", p.locator("#slWake").count() == 1)
-        p.click("#slWake"); p.wait_for_timeout(300)
+        check("barre du bas : Il s'endort", "endort" in p.inner_text("#dSleep"))
+        p.click("#dSleep"); p.wait_for_timeout(300)
+        check("bouton réveil après endormissement", p.locator("#slWake").count() == 1 and "réveille" in p.inner_text("#dSleep"))
+        p.click("#dSleep"); p.wait_for_timeout(300)
         stored = json.loads(p.evaluate("localStorage.getItem('carnet-biberons:v1')"))
         check("sommeil terminé enregistré", len(stored["sleeps"]) == 1 and stored["sleeps"][0]["end"] is not None, stored["sleeps"])
         check("aucune erreur après les saisies", not errs, errs)
@@ -88,7 +99,7 @@ def main():
 
         # 6. Repas : première fois + allergènes
         p, errs = page(br, url, seed(), {"hm": "food"})
-        p.click("#fdNew"); p.fill("#fdName", "Œuf"); p.click('[data-like="love"]'); p.click("#fdForm button[type=submit]"); p.wait_for_timeout(300)
+        p.click("#dFood"); p.fill("#fdName", "Œuf"); p.click('[data-like="love"]'); p.click("#fdForm button[type=submit]"); p.wait_for_timeout(300)
         check("repas enregistré dans ses premières fois", "Œuf" in p.inner_text(".pf-grid") and "n°1" in p.inner_text(".pf-grid"))
         p.click("#editBtn"); p.wait_for_timeout(500); p.click("#recapPreview"); p.wait_for_timeout(1200)
         check("récap du mois : image générée", p.evaluate("(()=>{const i=document.getElementById('recapImg');return i.naturalWidth===1080 && !document.getElementById('recapSheet').hidden})()"))

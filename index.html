@@ -940,6 +940,24 @@
   :root[data-theme="dark"] .adv.try .adv-tag, :root[data-theme="dark"] .fd-new { color: #F0C27A; }
   :root[data-theme="dark"] .adv.info .adv-tag { color: #AEB8F0; }
   .adv.try .adv-tag { color: #8A5A08; }
+
+  /* ===== Barre d'action par rubrique (v4.7) ===== */
+  .dk { display: none; gap: 8px; align-items: stretch; }
+  .dock[data-hm="feeds"] .dk-feeds, .dock[data-hm="sleep"] .dk-sleep, .dock[data-hm="care"] .dk-care, .dock[data-hm="food"] .dk-food { display: flex; }
+  .dk .give { flex: 1 1 auto; width: auto; }
+  .dk-feeds .step { flex: none; width: 58px; min-height: 74px; border-radius: 22px; font-size: 26px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); box-shadow: 0 10px 22px -16px rgba(0,0,0,.45); }
+  section.add .qty { display: none; }
+  #gSub { font-variant-numeric: tabular-nums; }
+  #gSub.up { animation: roll-up .18s var(--ease-out); } #gSub.down { animation: roll-down .18s var(--ease-out); }
+  .dk-sleep .give { background: linear-gradient(160deg, #7F8FD8, #3F4C99); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 14px 26px -12px rgba(63,76,153,.8); color: #fff; }
+  .dk-sleep .give.wake { background: linear-gradient(160deg, #F6C66B, #DB8F2F); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 14px 26px -12px rgba(219,143,47,.8); color: #3A2200; }
+  .dk-food .give { background: linear-gradient(160deg, #F6B45B, #D9792A); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 14px 26px -12px rgba(217,121,42,.8); color: #fff; }
+  .dk-care .give.sm { flex: 1 1 0; min-height: 74px; flex-direction: column; gap: 4px; padding: 8px 4px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 10px 22px -16px rgba(0,0,0,.45); font-weight: 700; font-size: 14px; }
+  .dk-care .give.sm::after { display: none; }
+  .dk-care .care-ic.sm { width: 30px; height: 30px; }
+  body[data-dock="sleep"] #slStart, body[data-dock="sleep"] #slWake, body[data-dock="food"] #fdNew { display: none; }
+  body[data-dock="care"] #careBtns { display: none; }
+  main { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
 </style>
 </head>
 <body>
@@ -1053,7 +1071,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v4.6 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v4.7 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -1143,10 +1161,15 @@
 
 <div class="dock" id="dock">
   <div class="dock-in">
-    <button class="give" id="giveBtn" type="button"><span class="milk" aria-hidden="true"></span>
-      <span class="g-main" id="gMain">Biberon donné</span>
-      <span class="g-sub" id="gSub"></span>
-    </button>
+    <div class="dk dk-feeds" id="dkFeeds">
+      <button class="give" id="giveBtn" type="button"><span class="milk" aria-hidden="true"></span>
+        <span class="g-main" id="gMain">Biberon donné</span>
+        <span class="g-sub" id="gSub"></span>
+      </button>
+    </div>
+    <div class="dk dk-sleep"><button class="give" id="dSleep" type="button"><span class="g-main" id="dSleepMain">Il s'endort</span><span class="g-sub" id="dSleepSub"></span></button></div>
+    <div class="dk dk-care" id="dCare"></div>
+    <div class="dk dk-food"><button class="give" id="dFood" type="button"><span class="g-main">Noter un repas</span><span class="g-sub">aliment, avis, réaction</span></button></div>
   </div>
 </div>
 
@@ -1178,7 +1201,7 @@
     <h2 id="sheetTitle">Fiche et réglages</h2>
     <div class="field"><label for="fName">Prénom</label><input id="fName" maxlength="40" autocomplete="off"></div>
     <div class="field"><label for="fBirth">Date de naissance</label><input id="fBirth" type="date"></div>
-    <div class="field"><label for="fDefault">Quantité par défaut d'un biberon (ml)</label><input id="fDefault" type="number" inputmode="numeric" min="10" max="400" step="10" autocomplete="off"></div>
+    <div class="field"><label for="fDefault">Quantité avant le premier biberon noté (ml)</label><input id="fDefault" type="number" inputmode="numeric" min="10" max="400" step="10" autocomplete="off"></div>
     <div class="field"><label for="fMe">Mon prénom (affiché sur les biberons que je donne)</label><input id="fMe" maxlength="20" autocomplete="off" placeholder="Papa, Maman…"></div>
     <p class="note" id="byNote" hidden>Les règles Firebase n'acceptent pas encore le champ « donné par » : les prénoms ne sont pas partagés. Voir le fichier firestore.rules du dépôt.</p>
     <div class="field"><span class="lab" id="palLab" style="font-size:13px;font-weight:600;color:var(--muted)">Couleur de l'application</span>
@@ -2174,7 +2197,8 @@
     $("shareBtn").textContent = state.code ? "Gérer" : "Partager";
   }
 
-  function render() {
+  function render() { renderMain(); try { syncQty(); syncDock(); } catch (e) { /* ignoré */ } }
+  function renderMain() {
     computePeople(); renderHead(); renderHero(); renderToday(); renderGoal(); renderChart(); renderHistory(); renderSleep(); renderCare(); renderDose(); renderFood(); renderSleepStats(); renderCareStats(); renderBlOverview(); renderHmOverview(); renderPlan(); renderFoot(); renderMot(); updateQtyUI(); checkFete();
   }
 
@@ -3413,11 +3437,26 @@
     if (r === 0) o.textContent = "Si le biberon n'est pas fini, entre ce qu'il reste : je calcule ce qu'il a bu.";
     else if (d === null) { o.textContent = "Il ne peut pas en rester autant que dans le biberon (" + qty + " ml)."; o.className = "bad"; }
     else o.textContent = "Bu : " + d + " ml (" + qty + " − " + r + ")";
-    if (!flashTimer) $("gSub").textContent = (d === null ? qty : d) + " ml" + (r > 0 && d !== null ? " bus" : "") + " · date et heure ajoutées";
+    if (!flashTimer) $("gSub").textContent = (d === null ? qty : d) + " ml" + (r > 0 && d !== null ? " bus" : "") + " · maintenant";
   }
   function setQty(v) {
     qty = Math.min(400, Math.max(10, Math.round(v / 10) * 10));
+    qtyTouched = true;
     updateQtyUI();
+  }
+  /* Quantité habituelle : la plus fréquente des 6 derniers biberons (la plus récente en cas d'égalité). Partagée via le carnet. */
+  var qtyTouched = false;
+  function usualQty() {
+    var f = state.feeds.slice(0, 6), n = {}, best = null;
+    if (!f.length) return defaultMl;
+    f.forEach(function (x) { var v = Math.round(x.ml / 10) * 10; n[v] = (n[v] || 0) + 1; });
+    f.forEach(function (x) { var v = Math.round(x.ml / 10) * 10; if (best === null || n[v] > n[best]) best = v; });
+    return best;
+  }
+  function syncQty() {
+    if (qtyTouched) return;
+    var u = usualQty();
+    if (u !== qty) { qty = u; updateQtyUI(); }
   }
 
   /* ---------- Messages ---------- */
@@ -3519,7 +3558,7 @@
     try { localStorage.setItem("carnet-biberons:hm", t); } catch (e) { /* ignoré */ }
     ["feeds", "sleep", "care", "food"].forEach(function (k) { var el = $("hm-" + k), was = el.hidden; el.hidden = k !== t; el.classList.add("hm-pane"); if (k === t && was) { el.classList.remove("enter"); void el.offsetWidth; el.classList.add("enter"); } });
     document.querySelectorAll("[data-hm]").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-hm") === t ? "true" : "false"); });
-    $("dock").hidden = !(curTab === "feeds" && hmTab === "feeds");
+    syncDock();
   }
   function renderHmOverview() {
     var now = Date.now(), last = state.feeds[0], pl = planFor(cur()), on = ongoingSleep(), lastS = null, i;
@@ -3559,7 +3598,7 @@
       $("tab-" + t).hidden = !on;
       $("tabbtn-" + t).setAttribute("aria-selected", on ? "true" : "false");
     });
-    curTab = name; $("dock").hidden = !(name === "feeds" && hmTab === "feeds");
+    curTab = name; syncDock();
     var pn = $("tab-" + name);
     pn.classList.remove("enter"); void pn.offsetWidth; pn.classList.add("enter");
     window.scrollTo(0, 0);
@@ -3768,7 +3807,7 @@
       try { localStorage.setItem("carnet-biberons:mot", iso(new Date())); } catch (e) {}
       $("mot").hidden = true;
     });
-    function roll(dir) { var o = $("qtyOut"); o.classList.remove("up", "down"); void o.offsetWidth; o.classList.add(dir); }
+    function roll(dir) { var o = $("gSub"); o.classList.remove("up", "down"); void o.offsetWidth; o.classList.add(dir); }
     $("qtyMinus").addEventListener("click", function () { var q0 = qty; setQty(qty - 10); if (qty !== q0) roll("down"); });
     $("qtyPlus").addEventListener("click", function () { var q0 = qty; setQty(qty + 10); if (qty !== q0) roll("up"); });
     $("chips").addEventListener("click", function (e) {
@@ -3784,7 +3823,7 @@
       try {
         var id = await addFeed(ml, now);
         $("restIn").value = ""; updateRest();
-        flashGive(now, ml); markFresh(id);
+        flashGive(now, ml); markFresh(id); qtyTouched = false;
         try { if (navigator.vibrate) navigator.vibrate(18); } catch (e2) { /* ignoré */ }
         toast("Biberon de " + ml + " ml noté à " + fmtTime(now), function () { undoFeed(id); });
       } catch (e) { toast(errMsg(e)); }
@@ -3926,6 +3965,38 @@
       else if (!$("feedSheet").hidden) closeFeed();
       else if (!$("shareSheet").hidden) closeShare();
     });
+  }
+
+  /* ---------- Barre d'action en bas, selon la rubrique ---------- */
+  function syncDock() {
+    var d = $("dock"), on = curTab === "feeds";
+    d.hidden = !on; d.setAttribute("data-hm", hmTab);
+    document.body.setAttribute("data-dock", on ? hmTab : "");
+    var w = $("slWake"), st = $("slStart"), b = $("dSleep");
+    if (b) {
+      var waking = !!w;
+      b.classList.toggle("wake", waking);
+      $("dSleepMain").textContent = waking ? "Il se réveille" : "Il s'endort";
+      var o = ongoingSleep();
+      $("dSleepSub").textContent = waking && o ? "dort depuis " + fmtDur(Date.now() - o.start) : (new Date().getHours() >= 18 || new Date().getHours() < 5 ? "pour la nuit" : "pour la sieste");
+      b.disabled = !w && !st;
+    }
+    var dc = $("dCare");
+    if (dc && !dc.children.length) {
+      dc.innerHTML = EV_ORDER.map(function (k) { return '<button type="button" class="give sm" data-dk-kind="' + k + '"><span class="care-ic k-' + k + ' sm">' + IC[k] + '</span><span>' + EVT[k].label + '</span></button>'; }).join("");
+    }
+  }
+  function bindDock() {
+    var hp = $("hero").parentNode, add = document.querySelector("section.add");
+    // les boutons −/+ rejoignent le bouton principal
+    var f = $("dkFeeds"); f.insertBefore($("qtyMinus"), f.firstChild); f.appendChild($("qtyPlus"));
+    $("dSleep").addEventListener("click", function () { var t = $("slWake") || $("slStart"); if (t) t.click(); setTimeout(syncDock, 60); });
+    $("dFood").addEventListener("click", function () { var t = $("fdNew"); if (t) t.click(); });
+    $("dCare").addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-dk-kind]"); if (!b) return;
+      var t = document.querySelector('#careBtns [data-kind="' + b.getAttribute("data-dk-kind") + '"]'); if (t) t.click();
+    });
+    new MutationObserver(function () { syncDock(); }).observe($("hm-sleep"), { childList: true, subtree: true });
   }
 
   /* ---------- Delight : le mois en une image ---------- */
@@ -4157,7 +4228,7 @@
   applyTheme(loadTheme(), false);
   loadLocal();
   try { var savedCode = normCode(localStorage.getItem(LS_CODE)); if (validCode(savedCode)) state.code = savedCode; } catch (e) { /* ignoré */ }
-  bind(); bindRecap();
+  bind(); bindRecap(); bindDock();
   render();
   setInterval(render, 60000);
   setInterval(function () { renderNow(); renderHero(); renderHmOverview(); renderDose(); if (ongoingSleep() && !slOpen) renderSleep(); }, 15000);
