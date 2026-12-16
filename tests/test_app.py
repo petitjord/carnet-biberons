@@ -61,6 +61,23 @@ def main():
         p2.click('#dCare [data-dk-kind="dose"]'); p2.wait_for_timeout(500)
         check("Doliprane depuis la barre du bas", not p2.locator("#evSheet").is_hidden())
 
+        # 1c. Relais : ce que Maman a noté pendant l'absence de Jordan
+        p3, e3 = page(br, url, seed(feeds=[{"id": "m1", "ts": T(16, 11, 0), "ml": 180, "by": "Maman"}, {"id": "j1", "ts": T(16, 7, 0), "ml": 180, "by": "Jordan"}],
+                                    events=[{"id": "e1", "kind": "dose", "ts": T(16, 12, 0), "temp": None, "by": "Maman"}]), extra={"vu": str(T(16, 9, 0))})
+        check("relais : carte « Pendant ton absence »", not p3.locator("#since").is_hidden() and "Biberon de 180 ml" in p3.inner_text("#sinceList") and "Doliprane" in p3.inner_text("#sinceList"), p3.inner_text("#since") if p3.locator("#since").count() else "")
+        check("relais : n'affiche pas ses propres entrées", "07:00" not in p3.inner_text("#sinceList"))
+        check("relais : 2 lignes exactement", p3.locator("#sinceList li").count() == 2, p3.inner_text("#sinceList"))
+        p3.click("#sinceOk"); p3.wait_for_timeout(100)
+        check("relais : « Vu » masque la carte", p3.locator("#since").is_hidden())
+        # 1d. Nuit : biberon pendant qu'il dort → proposer le réveil
+        p4, e4 = page(br, url, seed(sleeps=[{"id": "s1", "start": T(16, 12, 0), "end": None, "by": "Jordan"}], feeds=[{"id": "f0", "ts": T(16, 9, 0), "ml": 180, "by": "Jordan"}]))
+        p4.click("#giveBtn"); p4.wait_for_timeout(300)
+        check("biberon pendant le sommeil : propose le réveil", not p4.locator("#toastAlt").is_hidden() and "Réveil" in p4.inner_text("#toastAlt"))
+        p4.click("#toastAlt"); p4.wait_for_timeout(400)
+        st4 = json.loads(p4.evaluate("localStorage.getItem('carnet-biberons:v1')"))
+        check("réveil noté depuis le toast", st4["sleeps"][0]["end"] is not None)
+        check("pas d'erreur JS (relais/nuit)", not e3 and not e4, e3 + e4)
+
         # 2. Biberon donné
         p.click("#giveBtn"); p.wait_for_timeout(300)
         stored = json.loads(p.evaluate("localStorage.getItem('carnet-biberons:v1')"))

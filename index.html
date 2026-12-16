@@ -958,6 +958,23 @@
   body[data-dock="sleep"] #slStart, body[data-dock="sleep"] #slWake, body[data-dock="food"] #fdNew { display: none; }
   body[data-dock="care"] #careBtns { display: none; }
   main { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
+
+  /* ===== Relais (v4.8) ===== */
+  .since { margin: 0 0 12px; padding: 14px 14px 8px; border-radius: 20px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); box-shadow: 0 14px 28px -22px rgba(0,0,0,.4); }
+  .since[hidden] { display: none; }
+  .since-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+  .since h2 { margin: 0; font: 700 18px/1.2 var(--font-display); }
+  .since h2::before { display: none; }
+  #sinceOk { min-height: 44px; min-width: 64px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--milk); color: var(--ink); font-weight: 700; font-size: 15px; }
+  #sinceList { list-style: none; margin: 0; padding: 0; }
+  #sinceList li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); font-size: 15px; }
+  #sinceList li:first-child { border-top: 0; }
+  #sinceList time { flex: none; min-width: 46px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #sinceList span:nth-of-type(1) { flex: 1 1 auto; min-width: 0; }
+  #sinceList .who { flex: none; font-size: 12px; }
+  #sinceList li.more { color: var(--muted); font-size: 13px; }
+  #toastAlt { flex: none; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.14); color: inherit; font-weight: 700; font-size: 14px; white-space: nowrap; }
+  #toastAlt[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -992,6 +1009,10 @@
   </header>
 
   <section class="hm-now" aria-label="En ce moment">
+    <section class="since" id="since" hidden aria-labelledby="sinceTitle">
+      <div class="since-head"><h2 id="sinceTitle">Pendant ton absence</h2><button type="button" id="sinceOk">Vu</button></div>
+      <ul id="sinceList"></ul>
+    </section>
     <div class="bl-ov hm-ov" id="hmOv" role="tablist" aria-label="Rubriques"></div>
   </section>
 
@@ -1071,7 +1092,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v4.7 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v4.8 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -1192,6 +1213,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden>
   <span id="toastMsg"></span>
+  <button type="button" id="toastAlt" hidden></button>
   <button type="button" id="toastUndo" hidden>Annuler</button>
 </div>
 
@@ -2197,7 +2219,7 @@
     $("shareBtn").textContent = state.code ? "Gérer" : "Partager";
   }
 
-  function render() { renderMain(); try { syncQty(); syncDock(); } catch (e) { /* ignoré */ } }
+  function render() { renderMain(); try { syncQty(); syncDock(); renderSince(); } catch (e) { /* ignoré */ } }
   function renderMain() {
     computePeople(); renderHead(); renderHero(); renderToday(); renderGoal(); renderChart(); renderHistory(); renderSleep(); renderCare(); renderDose(); renderFood(); renderSleepStats(); renderCareStats(); renderBlOverview(); renderHmOverview(); renderPlan(); renderFoot(); renderMot(); updateQtyUI(); checkFete();
   }
@@ -2816,7 +2838,9 @@
     var end = Math.max(Date.now(), on.start + 60000);
     buzz([10, 30, 10]);
     updateSleep(on.id, on.start, end, on.by).then(function () {
-      toast("Réveillé à " + fmtTime(end) + " · " + fmtDur(end - on.start) + " de sommeil", function () { updateSleep(on.id, on.start, null, on.by); });
+      var q = qtyTouched ? qty : usualQty();
+      toast("Réveillé à " + fmtTime(end) + " · " + fmtDur(end - on.start) + " de sommeil", function () { updateSleep(on.id, on.start, null, on.by); },
+        { label: "+ Biberon " + q + " ml", fn: function () { addFeed(q, Date.now()).then(function (fid) { toast("Biberon de " + q + " ml noté à " + fmtTime(Date.now()), function () { undoFeed(fid); }); }).catch(function (x) { toast(errMsg(x)); }); } });
     });
   }
   function removeSl() {
@@ -3461,14 +3485,16 @@
 
   /* ---------- Messages ---------- */
   function hideToast() { $("toast").hidden = true; }
-  function toast(msg, undoFn) {
+  function toast(msg, undoFn, alt) {
     $("toastMsg").textContent = msg;
+    var ta = $("toastAlt"); ta.hidden = !alt;
+    if (alt) { ta.textContent = alt.label; ta.onclick = function () { hideToast(); alt.fn(); }; }
     var u = $("toastUndo");
     u.hidden = !undoFn;
     u.onclick = function () { if (undoFn) undoFn(); hideToast(); };
     $("toast").hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(hideToast, undoFn ? 7000 : 4000);
+    toastTimer = setTimeout(hideToast, alt ? 10000 : undoFn ? 7000 : 4000);
   }
   function flashGive(ts, ml) {
     $("gMain").textContent = "Noté ✓";
@@ -3825,7 +3851,9 @@
         $("restIn").value = ""; updateRest();
         flashGive(now, ml); markFresh(id); qtyTouched = false;
         try { if (navigator.vibrate) navigator.vibrate(18); } catch (e2) { /* ignoré */ }
-        toast("Biberon de " + ml + " ml noté à " + fmtTime(now), function () { undoFeed(id); });
+        var zz = ongoingSleep();
+        toast(zz ? ml + " ml notés à " + fmtTime(now) : "Biberon de " + ml + " ml noté à " + fmtTime(now), function () { undoFeed(id); },
+          zz ? { label: "Réveil à " + fmtTime(now) + " ?", fn: function () { updateSleep(zz.id, zz.start, Math.max(now, zz.start + 60000), zz.by).then(function () { toast("Réveil noté à " + fmtTime(now) + " · " + fmtDur(now - zz.start) + " de sommeil"); }); } } : null);
       } catch (e) { toast(errMsg(e)); }
     });
     $("later").addEventListener("toggle", function () {
@@ -3965,6 +3993,35 @@
       else if (!$("feedSheet").hidden) closeFeed();
       else if (!$("shareSheet").hidden) closeShare();
     });
+  }
+
+  /* ---------- Relais : ce que l'autre parent a noté pendant ton absence ---------- */
+  var LS_VU = "carnet-biberons:vu", sinceFrom = null, sinceDone = false;
+  function markSeen() { try { localStorage.setItem(LS_VU, String(Date.now())); } catch (e) { /* ignoré */ } }
+  function openSince() {
+    var v = 0; try { v = parseInt(localStorage.getItem(LS_VU), 10) || 0; } catch (e) { /* ignoré */ }
+    if (v && Date.now() - v > 60 * 60000) { sinceFrom = v; sinceDone = false; }
+    markSeen();
+  }
+  function renderSince() {
+    var el = $("since"), me = curBy();
+    if (!sinceFrom || sinceDone || !me) { el.hidden = true; return; }
+    var other = function (x) { return x.by && x.by !== me; }, items = [];
+    state.feeds.forEach(function (f) { if (f.ts > sinceFrom && other(f)) items.push([f.ts, "Biberon de " + f.ml + " ml", f.by]); });
+    state.sleeps.forEach(function (x) {
+      if (!other(x)) return;
+      if (x.end === null && x.start > sinceFrom) items.push([x.start, "S'est endormi, dort encore", x.by]);
+      else if (x.end !== null && x.end > sinceFrom) { var hh = new Date(x.start).getHours(); items.push([x.start, (hh >= 18 || hh < 6 ? "Nuit" : "Sieste") + " : " + fmtDur(x.end - x.start) + ", réveillé à " + fmtTime(x.end), x.by]); }
+    });
+    state.events.forEach(function (e) { if (e.ts > sinceFrom && other(e)) items.push([e.ts, EVT[e.kind].label + (e.temp !== null ? " · " + fmtTemp(e.temp) : ""), e.by]); });
+    state.foods.forEach(function (f) { if (f.ts > sinceFrom && other(f)) items.push([f.ts, "Repas : " + f.name, f.by]); });
+    if (!items.length) { el.hidden = true; return; }
+    items.sort(function (a, b) { return b[0] - a[0]; });
+    var more = items.length - 6;
+    $("sinceList").innerHTML = items.slice(0, 6).map(function (x) {
+      return '<li><time>' + (dayKey(x[0]) === dayKey(Date.now()) ? fmtTime(x[0]) : dayLabel(x[0]).toLowerCase() + " " + fmtTime(x[0])) + '</time><span>' + esc(x[1]) + '</span><span class="who ' + personClass(x[2]) + '">' + esc(x[2]) + '</span></li>';
+    }).join("") + (more > 0 ? '<li class="more">et ' + more + ' autre' + (more > 1 ? "s" : "") + ' plus tôt</li>' : "");
+    el.hidden = false;
   }
 
   /* ---------- Barre d'action en bas, selon la rubrique ---------- */
@@ -4228,7 +4285,10 @@
   applyTheme(loadTheme(), false);
   loadLocal();
   try { var savedCode = normCode(localStorage.getItem(LS_CODE)); if (validCode(savedCode)) state.code = savedCode; } catch (e) { /* ignoré */ }
-  bind(); bindRecap(); bindDock();
+  bind(); bindRecap(); bindDock(); openSince();
+  $("sinceOk").addEventListener("click", function () { sinceDone = true; $("since").hidden = true; });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) markSeen(); else { openSince(); renderSince(); } });
+  window.addEventListener("pagehide", markSeen);
   render();
   setInterval(render, 60000);
   setInterval(function () { renderNow(); renderHero(); renderHmOverview(); renderDose(); if (ongoingSleep() && !slOpen) renderSleep(); }, 15000);
