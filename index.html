@@ -961,6 +961,51 @@
   #sinceList li.more { color: var(--muted); font-size: 13px; }
   #toastAlt { flex: none; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.14); color: inherit; font-weight: 700; font-size: 14px; white-space: nowrap; }
   #toastAlt[hidden] { display: none; }
+
+  /* ===== Épuré (v5.0) ===== */
+  section h2::before, .wk-head h2::before, .sl-head h2::before, section.food h2::before { display: none !important; }
+  h1, .qval, .tile .v, .plan-grid dd, .big { background: none; -webkit-background-clip: border-box; background-clip: border-box; -webkit-text-fill-color: currentColor; color: var(--ink); }
+  .qval span, .tile .v small, .plan-grid dd small, .big small { -webkit-text-fill-color: currentColor; color: var(--muted); }
+  .gauge-fill { box-shadow: none; }
+  .adv { border-left-width: 1px; border-left-color: color-mix(in srgb, var(--line) 70%, transparent) !important; }
+  .adv.try { background: color-mix(in srgb, #E3A43A 9%, var(--surface)); }
+  .adv.watch { background: color-mix(in srgb, var(--peach) 9%, var(--surface)); }
+  .adv.info { background: color-mix(in srgb, #7F8FD8 9%, var(--surface)); }
+  .adv-k { font-weight: 700; color: var(--accent); }
+  .adv.try .adv-k { color: #8A5A08; } .adv.watch .adv-k { color: var(--peach); } .adv.info .adv-k { color: #4B5AA8; }
+  :root[data-theme="dark"] .adv.try .adv-k { color: #F0C27A; } :root[data-theme="dark"] .adv.info .adv-k { color: #AEB8F0; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .adv.try .adv-k { color: #F0C27A; } :root:not([data-theme="light"]) .adv.info .adv-k { color: #AEB8F0; } }
+  /* Textes minimum 12 px, cibles 44 px */
+  .bl-card .k, .ring-k, .sl-ticks, .strip .tk { font-size: 12px !important; }
+  .chip, .bl-seg button, #hmSeg button, #blSeg button, .hm-share, #shareBtn, #slAdd, #slHist, #wkPrev, #wkNext, #fetePreview, #recapPreview, #wgCopy, .seg button { min-height: 44px; }
+  #later > summary { min-height: 44px; display: flex; align-items: center; }
+  label.check { min-height: 44px; }
+  .sl-row.pick { min-height: 44px; }
+
+  .next-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+  .nx { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 13px 14px; border-radius: 18px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+  .nx-k { grid-column: 1 / -1; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .nx-v { font: 700 20px/1.2 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .nx-s { grid-column: 1 / -1; font-size: 13.5px; color: var(--muted); }
+  .nx-feeds .nx-k { color: var(--accent); } .nx-sleep .nx-k { color: #5866B8; } .nx-care .nx-k { color: var(--peach); } .nx-food .nx-k { color: #A2611A; }
+  :root[data-theme="dark"] .nx-sleep .nx-k { color: #AEB8F0; } :root[data-theme="dark"] .nx-food .nx-k { color: #F0C27A; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nx-sleep .nx-k { color: #AEB8F0; } :root:not([data-theme="light"]) .nx-food .nx-k { color: #F0C27A; } }
+
+  .set-h { margin: 14px 0 -4px; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--ink); }
+  .set-h small { font-weight: 500; color: var(--muted); margin-left: 6px; }
+  #sheetTitle:focus { outline: none; }
+  #shareSheet .wg-field { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+  .welcome { display: block; margin-top: 12px; padding: 16px; border-radius: 20px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); }
+  .welcome[hidden] { display: none; }
+  .welcome h2 { margin: 0 0 8px; font: 700 20px/1.2 var(--font-display); }
+  .welcome ol { margin: 0; padding: 0; list-style: none; counter-reset: w; display: grid; gap: 10px; }
+  .welcome li { counter-increment: w; display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px; font-size: 14.5px; line-height: 1.35; color: var(--ink); }
+  .welcome li::before { content: counter(w); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--milk); color: var(--accent); font-weight: 700; }
+  .welcome button { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .welcome li + li button { background: var(--milk); color: var(--accent); }
+  .welcome button { text-decoration: none; }
+  .first-run .hm-now { display: none; }
 </style>
 </head>
 <body>
@@ -978,15 +1023,12 @@
       </div>
       <button class="hm-gear" id="editBtn" type="button" aria-label="Fiche et réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
     </div>
-    <aside class="mot bubble" id="mot" hidden aria-labelledby="motTitle">
-      <div class="mot-head"><span id="motTitle">Le mot de bébé</span><button type="button" id="motClose" aria-label="Masquer le mot de bébé">×</button></div>
-      <p id="motText"></p>
-      <button type="button" id="motClose2" aria-label="Masquer le mot de bébé">×</button>
-      <svg class="mot-ill" id="motIll" viewBox="0 0 96 96" aria-hidden="true"></svg>
-    </aside>
-    <div class="example" id="example" hidden>
-      <span>La date de naissance est un exemple. Renseigne celle de ton bébé pour des prévisions justes.</span>
-      <button type="button" id="exampleBtn">Renseigner</button>
+    <div class="example welcome" id="example" hidden>
+      <h2>Pour commencer</h2>
+      <ol>
+        <li><span>Renseigne le prénom et la date de naissance de ton bébé : les repères en dépendent.</span><button type="button" id="exampleBtn">Sa fiche</button></li>
+        <li><span>L'autre parent a déjà un carnet ? Colle son code famille pour le rejoindre.</span><button type="button" id="welcomeJoin">Rejoindre</button></li>
+      </ol>
     </div>
     <div class="share-row" id="shareRow">
       <p id="shareStatus"></p>
@@ -1078,7 +1120,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v4.9 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v5.0 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -1156,8 +1198,12 @@
   </div>
 
   <div class="tabpanel" id="tab-plan" role="tabpanel" aria-labelledby="tabbtn-plan" hidden>
+    <section aria-labelledby="nextTitle">
+      <h2 id="nextTitle">À venir</h2>
+      <ul class="next-list" id="nextList"></ul>
+    </section>
     <section aria-labelledby="planTitle">
-      <h2 id="planTitle">Prévisions de lait</h2>
+      <h2 id="planTitle">Repère de lait pour son âge</h2>
       <p class="lead" id="planLead"></p>
       <dl class="plan-grid" id="planGrid"></dl>
       <p class="sub" id="planBasis"></p>
@@ -1184,7 +1230,7 @@
   <div class="tabbar-in" role="tablist" id="tabbar">
     <button class="tab" type="button" role="tab" id="tabbtn-feeds" data-tab="feeds" aria-controls="tab-feeds" aria-selected="true">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="9.5" width="8" height="11.5" rx="2"/><path d="M9 9.5V7h6v2.5"/><path d="M10.5 7V4.5a1.5 1.5 0 0 1 3 0V7"/><path d="M8 14h3M8 17.5h2"/></svg>
-      <span>Biberons</span>
+      <span>Aujourd'hui</span>
     </button>
     <button class="tab" type="button" role="tab" id="tabbtn-goal" data-tab="goal" aria-controls="tab-goal" aria-selected="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>
@@ -1192,7 +1238,7 @@
     </button>
     <button class="tab" type="button" role="tab" id="tabbtn-plan" data-tab="plan" aria-controls="tab-plan" aria-selected="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5.5-6 4 3L20 6"/><path d="M15 6h5v5"/></svg>
-      <span>Prévisions</span>
+      <span>À venir</span>
     </button>
   </div>
 </nav>
@@ -1206,12 +1252,15 @@
 <div class="sheet" id="sheet" hidden>
   <div class="backdrop" id="sheetBack"></div>
   <form class="panel" id="profileForm" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" novalidate>
-    <h2 id="sheetTitle">Fiche et réglages</h2>
+    <h2 id="sheetTitle" tabindex="-1">Fiche et réglages</h2>
+    <h3 class="set-h">Bébé</h3>
     <div class="field"><label for="fName">Prénom</label><input id="fName" maxlength="40" autocomplete="off"></div>
     <div class="field"><label for="fBirth">Date de naissance</label><input id="fBirth" type="date"></div>
+    <h3 class="set-h">Toi</h3>
     <div class="field"><label for="fDefault">Quantité avant le premier biberon noté (ml)</label><input id="fDefault" type="number" inputmode="numeric" min="10" max="400" step="10" autocomplete="off"></div>
     <div class="field"><label for="fMe">Mon prénom (affiché sur les biberons que je donne)</label><input id="fMe" maxlength="20" autocomplete="off" placeholder="Papa, Maman…"></div>
-    <p class="note" id="byNote" hidden>Les règles Firebase n'acceptent pas encore le champ « donné par » : les prénoms ne sont pas partagés. Voir le fichier firestore.rules du dépôt.</p>
+    <p class="note" id="byNote" hidden>Les prénoms ne sont pas encore partagés avec l'autre téléphone.</p>
+    <h3 class="set-h">Apparence <small>appliquée tout de suite</small></h3>
     <div class="field"><span class="lab" id="palLab" style="font-size:13px;font-weight:600;color:var(--muted)">Couleur de l'application</span>
       <div class="swatches" role="group" aria-labelledby="palLab">
         <button type="button" class="sw menthe" data-palette="menthe" aria-label="Menthe" aria-pressed="true"></button>
@@ -1226,32 +1275,20 @@
         <button type="button" data-mode="dark" aria-pressed="false">Sombre</button>
       </div>
     </div>
-    <label class="check"><input type="checkbox" id="fMot"> <span>Afficher le « mot de bébé du jour »</span></label>
-    <div class="field"><span class="lab" id="feteLab" style="font-size:13px;font-weight:600;color:var(--muted)">Style de l'animation du mois-anniversaire</span>
+    <h3 class="set-h">Mois-anniversaire</h3>
+    <div class="field"><span class="lab" id="feteLab" style="font-size:13px;font-weight:600;color:var(--muted)">Style de l'animation</span>
       <div class="seg" role="group" aria-labelledby="feteLab">
         <button type="button" data-fstyle="elegant" aria-pressed="true">Élégant</button>
         <button type="button" data-fstyle="surprise" aria-pressed="false">Surprise</button>
         <button type="button" data-fstyle="classique" aria-pressed="false">Classique</button>
       </div>
     </div>
-    <button type="button" class="ghost" id="fetePreview">Voir l'animation du mois-anniversaire</button>
+    <button type="button" class="ghost" id="fetePreview">Voir l'animation</button>
     <button type="button" class="ghost" id="recapPreview">Voir son mois en une image</button>
-    <div class="field"><label>Widget écran verrouillé</label>
-      <div class="wg-box">
-        <span class="sub" id="wgState">Affiche « Dort depuis… », le dernier biberon et le Doliprane sur l'écran verrouillé, sans ouvrir l'appli.</span>
-        <ol>
-          <li>Installe l'appli gratuite <b>Scriptable</b> depuis l'App Store.</li>
-          <li>Touche « Copier le script » ci-dessous.</li>
-          <li>Dans Scriptable : <b>+</b> en haut à droite, colle, puis renomme le script « Carnet ».</li>
-          <li>Écran verrouillé : appui long › Personnaliser › Écran verrouillé › touche la zone sous l'heure › Scriptable › choisis le rectangle. Touche-le et choisis le script « Carnet ».</li>
-        </ol>
-        <button type="button" class="ghost" id="wgCopy">Copier le script du widget</button>
-      </div>
-    </div>
     <p class="err" id="formErr" role="alert" hidden></p>
     <div class="actions">
       <button class="ghost" type="button" id="fCancel">Annuler</button>
-      <button class="solid" type="submit">Enregistrer</button>
+      <button class="solid" type="submit">Enregistrer la fiche</button>
     </div>
   </form>
 </div>
@@ -1480,6 +1517,18 @@
         <button class="solid" type="button" id="shareInvite">Envoyer l'invitation</button>
       </div>
       <button class="ghost leave" type="button" id="shareLeave">Arrêter le partage</button>
+    </div>
+    <div class="field wg-field"><h3 class="set-h">Widget sur l'écran verrouillé</h3>
+      <div class="wg-box">
+        <span class="sub" id="wgState">Affiche « Dort depuis… », le dernier biberon et le Doliprane sur l'écran verrouillé, sans ouvrir l'appli.</span>
+        <ol>
+          <li>Installe l'appli gratuite <b>Scriptable</b> depuis l'App Store.</li>
+          <li>Touche « Copier le script » ci-dessous.</li>
+          <li>Dans Scriptable : <b>+</b> en haut à droite, colle, puis renomme le script « Carnet ».</li>
+          <li>Écran verrouillé : appui long › Personnaliser › Écran verrouillé › touche la zone sous l'heure › Scriptable › choisis le rectangle. Touche-le et choisis le script « Carnet ».</li>
+        </ol>
+        <button type="button" class="ghost" id="wgCopy">Copier le script du widget</button>
+      </div>
     </div>
     <p class="note">Les biberons sont enregistrés chez Google (Firebase) sous ce code, et gardés aussi sur chaque téléphone.</p>
     <p class="err" id="shareErr" role="alert" hidden></p>
@@ -2165,12 +2214,13 @@
     var today0 = midnight(Date.now()), birth = parseISO(p.birthDate);
     $("planLead").innerHTML = "Tranche d'âge actuelle : <strong>" + planLabel(cm) + "</strong> (ton bébé a " + ageText(pl.age) + ").";
     $("planGrid").innerHTML =
-      '<div><dt>Biberons / jour</dt><dd>' + rangeDash(r.nb) + '</dd></div>' +
-      '<div><dt>ml / biberon</dt><dd>' + rangeDash(r.ml) + '</dd></div>' +
+      '<div><dt>Biberons / jour</dt><dd>' + pl.n + '</dd></div>' +
+      '<div><dt>ml / biberon</dt><dd>' + pl.per + '</dd></div>' +
       '<div><dt>Total / jour</dt><dd>' + pl.total + '<small>ml</small></dd></div>';
-    $("planBasis").textContent = "Repères habituels pour un lait infantile, à adapter à l'appétit de ton bébé. " +
+    $("planBasis").textContent = "C'est le repère utilisé partout dans le carnet. Fourchette habituelle à son âge : " + range(r.nb) + " biberons de " + range(r.ml) + " ml, à adapter à son appétit. " +
       (cm >= 5 ? "Autour de 6 mois, les repas diversifiés prennent peu à peu le relais du lait. " : "") +
       "Suis l'étiquette de ton lait et l'avis de ton pédiatre.";
+    renderNext(pl);
     if (cm < 12) {
       var nx = PLAN[cm + 1], when = addMonths(birth, nx.m), days = Math.max(0, Math.ceil((when - today0) / DAY));
       $("planNext").textContent = "Prochain palier le " + fmtDate(when) + " (" + (days === 0 ? "aujourd'hui" : "dans " + days + (days > 1 ? " jours" : " jour")) + ") : " +
@@ -2180,22 +2230,42 @@
     }
   }
 
+  /* ---------- À venir ---------- */
+  function renderNext(pl) {
+    var now = Date.now(), items = [], last = state.feeds[0], i;
+    if (last) {
+      var nt = last.ts + pl.gap * 3600000;
+      items.push(["feeds", "Biberon", nt <= now ? "Maintenant" : "Vers " + fmtTime(nt), nt <= now ? "environ " + pl.per + " ml" : "dans " + fmtDur(nt - now) + " · environ " + pl.per + " ml"]);
+    }
+    var on = ongoingSleep(), lastS = null;
+    for (i = 0; i < state.sleeps.length; i++) if (state.sleeps[i].end !== null) { lastS = state.sleeps[i]; break; }
+    if (on) items.push(["sleep", "Sommeil", "Dort depuis " + fmtDur(now - on.start), "endormi à " + fmtTime(on.start)]);
+    else if (lastS && now - lastS.end < 12 * 3600000) {
+      var sp = sleepPlan(), a = roundTo5(lastS.end + sp.lo * 60000), b = roundTo5(lastS.end + sp.hi * 60000), bed = new Date(a).getHours() >= 18;
+      items.push(["sleep", bed ? "Coucher" : "Sieste", b <= now ? "Maintenant" : "Entre " + fmtTime(a) + " et " + fmtTime(b), b <= now ? "fenêtre d'éveil dépassée" : "selon ses derniers éveils"]);
+    }
+    var ds = doseStatus(now);
+    if (ds) items.push(["care", "Doliprane", ds.ok ? "Possible" : "Pas avant " + fmtTime(ds.next), ds.n24 + (ds.n24 > 1 ? " prises" : " prise") + " sur 24 h · repère de la notice"]);
+    var book = foodBook();
+    if (book.length) {
+      var ln = book.slice().sort(function (x, y) { return y.first - x.first; })[0], ok = midnight(ln.first + 3 * DAY).getTime();
+      items.push(["food", "Nouvel aliment", ok <= now ? "Possible" : "À partir du " + new Date(ok).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric" }), "2 à 3 jours après " + ln.name]);
+    }
+    var p = cur(), birth = parseISO(p.birthDate), m = pl.age.months + 1, mv = addMonths(birth, m), dd = Math.ceil((midnight(mv.getTime()).getTime() - midnight(now).getTime()) / DAY);
+    items.push(["fete", "Mois-anniversaire", m + " mois le " + mv.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }), dd <= 0 ? "aujourd'hui" : "dans " + dd + (dd > 1 ? " jours" : " jour")]);
+    $("nextList").innerHTML = items.map(function (x) {
+      return '<li class="nx nx-' + x[0] + '"><span class="nx-k">' + x[1] + '</span><span class="nx-v">' + x[2] + '</span><span class="nx-s">' + x[3] + '</span></li>';
+    }).join("");
+  }
+
   function motOn() { try { return localStorage.getItem("carnet-biberons:motActif") !== "0"; } catch (e) { return true; } }
   function setMot(on) {
     try {
       if (on) localStorage.removeItem("carnet-biberons:motActif"); else localStorage.setItem("carnet-biberons:motActif", "0");
       localStorage.removeItem("carnet-biberons:mot");
     } catch (e) { /* ignoré */ }
-    renderMot();
   }
-  function renderMot() {
-    if (!$("motIll").firstChild) $("motIll").innerHTML = MOT_ILL;
-    var now = new Date(), key = iso(now), n = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY);
-    var hidden = false;
-    try { hidden = localStorage.getItem("carnet-biberons:motActif") === "0" || localStorage.getItem("carnet-biberons:mot") === key; } catch (e) {}
-    $("motText").textContent = motDuJour(n);
-    $("mot").hidden = hidden;
-  }
+  function renderMot() { /* mot de bébé retiré (v5.0) */ }
   function renderFoot() {
     $("storage").textContent = state.code
       ? "Le carnet est partagé : chaque téléphone garde une copie et se synchronise par Internet."
@@ -2205,7 +2275,17 @@
     $("shareBtn").textContent = state.code ? "Gérer" : "Partager";
   }
 
-  function render() { renderMain(); try { syncQty(); syncDock(); renderSince(); } catch (e) { /* ignoré */ } }
+  function render() { renderMain(); try { syncQty(); syncDock(); renderSince(); checkClock(); document.body.classList.toggle("first-run", !state.profile && !state.feeds.length && !state.sleeps.length && !state.events.length && !state.foods.length); } catch (e) { /* ignoré */ } }
+  /* Une entrée « dans le futur » trahit une horloge décalée sur l'un des deux téléphones */
+  var clockWarned = {};
+  function checkClock() {
+    var lim = Date.now() + 3 * 60000, hit = null;
+    state.feeds.concat(state.events, state.foods).forEach(function (x) { if (x.ts > lim && !clockWarned[x.id]) hit = hit || x; });
+    state.sleeps.forEach(function (x) { if (x.start > lim && !clockWarned[x.id]) hit = hit || { id: x.id, ts: x.start }; });
+    if (!hit) return;
+    clockWarned[hit.id] = true;
+    toast("Une entrée est notée à " + fmtTime(hit.ts) + ", plus tard que l'heure de ce téléphone. Vérifie que les deux téléphones sont à la même heure.");
+  }
   function renderMain() {
     computePeople(); renderHead(); renderHero(); renderToday(); renderGoal(); renderChart(); renderHistory(); renderSleep(); renderCare(); renderDose(); renderFood(); renderSleepStats(); renderCareStats(); renderBlOverview(); renderHmOverview(); renderPlan(); renderFoot(); renderMot(); updateQtyUI(); checkFete();
   }
@@ -2727,7 +2807,7 @@
     A.sort(function (a, b) { return order[a.lvl] - order[b.lvl]; });
     function nb(t) { return esc(t).replace(/(\d) h/g, "$1\u00a0h").replace(/ (min|%|°C)/g, "\u00a0$1"); }
     var h = A.map(function (x) {
-      return '<li class="adv ' + x.lvl + '"><span class="adv-tag">' + lab[x.lvl] + '</span><b>' + esc(x.title) + '</b><p>' + nb(x.obs) + '</p>' +
+      return '<li class="adv ' + x.lvl + '"><b><span class="adv-k">' + lab[x.lvl] + ' · </span>' + esc(x.title) + '</b><p>' + nb(x.obs) + '</p>' +
         (x.tips.length ? '<ul>' + x.tips.map(function (t) { return "<li>" + nb(t) + "</li>"; }).join("") + '</ul>' : "") + '</li>';
     }).join("");
     /* Journée type proposée (période en cours seulement) */
@@ -3528,7 +3608,6 @@
     $("fName").value = p.name || "";
     $("fBirth").value = p.birthDate;
     $("fBirth").max = iso(new Date());
-    $("fMot").checked = motOn();
     syncFeteStyle();
     $("fDefault").value = defaultMl;
     $("fMe").value = curBy();
@@ -3536,7 +3615,7 @@
     $("byNote").hidden = !(state.mode === "shared" && noBy());
     $("formErr").hidden = true;
     $("sheet").hidden = false;
-    $("fName").focus();
+    $("sheetTitle").focus({ preventScroll: true });
   }
   function closeSheet() { $("sheet").hidden = true; $("editBtn").focus(); }
   async function submitProfile(e) {
@@ -3570,7 +3649,7 @@
     try { localStorage.setItem("carnet-biberons:hm", t); } catch (e) { /* ignoré */ }
     ["feeds", "sleep", "care", "food"].forEach(function (k) { var el = $("hm-" + k), was = el.hidden; el.hidden = k !== t; el.classList.add("hm-pane"); if (k === t && was) { el.classList.remove("enter"); void el.offsetWidth; el.classList.add("enter"); } });
     document.querySelectorAll("[data-hm]").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-hm") === t ? "true" : "false"); });
-    syncDock();
+    syncDock(); try { renderHmOverview(); } catch (e) { /* ignoré */ }
   }
   function renderHmOverview() {
     var now = Date.now(), last = state.feeds[0], pl = planFor(cur()), on = ongoingSleep(), lastS = null, i;
@@ -3580,6 +3659,7 @@
       var nextTs = last.ts + pl.gap * 3600000;
       f = ["feeds", "Dernier biberon", fmtDur(now - last.ts), nextTs <= now ? '<b class="due">à donner</b>' : "prochain " + fmtTime(nextTs)];
     } else f = ["feeds", "Dernier biberon", "—", "rien de noté"];
+    if (hmTab === "feeds") { var tf = todayFeeds(); f = ["feeds", "Aujourd'hui", tf.length + (tf.length > 1 ? " biberons" : " biberon"), nf.format(sumMl(tf)) + " ml sur " + nf.format(pl.total)]; }
     var sl;
     if (on) sl = ["sleep", "Dort depuis", fmtDur(now - on.start), "endormi à " + fmtTime(on.start)];
     else if (lastS && now - lastS.end < 12 * 3600000) {
@@ -3811,13 +3891,6 @@
       var t = loadTheme();
       if (b.hasAttribute("data-palette")) t.palette = b.getAttribute("data-palette"); else t.mode = b.getAttribute("data-mode");
       applyTheme(t, true); render();
-    });
-    $("fMot").addEventListener("change", function () { setMot($("fMot").checked); });
-    $("motText").addEventListener("click", function () { $("mot").classList.toggle("open"); });
-    $("motClose2").addEventListener("click", function () { $("motClose").click(); });
-    $("motClose").addEventListener("click", function () {
-      try { localStorage.setItem("carnet-biberons:mot", iso(new Date())); } catch (e) {}
-      $("mot").hidden = true;
     });
     function roll(dir) { var o = $("gSub"); o.classList.remove("up", "down"); void o.offsetWidth; o.classList.add(dir); }
     $("qtyMinus").addEventListener("click", function () { var q0 = qty; setQty(qty - 10); if (qty !== q0) roll("down"); });
@@ -4178,6 +4251,7 @@
   loadLocal();
   try { var savedCode = normCode(localStorage.getItem(LS_CODE)); if (validCode(savedCode)) state.code = savedCode; } catch (e) { /* ignoré */ }
   bind(); bindRecap(); bindDock(); openSince();
+  $("welcomeJoin").addEventListener("click", function () { openShare(); });
   $("sinceOk").addEventListener("click", function () { sinceDone = true; $("since").hidden = true; });
   document.addEventListener("visibilitychange", function () { if (document.hidden) markSeen(); else { openSince(); renderSince(); } });
   window.addEventListener("pagehide", markSeen);

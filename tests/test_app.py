@@ -51,6 +51,16 @@ def main():
         check("prénom affiché", p.inner_text("#babyName") == "Léo")
         check("signature présente", "Developed by J.P" in p.inner_text(".jp-sig"))
 
+        # 1a. Premier lancement, mot de bébé retiré, horloge décalée, À venir
+        pe, ee = page(br, url, {"profile": None, "feeds": [], "events": [], "sleeps": [], "foods": []})
+        check("premier lancement : carte « Pour commencer »", not pe.locator("#example").is_hidden() and pe.locator("#hmOv").is_hidden())
+        check("mot de bébé retiré", pe.locator("#mot").count() == 0)
+        pf, ef = page(br, url, seed(feeds=[{"id": "fz", "ts": T(16, 15, 0), "ml": 180, "by": "Maman"}]))
+        check("alerte horloge décalée", "même heure" in pf.inner_text("#toastMsg"))
+        pf.click("#tabbtn-plan"); pf.wait_for_timeout(300)
+        check("onglet À venir : biberon et mois-anniversaire", "Biberon" in pf.inner_text("#nextList") and "Mois-anniversaire" in pf.inner_text("#nextList"))
+        check("pas d'erreur JS (premier lancement)", not ee and not ef, ee + ef)
+
         # 1b. Quantité habituelle et barre du bas
         p2, _ = page(br, url, seed(feeds=[{"id": "a", "ts": T(16, 8, 0), "ml": 180, "by": "Maman"}, {"id": "b", "ts": T(16, 4, 0), "ml": 180, "by": "Maman"}]))
         check("quantité = habituelle (180 ml)", "180 ml" in p2.inner_text("#gSub"), p2.inner_text("#gSub"))
@@ -82,7 +92,7 @@ def main():
         p.click("#giveBtn"); p.wait_for_timeout(300)
         stored = json.loads(p.evaluate("localStorage.getItem('carnet-biberons:v1')"))
         check("biberon enregistré", len(stored["feeds"]) == 1, stored["feeds"])
-        check("carte dernier biberon", "dernier biberon" in p.inner_text("#hmOv").lower())
+        check("carte du jour (sans doublon du dernier biberon)", "aujourd" in p.inner_text("#hmOv").lower() and "1 biberon" in p.inner_text("#hmOv"))
         check("animation : le bouton se remplit", p.locator("#giveBtn.filling .milk").count() == 1)
         check("animation : nouveau biberon mis en avant", p.locator(".entry.fresh").count() == 1)
         check("anneau du dernier biberon", p.locator("#hero .ring svg .ring-fg").count() == 1 and p.locator("#hero canvas").count() == 0)
