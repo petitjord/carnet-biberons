@@ -55,36 +55,48 @@ def main():
         p.click("#giveBtn"); p.wait_for_timeout(300)
         stored = json.loads(p.evaluate("localStorage.getItem('carnet-biberons:v1')"))
         check("biberon enregistré", len(stored["feeds"]) == 1, stored["feeds"])
-        check("carte dernier biberon", "dernier biberon" in p.inner_text("#hmOv").lower())
+        check("état du biberon dans le sélecteur", "il y a" in p.inner_text("#sgFeeds"))
 
         # 3. Sommeil : endormi puis réveillé
         p.click('#hmSeg [data-hm="sleep"]'); p.wait_for_timeout(200)
-        p.click("#slStart"); p.wait_for_timeout(300)
-        check("bouton réveil après endormissement", p.locator("#slWake").count() == 1)
-        p.click("#slWake"); p.wait_for_timeout(300)
+        p.click("#dSleep"); p.wait_for_timeout(300)
+        check("barre : « Il se réveille » après endormissement", "réveille" in p.inner_text("#dSleep"))
+        p.click("#dSleep"); p.wait_for_timeout(300)
         stored = json.loads(p.evaluate("localStorage.getItem('carnet-biberons:v1')"))
         check("sommeil terminé enregistré", len(stored["sleeps"]) == 1 and stored["sleeps"][0]["end"] is not None, stored["sleeps"])
         check("aucune erreur après les saisies", not errs, errs)
 
         # 4. Doliprane : délai entre deux prises
         p, errs = page(br, url, seed(events=[{"id": "d1", "ts": T(16, 12, 0), "kind": "dose", "temp": 38.5, "by": "Maman", "local": True}]), {"hm": "care"})
-        check("carte Doliprane en attente", "Prochaine prise possible à 18:00" in p.inner_text("#doseCard"), p.inner_text("#doseCard"))
-        check("accueil : heure de la prochaine prise", "18:00" in p.inner_text('#hmOv [data-hm="care"]'))
-        p.click('#careBtns [data-kind="dose"]'); p.wait_for_timeout(200)
+        check("carte Doliprane en attente", "pas avant 18:00" in p.inner_text("#doseCard"), p.inner_text("#doseCard"))
+        check("sélecteur : pas avant 18:00", "pas avant 18:00" in p.inner_text("#sgCare"))
+        p.click('#dock [data-kind="dose"]'); p.wait_for_timeout(200)
         p.click("#evForm button[type=submit]"); p.wait_for_timeout(200)
         check("prise rapprochée : avertissement d'abord", p.locator("#evSheet").is_visible() and "6 h" in p.inner_text("#evErr"))
         p.click("#evForm button[type=submit]"); p.wait_for_timeout(200)
         check("prise rapprochée : 2e appui enregistre", p.locator("#evSheet").is_hidden())
 
+        # 4b. Quantité proposée = dernier biberon, et fièvre signalée
+        p, errs = page(br, url, seed(feeds=[{"id": "f1", "ts": T(16, 11, 0), "ml": 180, "by": "Maman"}], events=[{"id": "t", "ts": T(16, 12, 0), "kind": "temp", "temp": 38.6, "by": "Maman", "local": True}]))
+        check("quantité proposée = dernier biberon", "180 ml" in p.inner_text("#gMain"), p.inner_text("#gMain"))
+        p.click("#giveBtn"); p.wait_for_timeout(300)
+        check("toast « Il en reste ? »", p.locator("#toastAlt").is_visible())
+        p.click("#toastAlt"); p.wait_for_timeout(200); p.click("#toast .t-rest button >> nth=1"); p.wait_for_timeout(300)
+        stored = json.loads(p.evaluate("localStorage.getItem('carnet-biberons:v1')"))
+        check("reste corrigé après coup (180 - 20)", stored["feeds"][0]["ml"] == 160, stored["feeds"][0])
+        p.click('#hmSeg [data-hm="care"]'); p.wait_for_timeout(200)
+        check("fièvre : renvoi médecin et 15", "médecin" in p.inner_text("#feverNote") and "15" in p.inner_text("#feverNote"))
+        check("barre d'action santé visible", p.locator('#dock [data-kind="temp"]').is_visible())
+
         # 5. Carte Santé = événement le plus récent
         p, errs = page(br, url, seed(events=[{"id": "d", "ts": T(16, 8, 0), "kind": "dose", "temp": 36.7, "by": "Maman", "local": True},
                                             {"id": "c", "ts": T(3, 9, 0), "kind": "poop", "temp": None, "by": "Maman", "local": True}]))
-        t = p.inner_text('#hmOv [data-hm="care"]').lower()
+        t = p.inner_text("#sgCare").lower()
         check("carte Santé : dernier Doliprane, pas le vieux caca", "doliprane" in t and "caca" not in t, t)
 
         # 6. Repas : première fois + allergènes
         p, errs = page(br, url, seed(), {"hm": "food"})
-        p.click("#fdNew"); p.fill("#fdName", "Œuf"); p.click('[data-like="love"]'); p.click("#fdForm button[type=submit]"); p.wait_for_timeout(300)
+        p.click("#dFood"); p.fill("#fdName", "Œuf"); p.click('[data-like="love"]'); p.click("#fdForm button[type=submit]"); p.wait_for_timeout(300)
         check("repas enregistré", "Œuf" in p.inner_text(".fd-chips"))
         check("allergène œuf coché", "✓ Œuf" in p.inner_text(".fd-all"), p.inner_text(".fd-all"))
         check("délai avant le prochain nouvel aliment", "conseillé à partir de" in p.inner_text("#fdBody"))
@@ -104,6 +116,17 @@ def main():
         p.wait_for_timeout(500)
         check("animation du mois-anniversaire", p.locator("#fete3").is_visible())
         check("pas d'erreur JS (anniversaire)", not errs, errs)
+
+        # 8b. Heure bleue : le ciel suit la rubrique et l'heure
+        p, errs = page(br, url, seed(feeds=[{"id": "f1", "ts": T(16, 11, 0), "ml": 180, "by": "Maman"}]))
+        check("ciel : dernier biberon", "Dernier biberon" in p.inner_text("#skK") and "3 h 30" in p.inner_text("#skV"), (p.inner_text("#skK"), p.inner_text("#skV")))
+        check("ciel : arc avec soleil et biberon", p.locator("#skyArc .ak-sun").count() == 1 and p.locator("#skyArc .ak-feed").count() == 1)
+        check("ciel : prochain biberon annoncé", "biberon" in p.inner_text("#skNext"))
+        p.click('#hmSeg [data-hm="care"]'); p.wait_for_timeout(200)
+        check("ciel : suit la rubrique Santé", "Santé" in p.inner_text("#skK") or "Rien" in p.inner_text("#skN"))
+        p, errs = page(br, url, seed(), now="2026-12-16T23:10:00+01:00")
+        check("ciel de nuit avec la lune", "night" in (p.get_attribute("#sky", "class") or "") and p.locator("#skyArc .ak-moon").count() == 1)
+        check("pas d'erreur JS (ciel)", not errs, errs)
 
         # 9. Mode sombre
         p, errs = page(br, url, seed(), {"theme": json.dumps({"palette": "nuit", "mode": "dark"})})
