@@ -61,6 +61,19 @@ def main():
         check("onglet À venir : biberon et mois-anniversaire", "Biberon" in pf.inner_text("#nextList") and "Mois-anniversaire" in pf.inner_text("#nextList"))
         check("pas d'erreur JS (premier lancement)", not ee and not ef, ee + ef)
 
+        # 1a-bis. Corrections v5.1 : doublon, Repas au Bilan, chips de modification
+        pd, ed = page(br, url, seed(feeds=[{"id": "r1", "ts": T(16, 14, 25), "ml": 180, "by": "Maman"}]))
+        pd.click("#giveBtn"); pd.wait_for_timeout(300)
+        st = json.loads(pd.evaluate("localStorage.getItem('carnet-biberons:v1')"))
+        check("doublon : 2e biberon < 10 min demandé, pas noté", len(st["feeds"]) == 1 and "déjà été noté" in pd.inner_text("#toastMsg"))
+        pd.click("#toastAlt"); pd.wait_for_timeout(400)
+        st = json.loads(pd.evaluate("localStorage.getItem('carnet-biberons:v1')"))
+        check("doublon : « En noter un autre » l'enregistre", len(st["feeds"]) == 2)
+        check("chips de modification = mêmes quantités (210, 240)", pd.locator('#feedMlChips [data-v="240"]').count() == 1)
+        pd.click("#tabbtn-goal"); pd.wait_for_timeout(200); pd.click('#blSeg [data-bl="food"]'); pd.wait_for_timeout(200)
+        check("Bilan : rubrique Repas", not pd.locator("#bl-food").is_hidden())
+        check("pas d'erreur JS (v5.1)", not ed, ed)
+
         # 1b. Quantité habituelle et barre du bas
         p2, _ = page(br, url, seed(feeds=[{"id": "a", "ts": T(16, 8, 0), "ml": 180, "by": "Maman"}, {"id": "b", "ts": T(16, 4, 0), "ml": 180, "by": "Maman"}]))
         check("quantité = habituelle (180 ml)", "180 ml" in p2.inner_text("#gSub"), p2.inner_text("#gSub"))
@@ -92,7 +105,7 @@ def main():
         p.click("#giveBtn"); p.wait_for_timeout(300)
         stored = json.loads(p.evaluate("localStorage.getItem('carnet-biberons:v1')"))
         check("biberon enregistré", len(stored["feeds"]) == 1, stored["feeds"])
-        check("carte du jour (sans doublon du dernier biberon)", "aujourd" in p.inner_text("#hmOv").lower() and "1 biberon" in p.inner_text("#hmOv"))
+        check("tuile Biberon fixe (pas d'onglet en double)", "biberon" in p.inner_text("#hmOv li.feeds").lower() and p.locator("#hmOv [role=tab]").count() == 0)
         check("animation : le bouton se remplit", p.locator("#giveBtn.filling .milk").count() == 1)
         check("animation : nouveau biberon mis en avant", p.locator(".entry.fresh").count() == 1)
         check("anneau du dernier biberon", p.locator("#hero .ring svg .ring-fg").count() == 1 and p.locator("#hero canvas").count() == 0)
@@ -110,8 +123,8 @@ def main():
 
         # 4. Doliprane : délai entre deux prises
         p, errs = page(br, url, seed(events=[{"id": "d1", "ts": T(16, 12, 0), "kind": "dose", "temp": 38.5, "by": "Maman", "local": True}]), {"hm": "care"})
-        check("carte Doliprane en attente", "Prochaine prise possible à 18:00" in p.inner_text("#doseCard"), p.inner_text("#doseCard"))
-        check("accueil : heure de la prochaine prise", "18:00" in p.inner_text('#hmOv [data-hm="care"]'))
+        check("carte Doliprane en attente", "pas avant 18:00" in p.inner_text("#doseCard").replace("\xa0", " "), p.inner_text("#doseCard"))
+        check("accueil : heure de la prochaine prise", "18:00" in p.inner_text('#hmOv li.care'))
         p.click('#dCare [data-dk-kind="dose"]'); p.wait_for_timeout(200)
         p.click("#evForm button[type=submit]"); p.wait_for_timeout(200)
         check("prise rapprochée : avertissement d'abord", p.locator("#evSheet").is_visible() and "6 h" in p.inner_text("#evErr"))
@@ -121,7 +134,7 @@ def main():
         # 5. Carte Santé = événement le plus récent
         p, errs = page(br, url, seed(events=[{"id": "d", "ts": T(16, 8, 0), "kind": "dose", "temp": 36.7, "by": "Maman", "local": True},
                                             {"id": "c", "ts": T(3, 9, 0), "kind": "poop", "temp": None, "by": "Maman", "local": True}]))
-        t = p.inner_text('#hmOv [data-hm="care"]').lower()
+        t = p.inner_text('#hmOv li.care').lower()
         check("carte Santé : dernier Doliprane, pas le vieux caca", "doliprane" in t and "caca" not in t, t)
 
         # 6. Repas : première fois + allergènes

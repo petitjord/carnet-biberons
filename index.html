@@ -1006,6 +1006,63 @@
   .welcome li + li button { background: var(--milk); color: var(--accent); }
   .welcome button { text-decoration: none; }
   .first-run .hm-now { display: none; }
+
+  /* ===== v5.1 : corrections de la critique ===== */
+  /* Tuiles de résumé (non cliquables) */
+  ul.bl-ov { list-style: none; margin: 0; padding: 0; }
+  .bl-ov li.bl-card { cursor: default; }
+  .bl-ov li.bl-card:active { transform: none; }
+  .bl-card .k { letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Moins de petits titres en capitales */
+  .hero-txt .k, .plan-grid dt, .tile .k, .sl-txt .k, .fd-h { text-transform: none; letter-spacing: 0; font-size: 13px; }
+  /* Barre du bas : fond plein, rien ne transparaît */
+  .dock { background: var(--bg) !important; -webkit-backdrop-filter: none; backdrop-filter: none; padding-top: 10px; box-shadow: 0 -14px 20px -14px color-mix(in srgb, var(--ink) 25%, transparent); }
+  .dock::before { display: none !important; }
+  main { padding-bottom: calc(220px + env(safe-area-inset-bottom, 0px)); }
+  /* Quantités rapides sur une seule ligne qui défile */
+  #chips { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; padding: 2px 2px 6px; scroll-snap-type: x proximity; }
+  #chips::-webkit-scrollbar { display: none; }
+  #chips .chip { flex: none; scroll-snap-align: center; }
+  /* Partage incomplet */
+  .unsync { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, #E3A43A 14%, var(--surface)); color: var(--ink); font-size: 14px; line-height: 1.4; }
+  .unsync[hidden] { display: none; }
+  .unsync.dose { background: color-mix(in srgb, var(--peach) 16%, var(--surface)); }
+  .loc { display: block; font-size: 12px; font-weight: 600; color: var(--peach); }
+  .lab-hint { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+  /* Pendant ton absence : compact */
+  #sinceList li { display: block; }
+  #sinceList li:has(time) { display: flex; }
+  #sinceMore { min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font-weight: 700; font-size: 14px; }
+  #sinceList li.more { padding: 0; }
+  .since h2 { font-size: 16px; }
+  /* Conseils repliables */
+  .adv details > summary { list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  .adv details > summary::-webkit-details-marker { display: none; }
+  .adv details > summary b::after { content: " ›"; color: var(--muted); font-weight: 400; }
+  .adv details[open] > summary b::after { content: " ⌄"; }
+  .adv.ok { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+  .adv-oks { margin: 6px 0 0; padding-left: 18px; }
+  .adv-oks li { margin: 6px 0; font-size: 14px; color: var(--muted); }
+  .adv-oks li b { color: var(--ink); }
+  /* Repas au Bilan */
+  .kv3 { list-style: none; margin: 10px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .kv3 li { padding: 10px; border-radius: 14px; background: var(--milk); display: flex; flex-direction: column-reverse; gap: 2px; }
+  .kv3 .k { font-size: 12px; color: var(--muted); } .kv3 .v { font: 700 22px/1 var(--font-display); }
+  .fd-firsts { list-style: none; margin: 0; padding: 0; }
+  .fd-firsts li { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .fd-firsts li span { color: var(--muted); font-size: 13px; }
+  .fd-reac { margin-top: 12px; } .fd-reac ul { margin: 6px 0; padding-left: 18px; }
+  /* Pictos d'avis */
+  .like-ic { width: 18px; height: 18px; vertical-align: -3px; }
+  .pf-l .like-ic { width: 16px; height: 16px; color: var(--muted); }
+  .pf-l .warn-ic { color: var(--peach); }
+  .pf.nouveau::after { top: auto; bottom: -8px; }
+  .pf { margin-bottom: 6px; }
+
+  .bl-seg { grid-template-columns: repeat(4, 1fr); }
+  .bl-seg button { padding-left: 4px; padding-right: 4px; font-size: 14.5px; }
+  .dock::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: calc(90px + env(safe-area-inset-bottom, 0px)); background: var(--bg); pointer-events: none; }
+  #chips { position: relative; }
 </style>
 </head>
 <body>
@@ -1030,6 +1087,7 @@
         <li><span>L'autre parent a déjà un carnet ? Colle son code famille pour le rejoindre.</span><button type="button" id="welcomeJoin">Rejoindre</button></li>
       </ol>
     </div>
+    <p class="unsync" id="unsync" role="status" hidden></p>
     <div class="share-row" id="shareRow">
       <p id="shareStatus"></p>
       <button class="hm-share" id="shareBtn" type="button">Partager</button>
@@ -1041,7 +1099,7 @@
       <div class="since-head"><h2 id="sinceTitle">Pendant ton absence</h2><button type="button" id="sinceOk">Vu</button></div>
       <ul id="sinceList"></ul>
     </section>
-    <div class="bl-ov hm-ov" id="hmOv" role="tablist" aria-label="Rubriques"></div>
+    <ul class="bl-ov hm-ov" id="hmOv" aria-label="En ce moment"></ul>
   </section>
 
   <div class="bl-seg" id="hmSeg" role="tablist" aria-label="Rubrique">
@@ -1120,7 +1178,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v5.0 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v5.1 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -1133,13 +1191,14 @@
           <button class="navbtn" type="button" id="wkNext" aria-label="Semaine suivante">›</button>
         </div>
       </div>
-      <div class="bl-ov" id="blOv" role="tablist" aria-label="Rubriques du bilan"></div>
+      <ul class="bl-ov" id="blOv" aria-label="Résumé de la période"></ul>
     </section>
 
     <div class="bl-seg" id="blSeg" role="tablist" aria-label="Rubrique">
       <button type="button" role="tab" data-bl="sleep" aria-selected="true">Sommeil</button>
       <button type="button" role="tab" data-bl="feeds" aria-selected="false">Biberons</button>
       <button type="button" role="tab" data-bl="care" aria-selected="false">Santé</button>
+      <button type="button" role="tab" data-bl="food" aria-selected="false">Repas</button>
     </div>
 
     <div class="bl-pane" id="bl-feeds">
@@ -1189,6 +1248,12 @@
     </section>
     </div>
 
+    <div class="bl-pane" id="bl-food" hidden>
+    <section aria-labelledby="foodStatsTitle">
+      <div class="wk-head"><div><h2 id="foodStatsTitle">Repas et diversification</h2><p class="wk-lab" id="foodLab"></p></div></div>
+      <div id="foodStats"></div>
+    </section>
+    </div>
     <div class="bl-pane" id="bl-care" hidden>
     <section aria-labelledby="careStatsTitle">
       <div class="wk-head"><div><h2 id="careStatsTitle">Santé et couches</h2><p class="wk-lab" id="careLab"></p></div></div>
@@ -1256,8 +1321,8 @@
     <h3 class="set-h">Bébé</h3>
     <div class="field"><label for="fName">Prénom</label><input id="fName" maxlength="40" autocomplete="off"></div>
     <div class="field"><label for="fBirth">Date de naissance</label><input id="fBirth" type="date"></div>
+    <div class="field"><label for="fDefault">Quantité d'un biberon au départ (ml) <small class="lab-hint">utilisée tant qu'aucun biberon n'est noté</small></label><input id="fDefault" type="number" inputmode="numeric" min="10" max="400" step="10" autocomplete="off"></div>
     <h3 class="set-h">Toi</h3>
-    <div class="field"><label for="fDefault">Quantité avant le premier biberon noté (ml)</label><input id="fDefault" type="number" inputmode="numeric" min="10" max="400" step="10" autocomplete="off"></div>
     <div class="field"><label for="fMe">Mon prénom (affiché sur les biberons que je donne)</label><input id="fMe" maxlength="20" autocomplete="off" placeholder="Papa, Maman…"></div>
     <p class="note" id="byNote" hidden>Les prénoms ne sont pas encore partagés avec l'autre téléphone.</p>
     <h3 class="set-h">Apparence <small>appliquée tout de suite</small></h3>
@@ -1310,7 +1375,7 @@
         <input id="feedMl" type="number" inputmode="numeric" min="10" max="500" step="10" autocomplete="off">
         <button class="step small" type="button" id="feedPlus" aria-label="Ajouter 10 ml">+</button>
       </div>
-      <div class="adj" id="feedMlChips" role="group" aria-label="Quantités rapides"><button type="button" class="chip" data-v="60">60</button><button type="button" class="chip" data-v="90">90</button><button type="button" class="chip" data-v="120">120</button><button type="button" class="chip" data-v="150">150</button><button type="button" class="chip" data-v="180">180</button></div>
+      <div class="adj" id="feedMlChips" role="group" aria-label="Quantités rapides"></div>
     </div>
     <div class="field" id="feedByField"><label id="feedByLab">Donné par</label><div class="who-pick" id="feedBy" role="group" aria-labelledby="feedByLab"></div></div>
     <p class="err" id="feedErr" role="alert" hidden></p>
@@ -1440,7 +1505,7 @@
     <h2 id="fdTitle">Noter un repas</h2>
     <div class="field"><label for="fdName">Aliment</label><input id="fdName" type="text" maxlength="40" autocomplete="off" placeholder="Carotte, pomme…"><div class="fd-sug" id="fdSug"></div></div>
     <div class="field"><label id="fdLikeLab">Il a…</label><div class="fd-like" id="fdLike" role="group" aria-labelledby="fdLikeLab">
-      <button type="button" data-like="love" aria-pressed="false"><span>😍</span>Adoré</button><button type="button" data-like="ok" aria-pressed="false"><span>🙂</span>Bof</button><button type="button" data-like="no" aria-pressed="false"><span>😖</span>Refusé</button>
+      <button type="button" data-like="love" aria-pressed="false"><span data-face="love"></span>Adoré</button><button type="button" data-like="ok" aria-pressed="false"><span data-face="ok"></span>Bof</button><button type="button" data-like="no" aria-pressed="false"><span data-face="no"></span>Refusé</button>
     </div></div>
     <div class="field"><label id="fdRxLab">Réaction dans les heures qui suivent</label><div class="adj" id="fdReact" role="group" aria-labelledby="fdRxLab"></div></div>
     <div class="field"><label for="fdTime">Date et heure</label><input id="fdTime" type="datetime-local"></div>
@@ -1693,6 +1758,7 @@
     return { name: "Bébé", birthDate: iso(d) };
   }
   function cur() { return state.profile || exampleProfile(); }
+  function noBirth() { return !state.profile; }
   function cleanProfile(o) {
     if (!o || typeof o !== "object") return null;
     if (typeof o.birthDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(o.birthDate)) return null;
@@ -1915,7 +1981,7 @@
     var p = cur(), a = ageParts(p.birthDate, Date.now()), born = parseISO(p.birthDate);
     renderNow();
     $("babyName").textContent = p.name || "Bébé";
-    $("babyAge").textContent = ageText(a);
+    $("babyAge").textContent = noBirth() ? "Âge à renseigner" : ageText(a);
     $("babyBorn").textContent = "Né(e) le " + fmtDate(born) + " " + born.getFullYear();
     $("example").hidden = !!state.profile;
   }
@@ -1952,8 +2018,8 @@
     var lastDay = last.ts < t0 ? dayLabel(last.ts).toLowerCase() + " à " : "";
     var who = last.by ? '<span class="who ' + personClass(last.by) + '">' + esc(last.by) + '</span>' : "";
     var next = late
-      ? '<span class="v late">À donner maintenant</span><span class="s">Rythme habituel : toutes les ' + nf2.format(pl.gap) + ' h · environ ' + pl.per + ' ml</span>'
-      : '<span class="v">Vers ' + fmtTime(nextTs) + '</span><span class="s">dans ' + fmtDur(nextTs - now) + ' · environ ' + pl.per + ' ml</span>';
+      ? '<span class="v late">À donner maintenant</span><span class="s">Rythme habituel : toutes les ' + nf2.format(pl.gap) + ' h' + (noBirth() ? "" : ' · environ ' + pl.per + ' ml') + '</span>'
+      : '<span class="v">Vers ' + fmtTime(nextTs) + '</span><span class="s">dans ' + fmtDur(nextTs - now) + (noBirth() ? "" : ' · environ ' + pl.per + ' ml') + '</span>';
     var html = '<div class="ring" role="img" aria-label="Dernier biberon il y a ' + fmtDur(elapsed) + '"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="52"/>' +
       '<circle class="ring-fg" cx="60" cy="60" r="52" stroke-dasharray="' + RING.toFixed(1) + '" stroke-dashoffset="' + (RING * (1 - frac)).toFixed(1) + '"/></svg>' +
       '<div class="ring-in"><span class="ring-k">il y a</span><span class="ring-v">' + fmtDur(elapsed) + '</span></div></div>' +
@@ -2101,11 +2167,11 @@
 
   /* ---------- Bilan : vue d'ensemble et rubriques ---------- */
   var blTab = "sleep";
-  try { var _b = localStorage.getItem("carnet-biberons:bl2"); if (_b === "feeds" || _b === "care") blTab = _b; } catch (e) { /* ignoré */ }
+  try { var _b = localStorage.getItem("carnet-biberons:bl2"); if (_b === "feeds" || _b === "care" || _b === "food") blTab = _b; } catch (e) { /* ignoré */ }
   function showBl(t) {
     blTab = t;
     try { localStorage.setItem("carnet-biberons:bl2", t); } catch (e) { /* ignoré */ }
-    ["feeds", "sleep", "care"].forEach(function (k) { $("bl-" + k).hidden = k !== t; });
+    ["feeds", "sleep", "care", "food"].forEach(function (k) { $("bl-" + k).hidden = k !== t; });
     document.querySelectorAll("[data-bl]").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-bl") === t ? "true" : "false"); });
   }
   function renderBlOverview() {
@@ -2119,10 +2185,28 @@
       ["care", "Santé", ev.length ? (Math.round(poops / days * 10) / 10).toString().replace(".", ",") + "<small>caca/j</small>" : "—", tmax !== null ? "max " + fmtTemp(tmax) : (ev.length ? "pas de fièvre notée" : "rien de noté")]
     ];
     $("blOv").innerHTML = cards.map(function (c) {
-      return '<button type="button" role="tab" class="bl-card ' + c[0] + '" data-bl="' + c[0] + '" aria-selected="' + (blTab === c[0]) + '"><span class="k"><i></i>' + c[1] + '</span><span class="v">' + c[2] + '</span><span class="d">' + c[3] + '</span></button>';
+      return '<li class="bl-card ' + c[0] + '"><span class="k"><i></i>' + c[1] + '</span><span class="v">' + c[2] + '</span><span class="d">' + c[3] + '</span></li>';
     }).join("");
   }
-  function renderBilan() { renderChart(); renderSleepStats(); renderCareStats(); renderBlOverview(); }
+  function renderBilan() { renderChart(); renderSleepStats(); renderCareStats(); renderFoodStats(); renderBlOverview(); }
+  function renderFoodStats() {
+    var r = windowRange(weekOff), t0 = r.a.getTime(), t1 = r.b.getTime();
+    $("foodLab").textContent = $("wkLab").textContent;
+    var meals = state.foods.filter(function (f) { return f.ts >= t0 && f.ts < t1; });
+    var book = foodBook(), firsts = book.filter(function (b) { return b.first >= t0 && b.first < t1; }).sort(function (a, b) { return a.first - b.first; });
+    if (!meals.length) { $("foodStats").innerHTML = '<p class="sub">Aucun repas noté sur cette période. Utilise « Noter un repas » dans la rubrique Repas.</p>'; return; }
+    var reac = meals.filter(function (f) { return f.react && f.react.length; });
+    var love = meals.filter(function (f) { return f.like === "love"; }), no = meals.filter(function (f) { return f.like === "no"; });
+    var uniq = function (arr) { var o = {}; arr.forEach(function (f) { o[f.name] = 1; }); return Object.keys(o); };
+    var h = '<ul class="kv3">' +
+      '<li><span class="k">Repas notés</span><span class="v">' + meals.length + '</span></li>' +
+      '<li><span class="k">Nouveaux aliments</span><span class="v">' + firsts.length + '</span></li>' +
+      '<li><span class="k">Réactions notées</span><span class="v">' + reac.length + '</span></li></ul>';
+    if (firsts.length) h += '<h3 class="fd-h">Goûtés pour la première fois</h3><ul class="fd-firsts">' + firsts.map(function (b) { return '<li><b>' + esc(b.name) + '</b><span>' + new Date(b.first).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }) + '</span></li>'; }).join("") + '</ul>';
+    if (love.length || no.length) h += '<p class="sub">' + (love.length ? "Adorés : " + esc(uniq(love).join(", ")) + ". " : "") + (no.length ? "Refusés : " + esc(uniq(no).join(", ")) + " (on peut retenter plus tard)." : "") + '</p>';
+    if (reac.length) h += '<div class="dc-warn fd-reac"><b>Réactions</b><ul>' + reac.map(function (f) { return '<li>' + esc(f.name) + ' · ' + esc(f.react) + ' · ' + new Date(f.ts).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) + '</li>'; }).join("") + '</ul><p>À montrer au médecin, surtout si une réaction revient avec le même aliment.</p></div>';
+    $("foodStats").innerHTML = h;
+  }
   function renderChart() {
     var pl = planFor(cur()), now = new Date(), days = [], i, map = {};
     for (i = 6; i >= 0; i--) {
@@ -2212,7 +2296,7 @@
   function renderPlan() {
     var p = cur(), pl = planFor(p), cm = Math.min(pl.age.months, 12), r = PLAN[cm];
     var today0 = midnight(Date.now()), birth = parseISO(p.birthDate);
-    $("planLead").innerHTML = "Tranche d'âge actuelle : <strong>" + planLabel(cm) + "</strong> (ton bébé a " + ageText(pl.age) + ").";
+    $("planLead").innerHTML = noBirth() ? "<strong>Repère générique</strong> : renseigne sa date de naissance dans sa fiche pour un repère adapté à son âge." : "Tranche d'âge actuelle : <strong>" + planLabel(cm) + "</strong> (ton bébé a " + ageText(pl.age) + ").";
     $("planGrid").innerHTML =
       '<div><dt>Biberons / jour</dt><dd>' + pl.n + '</dd></div>' +
       '<div><dt>ml / biberon</dt><dd>' + pl.per + '</dd></div>' +
@@ -2273,6 +2357,23 @@
     var info = syncInfo();
     $("shareStatus").innerHTML = '<span class="dot' + (info.ok ? "" : " wait") + '"></span><span>' + info.text + '</span>';
     $("shareBtn").textContent = state.code ? "Gérer" : "Partager";
+    renderUnsync();
+  }
+  /* Entrées restées sur ce téléphone alors que le carnet est partagé : signal permanent */
+  function renderUnsync() {
+    var el = $("unsync"); if (!el) return;
+    if (state.mode !== "shared") { el.hidden = true; return; }
+    var ev = state.events.filter(function (e) { return e.local; }), sl = state.sleeps.filter(function (x) { return x.local; }), fd = state.foods.filter(function (x) { return x.local; }), fe = state.feeds.filter(function (x) { return x.local; });
+    var doses = ev.filter(function (e) { return e.kind === "dose" && Date.now() - e.ts < 2 * DAY; }).length;
+    var parts = [];
+    if (fe.length) parts.push(fe.length + " biberon" + (fe.length > 1 ? "s" : ""));
+    if (ev.length) parts.push(ev.length + " soin" + (ev.length > 1 ? "s" : "") + (doses ? " dont " + doses + " Doliprane" : ""));
+    if (sl.length) parts.push(sl.length + " sommeil" + (sl.length > 1 ? "s" : ""));
+    if (fd.length) parts.push(fd.length + " repas");
+    if (!parts.length) { el.hidden = true; return; }
+    el.innerHTML = '<b>Pas encore sur l\'autre téléphone :</b> ' + parts.join(", ") + (doses ? '. Préviens l\'autre parent du Doliprane donné.' : ".");
+    el.classList.toggle("dose", !!doses);
+    el.hidden = false;
   }
 
   function render() { renderMain(); try { syncQty(); syncDock(); renderSince(); checkClock(); document.body.classList.toggle("first-run", !state.profile && !state.feeds.length && !state.sleeps.length && !state.events.length && !state.foods.length); } catch (e) { /* ignoré */ } }
@@ -2287,7 +2388,7 @@
     toast("Une entrée est notée à " + fmtTime(hit.ts) + ", plus tard que l'heure de ce téléphone. Vérifie que les deux téléphones sont à la même heure.");
   }
   function renderMain() {
-    computePeople(); renderHead(); renderHero(); renderToday(); renderGoal(); renderChart(); renderHistory(); renderSleep(); renderCare(); renderDose(); renderFood(); renderSleepStats(); renderCareStats(); renderBlOverview(); renderHmOverview(); renderPlan(); renderFoot(); renderMot(); updateQtyUI(); checkFete();
+    computePeople(); renderHead(); renderHero(); renderToday(); renderGoal(); renderChart(); renderHistory(); renderSleep(); renderCare(); renderDose(); renderFood(); renderSleepStats(); renderCareStats(); renderFoodStats(); renderBlOverview(); renderHmOverview(); renderPlan(); renderFoot(); renderMot(); updateQtyUI(); checkFete();
   }
 
   /* ---------- Santé et couches : Doliprane, température, caca ---------- */
@@ -2399,7 +2500,7 @@
       var d = EVT[e.kind].label + (e.temp !== null ? " · " + fmtTemp(e.temp) : "");
       return '<li><button type="button" class="ev-row" data-ev="' + e.id + '" aria-label="Modifier : ' + esc(d) + ' à ' + fmtTime(e.ts) + '">' +
         '<span class="care-ic k-' + e.kind + ' sm">' + IC[e.kind] + '</span>' +
-        '<span class="ev-main"><b>' + d + '</b>' + evWho(e) + '</span><time>' + fmtTime(e.ts) + '</time><span class="chev" aria-hidden="true">›</span></button></li>';
+        '<span class="ev-main"><b>' + d + '</b>' + evWho(e) + (e.local && state.mode === "shared" ? '<span class="loc">sur ce téléphone seulement</span>' : "") + '</span><time>' + fmtTime(e.ts) + '</time><span class="chev" aria-hidden="true">›</span></button></li>';
     }).join("") : '<li class="sub care-none">Rien de noté aujourd\'hui.</li>';
   }
 
@@ -2614,7 +2715,7 @@
           "<b>" + what + "</b> entre " + hm(from) + " et " + hm(to) + ".") + '</p>' +
           '<p class="sl-basis">' + (p.perso ? "Calculé sur ses " + p.n + " derniers éveils et son âge." : "Repère pour " + (p.months < 1 ? "un nouveau-né" : p.months + " mois") + " : " + fmtDur(p.r[0] * 60000) + " à " + fmtDur(p.r[1] * 60000) + " d'éveil. Ça s'affinera avec ses habitudes.") + '</p>';
       }
-      card = '<div class="sl-state"><span class="sl-ic">' + SUN + '</span><div class="sl-txt"><span class="k">Éveillé depuis</span><span class="v">' + (last ? fmtDur(now - last.end) : "—") + '</span>' +
+      card = '<div class="sl-state"><span class="sl-ic">' + SUN + '</span><div class="sl-txt"><span class="k">' + (last && now - last.end < 60000 ? "Vient de se réveiller" : "Éveillé depuis") + '</span><span class="v">' + (last ? (now - last.end < 60000 ? "à l'instant" : fmtDur(now - last.end)) : "—") + '</span>' +
         '<span class="s">' + (last ? "Réveillé à " + fmtTime(last.end) + (dayKey(last.end) !== dayKey(now) ? " (" + dayLabel(last.end).toLowerCase() + ")" : "") : "Note son premier dodo pour lancer les prévisions") + '</span></div></div>' + prog + pred +
         '<button type="button" class="sl-go" id="slStart">' + MOON + '<span>Il s\'endort</span></button>';
     }
@@ -2806,10 +2907,13 @@
     var order = { watch: 0, try: 1, info: 2, ok: 3 }, lab = { watch: "À surveiller", try: "À essayer", info: "Bon à savoir", ok: "Point fort" };
     A.sort(function (a, b) { return order[a.lvl] - order[b.lvl]; });
     function nb(t) { return esc(t).replace(/(\d) h/g, "$1\u00a0h").replace(/ (min|%|°C)/g, "\u00a0$1"); }
-    var h = A.map(function (x) {
-      return '<li class="adv ' + x.lvl + '"><b><span class="adv-k">' + lab[x.lvl] + ' · </span>' + esc(x.title) + '</b><p>' + nb(x.obs) + '</p>' +
-        (x.tips.length ? '<ul>' + x.tips.map(function (t) { return "<li>" + nb(t) + "</li>"; }).join("") + '</ul>' : "") + '</li>';
-    }).join("");
+    function advLi(x, fold) {
+      var head = '<span class="adv-k">' + lab[x.lvl] + ' · </span>' + esc(x.title), body = '<p>' + nb(x.obs) + '</p>' + (x.tips.length ? '<ul>' + x.tips.map(function (t) { return "<li>" + nb(t) + "</li>"; }).join("") + '</ul>' : "");
+      return fold ? '<li class="adv ' + x.lvl + '"><details><summary><b>' + head + '</b></summary>' + body + '</details></li>' : '<li class="adv ' + x.lvl + '"><b>' + head + '</b>' + body + '</li>';
+    }
+    var oks = A.filter(function (x) { return x.lvl === "ok"; });
+    var h = A.filter(function (x) { return x.lvl !== "ok"; }).map(function (x) { return advLi(x, x.lvl === "info"); }).join("") +
+      (oks.length ? '<li class="adv ok"><details><summary><b><span class="adv-k">' + oks.length + (oks.length > 1 ? " points forts" : " point fort") + '</span> · ' + oks.map(function (x) { return esc(x.title.toLowerCase()); }).slice(0, 2).join(", ") + (oks.length > 2 ? "…" : "") + '</b></summary><ul class="adv-oks">' + oks.map(function (x) { return '<li><b>' + esc(x.title) + '</b> ' + nb(x.obs) + '</li>'; }).join("") + '</ul></details></li>' : "");
     /* Journée type proposée (période en cours seulement) */
     var plan = "";
     if (weekOff === 0) {
@@ -2947,7 +3051,9 @@
     ["Poisson", /(poisson|saumon|cabillaud|colin|merlu|lieu|sardine|thon)/], ["Fruits à coque", /(amande|noisette|noix|cajou|pistache)/],
     ["Produits laitiers", /(yaourt|yogourt|fromage|laitage|petit.suisse|beurre)/], ["Soja", /soja/], ["Sésame", /(s[eé]same|tahin)/]
   ];
-  var LIKE = { love: ["😍", "Adoré"], ok: ["🙂", "Bof"], no: ["😖", "Refusé"] };
+  var FACE = function (mouth) { return '<svg class="like-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7.2" cy="8.2" r="1.1" fill="currentColor"/><circle cx="12.8" cy="8.2" r="1.1" fill="currentColor"/><path d="' + mouth + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'; };
+  var LIKE = { love: [FACE("M6.3 11.6c1.9 2.6 5.5 2.6 7.4 0"), "Adoré"], ok: [FACE("M6.8 12.6h6.4"), "Bof"], no: [FACE("M6.5 14c1.9-2.3 5.1-2.3 7 0"), "Refusé"] };
+  var WARN = '<svg class="like-ic warn-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l8 14H2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 8.5v3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="10" cy="14.6" r=".95" fill="currentColor"/></svg>';
   var REACTS = ["Rougeurs", "Boutons", "Vomissement", "Diarrhée", "Ventre gonflé", "Autre"];
   var SPOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="4" ry="5"/><path d="M12 12v9"/></svg>';
   function normFood(n) { return String(n || "").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/œ/g, "oe"); }
@@ -3038,7 +3144,7 @@
       h += '<h3 class="fd-h">Ses premières fois · ' + book.length + '</h3><div class="pf-grid">' + col.slice().reverse().map(function (b) {
         var cls = "pf pf-g" + foodGroup(b.key) + (b.react.length ? " warn" : "") + (now - b.first < 3 * DAY ? " nouveau" : "") + (freshFood === b.key ? " fresh" : "");
         return '<button type="button" class="' + cls + '" data-fd-name="' + esc(b.name) + '" aria-label="' + esc(b.name) + ', première fois le ' + new Date(b.first).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + (b.n > 1 ? ", goûté " + b.n + " fois" : "") + '">' +
-          '<span class="pf-n">n°' + b.no + '</span>' + (b.react.length ? '<span class="pf-l">⚠️</span>' : b.like ? '<span class="pf-l">' + LIKE[b.like][0] + '</span>' : "") +
+          '<span class="pf-n">n°' + b.no + '</span>' + (b.react.length ? '<span class="pf-l" title="Réaction notée">' + WARN + '</span>' : b.like ? '<span class="pf-l">' + LIKE[b.like][0] + '</span>' : "") +
           '<span class="pf-disc" aria-hidden="true">' + esc(b.name.charAt(0).toUpperCase()) + '</span><b>' + esc(b.name) + '</b><small>' + new Date(b.first).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) + (b.n > 1 ? " · ×" + b.n : "") + '</small></button>';
       }).join("") + '</div>';
     }
@@ -3118,7 +3224,7 @@
         var nb = foodBook().length, who = cur().name || "Bébé";
         freshFood = normFood(name); renderFood(); setTimeout(function () { freshFood = null; }, 2500);
         buzz([12, 40, 18]);
-        toast([5, 10, 15, 20, 30, 40, 50, 75, 100].indexOf(nb) >= 0 ? nb + " premières fois pour " + who + " ! 🎉" : "Première fois : " + name + " ! N°" + nb + " de sa collection");
+        toast([5, 10, 15, 20, 30, 40, 50, 75, 100].indexOf(nb) >= 0 ? nb + " premières fois pour " + who + " !" : "Première fois : " + name + " ! N°" + nb + " de sa collection");
       } else toast(name + " noté");
     } catch (x) { $("fdErr").textContent = errMsg(x); $("fdErr").hidden = false; }
   }
@@ -3164,11 +3270,12 @@
     if (!s) { el.hidden = true; return; }
     el.hidden = false;
     el.className = "dose-card " + (s.ok ? "ok" : "wait");
-    el.innerHTML = '<div class="dc-top"><span class="care-ic k-dose sm">' + IC.dose + '</span><div><b>' + (s.ok ? "Nouvelle prise possible si besoin" : "Prochaine prise possible à " + fmtTime(s.next)) + '</b>' +
+    el.innerHTML = '<div class="dc-top"><span class="care-ic k-dose sm">' + IC.dose + '</span><div><b>' + (s.ok ? "Nouvelle prise possible si besoin" : "Prochaine prise\u00a0: pas avant\u00a0" + fmtTime(s.next)) + '</b>' +
       '<span>Dernier Doliprane à ' + fmtTime(s.last.ts) + (dayKey(s.last.ts) !== dayKey(Date.now()) ? " (" + dayLabel(s.last.ts).toLowerCase() + ")" : "") + (s.last.by ? " par " + esc(s.last.by) : "") + ' · ' + s.n24 + ' prise' + (s.n24 > 1 ? "s" : "") + ' sur 24 h</span></div></div>' +
       (s.ok ? "" : '<div class="dc-bar"><i style="width:' + Math.min(100, (Date.now() - s.last.ts) / (s.next - s.last.ts) * 100).toFixed(1) + '%"></i></div>') +
       (s.full && !s.ok ? '<p class="dc-warn">4 prises sur les dernières 24 h : c\'est le maximum indiqué par la notice.</p>' : "") +
-      '<p class="dc-note">Repère de la notice du Doliprane nourrisson : 6 h entre deux prises, 4 prises au plus par 24 h. Suis l\'avis de ton médecin s\'il t\'a indiqué autre chose.</p>';
+      (s.last.local && state.mode === "shared" ? '<p class="dc-warn">Cette prise n\'est pas encore visible sur l\'autre téléphone : préviens l\'autre parent.</p>' : "") +
+      '<p class="dc-note">Avant une prise, vérifie que l\'autre parent n\'en a pas donné une sans la noter. Repère de la notice du Doliprane nourrisson : 6 h entre deux prises, 4 prises au plus par 24 h. Suis l\'avis de ton médecin s\'il t\'a indiqué autre chose.</p>';
   }
   /* Avertissement avant d'enregistrer une prise trop rapprochée */
   function doseWarning(ts, exceptId) {
@@ -3251,9 +3358,10 @@
     evWarnTs = null; $("evErr").className = "err";
     var label = EVT[evKind].label;
     try {
-      if (existing) await updateEvent(existing.id, evKind, ts, t, evBy); else await addEvent(evKind, ts, t, evBy);
+      var newId = null;
+      if (existing) await updateEvent(existing.id, evKind, ts, t, evBy); else newId = await addEvent(evKind, ts, t, evBy);
       closeEv();
-      toast(label + (t !== null ? " · " + fmtTemp(t) : "") + " noté à " + fmtTime(ts));
+      toast(label + (t !== null ? " · " + fmtTemp(t) : "") + " noté à " + fmtTime(ts), newId ? function () { deleteEvent(newId); } : null);
     } catch (ex) { $("evErr").textContent = errMsg(ex); $("evErr").hidden = false; }
   }
   function removeEv() {
@@ -3507,6 +3615,8 @@
     $("chips").innerHTML = PRESETS.map(function (v) {
       return '<button type="button" class="chip" data-ml="' + v + '" aria-pressed="' + (v === qty) + '">' + v + '</button>';
     }).join("");
+    var cw = $("chips"), sel = cw.querySelector('[aria-pressed="true"]');
+    if (sel) cw.scrollLeft = Math.max(0, sel.offsetLeft - (cw.clientWidth - sel.offsetWidth) / 2);
     if (!flashTimer) $("gMain").textContent = "Biberon donné";
     updateRest();
   }
@@ -3529,6 +3639,8 @@
     else o.textContent = "Bu : " + d + " ml (" + qty + " − " + r + ")";
     if (!flashTimer) $("gSub").textContent = (d === null ? qty : d) + " ml" + (r > 0 && d !== null ? " bus" : "") + " · maintenant";
   }
+  var giveConfirmed = false;
+  function fillFeedChips() { $("feedMlChips").innerHTML = PRESETS.map(function (v) { return '<button type="button" class="chip" data-v="' + v + '">' + v + '</button>'; }).join(""); }
   function setQty(v) {
     qty = Math.min(400, Math.max(10, Math.round(v / 10) * 10));
     qtyTouched = true;
@@ -3657,28 +3769,27 @@
     var f;
     if (last) {
       var nextTs = last.ts + pl.gap * 3600000;
-      f = ["feeds", "Dernier biberon", fmtDur(now - last.ts), nextTs <= now ? '<b class="due">à donner</b>' : "prochain " + fmtTime(nextTs)];
-    } else f = ["feeds", "Dernier biberon", "—", "rien de noté"];
-    if (hmTab === "feeds") { var tf = todayFeeds(); f = ["feeds", "Aujourd'hui", tf.length + (tf.length > 1 ? " biberons" : " biberon"), nf.format(sumMl(tf)) + " ml sur " + nf.format(pl.total)]; }
+      f = ["feeds", "Biberon", fmtDur(now - last.ts), nextTs <= now ? '<b class="due">à donner</b>' : "prochain " + fmtTime(nextTs)];
+    } else f = ["feeds", "Biberon", "—", "rien de noté"];
     var sl;
-    if (on) sl = ["sleep", "Dort depuis", fmtDur(now - on.start), "endormi à " + fmtTime(on.start)];
+    if (on) sl = ["sleep", "Dort", fmtDur(now - on.start), "depuis " + fmtTime(on.start)];
     else if (lastS && now - lastS.end < 12 * 3600000) {
       var p = sleepPlan(), el = (now - lastS.end) / 60000;
-      sl = ["sleep", "Éveillé depuis", fmtDur(now - lastS.end), el > p.hi ? '<b class="due">sieste !</b>' : el >= p.lo ? '<b class="due">bon moment</b>' : "sieste vers " + fmtTime(roundTo5(lastS.end + p.lo * 60000))];
+      sl = ["sleep", "Éveillé", now - lastS.end < 60000 ? "à l'instant" : fmtDur(now - lastS.end), el > p.hi ? '<b class="due">sieste !</b>' : el >= p.lo ? '<b class="due">bon moment</b>' : "sieste vers " + fmtTime(roundTo5(lastS.end + p.lo * 60000))];
     } else sl = ["sleep", "Sommeil", "—", "rien de noté"];
     var poop = null, temp = null;
     for (i = 0; i < state.events.length; i++) { var e = state.events[i]; if (!poop && e.kind === "poop") poop = e; if (!temp && e.temp !== null) temp = e; }
     var c, ds = doseStatus(now);
-    if (ds && !ds.ok) c = ["care", "Doliprane", fmtTime(ds.next), "prochaine prise possible"];
+    if (ds && !ds.ok) c = ["care", "Doliprane", fmtTime(ds.next), "pas avant"];
     else if (temp && now - temp.ts < 24 * 3600000 && temp.temp >= 38) c = ["care", "Fièvre", fmtTemp(temp.temp), "à " + fmtTime(temp.ts)];
     else if (state.events.length) {
       var le = state.events[0], ago = agoText(le.ts).replace("il y a ", "").replace(" jours", " j").replace(" jour", " j");
-      var lab = le.kind === "dose" ? "Dernier Doliprane" : le.kind === "temp" ? "Dernière température" : "Dernier caca";
+      var lab = le.kind === "dose" ? "Doliprane" : le.kind === "temp" ? "Température" : "Caca";
       c = ["care", lab, ago, (dayKey(le.ts) === dayKey(now) ? "à " + fmtTime(le.ts) : dayLabel(le.ts).toLowerCase()) + (le.temp !== null ? " · " + fmtTemp(le.temp) : "")];
     }
     else c = ["care", "Santé", "—", "rien de noté"];
     $("hmOv").innerHTML = [f, sl, c].map(function (x) {
-      return '<button type="button" role="tab" class="bl-card ' + x[0] + '" data-hm="' + x[0] + '" aria-selected="' + (hmTab === x[0]) + '"><span class="k"><i></i>' + x[1] + '</span><span class="v' + (x[2].length > 6 ? " sm2" : "") + '">' + x[2] + '</span><span class="d">' + x[3] + '</span></button>';
+      return '<li class="bl-card ' + x[0] + '"><span class="k"><i></i>' + x[1] + '</span><span class="v' + (x[2].length > 6 ? " sm2" : "") + '">' + x[2] + '</span><span class="d">' + x[3] + '</span></li>';
     }).join("");
   }
 
@@ -3903,8 +4014,15 @@
       var now = Date.now();
       if (now - lastPress < 900) return;
       lastPress = now;
+      var recent = state.feeds[0] && now - state.feeds[0].ts < 10 * 60000 && now - state.feeds[0].ts >= 0 ? state.feeds[0] : null;
+      if (recent && !giveConfirmed) {
+        toast("Un biberon de " + recent.ml + " ml a déjà été noté à " + fmtTime(recent.ts) + (recent.by ? " par " + recent.by : "") + ".", null,
+          { label: "En noter un autre", fn: function () { giveConfirmed = true; lastPress = 0; $("giveBtn").click(); } });
+        return;
+      }
+      giveConfirmed = false;
       var ml = drunk();
-      if (ml === null) { toast("Vérifie la quantité restante."); return; }
+      if (ml === null) { toast("Il en reste " + (isFinite(leftover()) ? leftover() + " ml" : "une quantité illisible") + ", c'est autant ou plus que le biberon (" + qty + " ml). Corrige « Il en reste »."); return; }
       try {
         var id = await addFeed(ml, now);
         $("restIn").value = ""; updateRest();
@@ -4062,27 +4180,39 @@
     if (v && Date.now() - v > 60 * 60000) { sinceFrom = v; sinceDone = false; }
     markSeen();
   }
+  var sinceAll = false;
   function renderSince() {
     var el = $("since"), me = curBy();
     if (!sinceFrom || sinceDone || !me) { el.hidden = true; return; }
-    var other = function (x) { return x.by && x.by !== me; }, items = [];
-    state.feeds.forEach(function (f) { if (f.ts > sinceFrom && other(f)) items.push([f.ts, "Biberon de " + f.ml + " ml", f.by]); });
-    state.sleeps.forEach(function (x) {
-      if (!other(x)) return;
-      if (x.end === null && x.start > sinceFrom) items.push([x.start, "S'est endormi, dort encore", x.by]);
-      else if (x.end !== null && x.end > sinceFrom) { var hh = new Date(x.start).getHours(); items.push([x.start, (hh >= 18 || hh < 6 ? "Nuit" : "Sieste") + " : " + fmtDur(x.end - x.start) + ", réveillé à " + fmtTime(x.end), x.by]); }
-    });
-    state.events.forEach(function (e) { if (e.ts > sinceFrom && other(e)) items.push([e.ts, EVT[e.kind].label + (e.temp !== null ? " · " + fmtTemp(e.temp) : ""), e.by]); });
-    state.foods.forEach(function (f) { if (f.ts > sinceFrom && other(f)) items.push([f.ts, "Repas : " + f.name, f.by]); });
-    if (!items.length) { el.hidden = true; return; }
-    items.sort(function (a, b) { return b[0] - a[0]; });
-    var more = items.length - 6;
-    $("sinceList").innerHTML = items.slice(0, 6).map(function (x) {
-      return '<li><time>' + (dayKey(x[0]) === dayKey(Date.now()) ? fmtTime(x[0]) : dayLabel(x[0]).toLowerCase() + " " + fmtTime(x[0])) + '</time><span>' + esc(x[1]) + '</span><span class="who ' + personClass(x[2]) + '">' + esc(x[2]) + '</span></li>';
-    }).join("") + (more > 0 ? '<li class="more">et ' + more + ' autre' + (more > 1 ? "s" : "") + ' plus tôt</li>' : "");
+    var other = function (x) { return x.by && x.by !== me; }, who = {}, rows = [];
+    var fe = state.feeds.filter(function (f) { return f.ts > sinceFrom && other(f); });
+    if (fe.length) { fe.forEach(function (f) { who[f.by] = 1; }); rows.push([fe[0].ts, fe.length === 1 ? "Biberon de " + fe[0].ml + " ml à " + fmtTime(fe[0].ts) : fe.length + " biberons · " + nf.format(sumMl(fe)) + " ml, le dernier à " + fmtTime(fe[0].ts), fe.map(function (f) { return [f.ts, "Biberon de " + f.ml + " ml"]; })]); }
+    var sl = state.sleeps.filter(function (x) { return other(x) && ((x.end === null && x.start > sinceFrom) || (x.end !== null && x.end > sinceFrom)); });
+    if (sl.length) {
+      sl.forEach(function (x) { who[x.by] = 1; });
+      var sd = function (x) { var hh = new Date(x.start).getHours(); return x.end === null ? "Dort depuis " + fmtTime(x.start) : (hh >= 18 || hh < 6 ? "Nuit" : "Sieste") + " de " + fmtDur(x.end - x.start) + ", réveillé à " + fmtTime(x.end); };
+      rows.push([sl[0].start, sl.length === 1 ? sd(sl[0]) : sl.length + " sommeils · " + sd(sl[0]).charAt(0).toLowerCase() + sd(sl[0]).slice(1), sl.map(function (x) { return [x.start, sd(x)]; })]);
+    }
+    var ev = state.events.filter(function (e) { return e.ts > sinceFrom && other(e); });
+    if (ev.length) { ev.forEach(function (e) { who[e.by] = 1; }); var ed = function (e) { return EVT[e.kind].label + (e.temp !== null ? " " + fmtTemp(e.temp) : "") + " à " + fmtTime(e.ts); }; rows.push([ev[0].ts, ev.map(ed).slice(0, 2).join(" · ") + (ev.length > 2 ? " · +" + (ev.length - 2) : ""), ev.map(function (e) { return [e.ts, ed(e)]; })]); }
+    var fd = state.foods.filter(function (f) { return f.ts > sinceFrom && other(f); });
+    if (fd.length) { fd.forEach(function (f) { who[f.by] = 1; }); rows.push([fd[0].ts, "Repas : " + fd.map(function (f) { return f.name; }).join(", "), fd.map(function (f) { return [f.ts, "Repas : " + f.name]; })]); }
+    if (!rows.length) { el.hidden = true; return; }
+    var names = Object.keys(who);
+    $("sinceTitle").textContent = "Pendant ton absence, " + (names.length === 1 ? names[0] : "l'autre parent") + " a noté";
+    var tm = function (t) { return dayKey(t) === dayKey(Date.now()) ? fmtTime(t) : dayLabel(t).toLowerCase() + " " + fmtTime(t); };
+    var html;
+    if (sinceAll) {
+      var all = []; rows.forEach(function (r) { all = all.concat(r[2]); });
+      all.sort(function (a, b) { return b[0] - a[0]; });
+      html = all.map(function (x) { return '<li><time>' + tm(x[0]) + '</time><span>' + esc(x[1]) + '</span></li>'; }).join("");
+    } else {
+      html = rows.map(function (r) { return '<li><span>' + esc(r[1]) + '</span></li>'; }).join("");
+    }
+    var n = 0; rows.forEach(function (r) { n += r[2].length; });
+    $("sinceList").innerHTML = html + (n > rows.length ? '<li class="more"><button type="button" id="sinceMore">' + (sinceAll ? "Résumé" : "Tout voir (" + n + ")") + '</button></li>' : "");
     el.hidden = false;
   }
-
   /* ---------- Barre d'action en bas, selon la rubrique ---------- */
   function syncDock() {
     var d = $("dock"), on = curTab === "feeds";
@@ -4250,9 +4380,10 @@
   applyTheme(loadTheme(), false);
   loadLocal();
   try { var savedCode = normCode(localStorage.getItem(LS_CODE)); if (validCode(savedCode)) state.code = savedCode; } catch (e) { /* ignoré */ }
-  bind(); bindRecap(); bindDock(); openSince();
+  fillFeedChips(); document.querySelectorAll("[data-face]").forEach(function (x) { x.innerHTML = LIKE[x.getAttribute("data-face")][0]; }); bind(); bindRecap(); bindDock(); openSince();
   $("welcomeJoin").addEventListener("click", function () { openShare(); });
   $("sinceOk").addEventListener("click", function () { sinceDone = true; $("since").hidden = true; });
+  $("since").addEventListener("click", function (e) { if (e.target.id === "sinceMore") { sinceAll = !sinceAll; renderSince(); } });
   document.addEventListener("visibilitychange", function () { if (document.hidden) markSeen(); else { openSince(); renderSince(); } });
   window.addEventListener("pagehide", markSeen);
   render();
