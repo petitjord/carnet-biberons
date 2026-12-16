@@ -89,7 +89,10 @@ def main():
         # 6. Repas : première fois + allergènes
         p, errs = page(br, url, seed(), {"hm": "food"})
         p.click("#fdNew"); p.fill("#fdName", "Œuf"); p.click('[data-like="love"]'); p.click("#fdForm button[type=submit]"); p.wait_for_timeout(300)
-        check("repas enregistré", "Œuf" in p.inner_text(".fd-chips"))
+        check("repas enregistré dans ses premières fois", "Œuf" in p.inner_text(".pf-grid") and "n°1" in p.inner_text(".pf-grid"))
+        p.click("#editBtn"); p.wait_for_timeout(500); p.click("#recapPreview"); p.wait_for_timeout(1200)
+        check("récap du mois : image générée", p.evaluate("(()=>{const i=document.getElementById('recapImg');return i.naturalWidth===1080 && !document.getElementById('recapSheet').hidden})()"))
+        p.click("#recapClose"); p.wait_for_timeout(200)
         check("allergène œuf coché", "✓ Œuf" in p.inner_text(".fd-all"), p.inner_text(".fd-all"))
         check("délai avant le prochain nouvel aliment", "conseillé à partir de" in p.inner_text("#fdBody"))
 

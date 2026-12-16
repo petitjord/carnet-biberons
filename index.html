@@ -871,7 +871,7 @@
   }
 
   /* ===== Overdrive (v4.3) : fenêtres qui naissent du bouton ===== */
-  html.vt .sheet .panel, html.vt .sheet .backdrop { animation: none !important; }
+  .sheet.morphed .panel, .sheet.morphed .backdrop { animation: none !important; }
   ::view-transition-group(morph) { animation-duration: .44s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
   ::view-transition-old(morph), ::view-transition-new(morph) { height: 100%; width: 100%; object-fit: cover; object-position: top; overflow: clip; }
   ::view-transition-old(morph) { animation: vt-out .12s ease both; }
@@ -886,6 +886,30 @@
   .ring.has-bottle svg { display: none; }
   .ring.has-bottle .ring-in { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .bottle { position: absolute; inset: 0; width: 120px; height: 120px; touch-action: manipulation; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+  /* ===== Delight (v4.4) : ses premières fois ===== */
+  .pf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .pf { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px 10px; min-height: 112px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); background: var(--surface); color: var(--ink); text-align: center; transition: transform .1s ease; }
+  .pf:active { transform: scale(.97); }
+  .pf-disc { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font: 700 19px/1 var(--font-display, inherit); background: var(--pfc, var(--milk)); color: var(--pfi, var(--ink)); }
+  .pf-n { position: absolute; top: 7px; left: 9px; font-size: 11px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pf-l { position: absolute; top: 5px; right: 7px; font-size: 14px; }
+  .pf b { font-size: 13.5px; line-height: 1.2; font-weight: 650; overflow-wrap: anywhere; }
+  .pf small { font-size: 12px; color: var(--muted); }
+  .pf.warn { border-color: color-mix(in srgb, var(--peach) 60%, transparent); }
+  .pf.nouveau::after { content: "nouveau"; position: absolute; top: -7px; left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 99px; background: var(--accent); color: var(--accent-ink, #fff); font-size: 11px; font-weight: 700; }
+  .pf-g1 { --pfc: #DCEFD9; --pfi: #2F6B2A; } .pf-g2 { --pfc: #FBE3CF; --pfi: #8A4A12; } .pf-g3 { --pfc: #F1E7D3; --pfi: #6E5525; } .pf-g4 { --pfc: #F6DCE3; --pfi: #8A2E48; }
+  .pf.fresh { animation: pf-in .7s cubic-bezier(.16, 1, .3, 1) both; }
+  .pf.fresh .pf-disc { animation: pf-disc .9s cubic-bezier(.16, 1, .3, 1) .15s both; }
+  @keyframes pf-in { from { opacity: 0; transform: scale(.6); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+  @keyframes pf-disc { from { transform: rotate(-180deg) scale(.4); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .pf.fresh, .pf.fresh .pf-disc { animation: fade-in .2s ease both; } }
+
+  /* ===== Delight (v4.4) : le mois en une image ===== */
+  .recap-img { width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 18px; background: var(--milk); box-shadow: 0 14px 30px -18px rgba(0,0,0,.45); }
+  .recap-more { margin-top: 10px; min-height: 44px; padding: 10px 22px; border-radius: 999px; border: 1px solid rgba(255,255,255,.45); background: transparent; color: inherit; font-weight: 600; font-size: 15px; }
+  .fete3 .recap-more { border-color: rgba(169,123,28,.45); color: #7A5410; opacity: 0; transition: opacity .9s ease .8s; }
+  .fete3.done .recap-more { opacity: 1; }
 </style>
 </head>
 <body>
@@ -998,7 +1022,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v4.3 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v4.4 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -1149,6 +1173,7 @@
       </div>
     </div>
     <button type="button" class="ghost" id="fetePreview">Voir l'animation du mois-anniversaire</button>
+    <button type="button" class="ghost" id="recapPreview">Voir son mois en une image</button>
     <div class="field"><label>Widget écran verrouillé</label>
       <div class="wg-box">
         <span class="sub" id="wgState">Affiche « Dort depuis… », le dernier biberon et le Doliprane sur l'écran verrouillé, sans ouvrir l'appli.</span>
@@ -1209,6 +1234,7 @@
     <h2 id="feteTitle">J'ai 4 mois aujourd'hui !</h2>
     <p class="fete-msg" id="feteMsg"></p>
     <button type="button" class="solid fete-ok" id="feteOk">Merci, mon cœur</button>
+    <button type="button" class="recap-more" data-recap>Voir son mois en une image</button>
   </div>
 </div>
 
@@ -1262,6 +1288,7 @@
       <h2 id="fete2Title"></h2>
       <p class="fete-msg" id="f2Msg"></p>
       <button type="button" class="solid fete-ok" id="f2Ok">Merci, mon cœur</button>
+      <button type="button" class="recap-more" data-recap>Voir son mois en une image</button>
     </div>
   </div>
 </div>
@@ -1284,6 +1311,7 @@
     <h2 id="fete3Title"></h2>
     <p class="f3-msg" id="f3Msg"></p>
     <button type="button" class="f3-ok" id="f3Ok">Merci, mon cœur</button>
+    <button type="button" class="recap-more" data-recap>Voir son mois en une image</button>
   </div>
 </div>
 
@@ -1355,6 +1383,16 @@
       </div>
     </div>
   </form>
+</div>
+
+<div class="sheet" id="recapSheet" hidden>
+  <div class="backdrop" id="recapBack"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="recapTitle">
+    <h2 id="recapTitle">Son mois en une image</h2>
+    <img class="recap-img" id="recapImg" alt="" width="1080" height="1350">
+    <p class="sub" id="recapNote"></p>
+    <div class="actions"><button class="ghost" type="button" id="recapClose">Fermer</button><button class="solid" type="button" id="recapShare">Partager l'image</button></div>
+  </div>
 </div>
 
 <div class="sheet" id="shareSheet" hidden>
@@ -2851,8 +2889,13 @@
     h += '<button type="button" class="sl-go fd-go" id="fdNew">' + SPOON + '<span>Noter un repas</span></button>';
     /* Aliments goûtés */
     if (book.length) {
-      h += '<h3 class="fd-h">Déjà goûtés · ' + book.length + '</h3><div class="fd-chips">' + book.map(function (b) {
-        return '<button type="button" class="fd-chip' + (b.react.length ? " warn" : "") + '" data-fd-name="' + esc(b.name) + '">' + (b.like ? LIKE[b.like][0] + " " : "") + esc(b.name) + (b.n > 1 ? " <small>×" + b.n + "</small>" : "") + (b.react.length ? " ⚠️" : "") + '</button>';
+      var col = book.slice().sort(function (a, b) { return a.first - b.first; });
+      col.forEach(function (b, ix) { b.no = ix + 1; });
+      h += '<h3 class="fd-h">Ses premières fois · ' + book.length + '</h3><div class="pf-grid">' + col.slice().reverse().map(function (b) {
+        var cls = "pf pf-g" + foodGroup(b.key) + (b.react.length ? " warn" : "") + (now - b.first < 3 * DAY ? " nouveau" : "") + (freshFood === b.key ? " fresh" : "");
+        return '<button type="button" class="' + cls + '" data-fd-name="' + esc(b.name) + '" aria-label="' + esc(b.name) + ', première fois le ' + new Date(b.first).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + (b.n > 1 ? ", goûté " + b.n + " fois" : "") + '">' +
+          '<span class="pf-n">n°' + b.no + '</span>' + (b.react.length ? '<span class="pf-l">⚠️</span>' : b.like ? '<span class="pf-l">' + LIKE[b.like][0] + '</span>' : "") +
+          '<span class="pf-disc" aria-hidden="true">' + esc(b.name.charAt(0).toUpperCase()) + '</span><b>' + esc(b.name) + '</b><small>' + new Date(b.first).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) + (b.n > 1 ? " · ×" + b.n : "") + '</small></button>';
       }).join("") + '</div>';
     }
     /* Allergènes */
@@ -2870,6 +2913,14 @@
         (isFirst ? '<span class="fd-new">1re fois</span>' : "") + (f.react ? '<span class="fd-rx">' + esc(f.react) + '</span>' : "") + evWho(f) + '</span><time>' + (dayKey(f.ts) === dayKey(now) ? fmtTime(f.ts) : new Date(f.ts).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })) + '</time><span class="chev" aria-hidden="true">›</span></button></li>';
     }).join("") + '</ul>';
     $("fdBody").innerHTML = h;
+  }
+  var freshFood = null;
+  function foodGroup(key) {
+    for (var g = 0; g < FOOD_SUG.length; g++) for (var j = 0; j < FOOD_SUG[g][1].length; j++) if (normFood(FOOD_SUG[g][1][j]) === key) return g + 1;
+    if (/(pomme de terre|riz|semoule|pates|pain|quinoa|lentille)/.test(key)) return 3;
+    if (/(poulet|boeuf|veau|dinde|jambon|poisson|saumon|cabillaud|oeuf|agneau)/.test(key)) return 4;
+    if (/(fraise|framboise|myrtille|kiwi|melon|prune|cerise|orange|clementine|raisin|ananas|figue|compote)/.test(key)) return 2;
+    return 1;
   }
   function foodFirstId(f) {
     var k = normFood(f.name);
@@ -2919,7 +2970,12 @@
     try {
       if (ex) await updateFood(ex.id, f); else await addFood(f);
       closeFd();
-      toast(isNew ? "Première fois : " + name + " ! 🎉" : name + " noté");
+      if (isNew) {
+        var nb = foodBook().length, who = cur().name || "Bébé";
+        freshFood = normFood(name); renderFood(); setTimeout(function () { freshFood = null; }, 2500);
+        buzz([12, 40, 18]);
+        toast([5, 10, 15, 20, 30, 40, 50, 75, 100].indexOf(nb) >= 0 ? nb + " premières fois pour " + who + " ! 🎉" : "Première fois : " + name + " ! N°" + nb + " de sa collection");
+      } else toast(name + " noté");
     } catch (x) { $("fdErr").textContent = errMsg(x); $("fdErr").hidden = false; }
   }
   function bindFood() {
@@ -3835,9 +3891,92 @@
       else if (!$("evSheet").hidden) closeEv();
       else if (!$("slSheet").hidden) closeSl();
       else if (!$("fdSheet").hidden) closeFd();
+      else if (!$("recapSheet").hidden) closeRecap();
       else if (!$("feedSheet").hidden) closeFeed();
       else if (!$("shareSheet").hidden) closeShare();
     });
+  }
+
+  /* ---------- Delight : le mois en une image ---------- */
+  var recapBlob = null, recapUrl = null;
+  function recapData(m) {
+    var p = cur(), birth = parseISO(p.birthDate), a = addMonths(birth, m - 1).getTime(), b = addMonths(birth, m).getTime(), now = Date.now(), end = Math.min(b, now);
+    var feeds = state.feeds.filter(function (f) { return f.ts >= a && f.ts < end; });
+    var all = [].concat(state.feeds.map(function (f) { return f.ts; }), state.sleeps.map(function (x) { return x.start; }));
+    var first = all.length ? Math.min.apply(null, all) : now, from = Math.max(a, first);
+    var sl = state.sleeps.filter(function (x) { return x.end !== null && x.end > from && x.start < end; });
+    var tot = 0, longest = null;
+    sl.forEach(function (x) { var d = Math.min(x.end, end) - Math.max(x.start, from); tot += Math.max(0, d); if (!longest || x.end - x.start > longest.end - longest.start) longest = x; });
+    var days = Math.max(1, (end - from) / DAY);
+    var foods = foodBook().filter(function (f) { return f.first >= a && f.first < end; }).sort(function (x, y) { return x.first - y.first; });
+    return { m: m, name: p.name || "Bébé", a: a, end: end, partial: from > a + 2 * DAY, from: from, n: feeds.length, ml: sumMl(feeds), sleepDay: sl.length ? tot / days : 0, longest: longest ? longest.end - longest.start : 0, foods: foods };
+  }
+  function ordMois(m) { return m === 1 ? "1er" : m + "e"; }
+  function drawRecap(d, img) {
+    var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var c = cv.getContext("2d"), cs = getComputedStyle(document.documentElement), acc = (cs.getPropertyValue("--accent") || "#0F766E").trim(), ff = getComputedStyle(document.body).fontFamily;
+    c.fillStyle = acc; c.fillRect(0, 0, W, H);
+    var g = c.createLinearGradient(0, 0, W * .4, H); g.addColorStop(0, "rgba(6,22,26,.55)"); g.addColorStop(1, "rgba(4,16,15,.86)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    var r = c.createRadialGradient(W, 0, 0, W, 0, W * .9); r.addColorStop(0, "rgba(255,255,255,.22)"); r.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = r; c.fillRect(0, 0, W, H);
+    function rr(x, y, w, h, rad) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, rad); else c.rect(x, y, w, h); }
+    // photo
+    rr(330, 90, 420, 420, 60); c.fillStyle = "#fff"; c.fill();
+    if (img && img.naturalWidth) { var s = Math.min(360 / img.naturalWidth, 380 / img.naturalHeight), iw = img.naturalWidth * s, ih = img.naturalHeight * s; c.save(); rr(330, 90, 420, 420, 60); c.clip(); c.drawImage(img, 540 - iw / 2, 500 - ih, iw, ih); c.restore(); }
+    c.textAlign = "center"; c.fillStyle = "#fff";
+    c.font = "700 72px " + ff; c.fillText("Le " + ordMois(d.m) + " mois de " + d.name, W / 2, 625);
+    c.font = "500 34px " + ff; c.fillStyle = "rgba(234,246,243,.75)";
+    var fmt = function (t) { return new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }); };
+    c.fillText("du " + fmt(d.partial ? d.from : d.a) + " au " + fmt(d.end - 1), W / 2, 682);
+    var tiles = [
+      [d.n ? nf.format(d.n) : "—", "biberons", d.ml ? (d.ml >= 1000 ? (Math.round(d.ml / 100) / 10).toString().replace(".", ",") + " litres de lait" : d.ml + " ml de lait") : ""],
+      [d.longest ? fmtDur(d.longest) : "—", "plus longue nuit", d.longest ? "d'une traite" : ""],
+      [d.sleepDay ? fmtDur(d.sleepDay) : "—", "de sommeil par jour", d.sleepDay ? "en moyenne" : ""],
+      [String(d.foods.length || "—"), d.foods.length > 1 ? "premières fois" : "première fois", d.foods.length ? "à table" : ""]
+    ];
+    tiles.forEach(function (t, i) {
+      var x = 90 + (i % 2) * 460, y = 740 + Math.floor(i / 2) * 230;
+      rr(x, y, 440, 210, 36); c.fillStyle = "rgba(255,255,255,.10)"; c.fill(); c.strokeStyle = "rgba(255,255,255,.16)"; c.lineWidth = 2; c.stroke();
+      c.textAlign = "left"; c.fillStyle = "#fff"; c.font = "700 76px " + ff; c.fillText(t[0], x + 36, y + 100);
+      c.font = "600 32px " + ff; c.fillText(t[1], x + 36, y + 148);
+      c.font = "400 28px " + ff; c.fillStyle = "rgba(234,246,243,.7)"; c.fillText(t[2], x + 36, y + 186);
+    });
+    c.textAlign = "center"; c.font = "500 30px " + ff; c.fillStyle = "rgba(234,246,243,.85)";
+    if (d.foods.length) {
+      var line = d.foods.map(function (f) { return f.name; }).join(" · ");
+      while (c.measureText(line).width > W - 160 && line.indexOf(" · ") > 0) line = line.slice(0, line.lastIndexOf(" · ")) + " …";
+      c.fillText(line, W / 2, 1250);
+    }
+    c.font = "italic 400 24px Georgia, serif"; c.fillStyle = "rgba(234,246,243,.45)"; c.fillText("Carnet de biberons", W / 2, 1306);
+    return cv;
+  }
+  function openRecap(m) {
+    var d = recapData(m), img = new Image();
+    $("recapTitle").textContent = "Le " + ordMois(m) + " mois de " + d.name;
+    $("recapNote").textContent = d.partial ? "Le carnet ne contient pas tout le mois : le résumé commence au " + new Date(d.from).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + "." : (d.end < addMonths(parseISO(cur().birthDate), m).getTime() ? "Mois en cours : le résumé s'arrête à aujourd'hui." : "");
+    $("recapNote").hidden = !$("recapNote").textContent;
+    $("recapSheet").hidden = false; $("recapShare").focus();
+    function done() {
+      var cv = drawRecap(d, img);
+      cv.toBlob(function (bl) { recapBlob = bl; if (recapUrl) URL.revokeObjectURL(recapUrl); recapUrl = URL.createObjectURL(bl); $("recapImg").src = recapUrl; $("recapImg").alt = $("recapTitle").textContent + " : " + d.n + " biberons, " + d.foods.length + " premières fois à table."; }, "image/png");
+    }
+    img.onload = done; img.onerror = done; img.src = "baby-full.webp";
+  }
+  function closeRecap() { $("recapSheet").hidden = true; }
+  async function shareRecap() {
+    if (!recapBlob) return;
+    var nm = ($("recapTitle").textContent || "mois").replace(/[^\wÀ-ÿ]+/g, "-").toLowerCase() + ".png", file = new File([recapBlob], nm, { type: "image/png" });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: $("recapTitle").textContent }); return; }
+    } catch (e) { if (e && e.name === "AbortError") return; }
+    var a = document.createElement("a"); a.href = recapUrl; a.download = nm; document.body.appendChild(a); a.click(); a.remove();
+    toast("Image enregistrée");
+  }
+  function recapMonth() { var m = monthiversary(); return m || Math.max(1, planFor(cur()).age.months + 1); }
+  function bindRecap() {
+    document.querySelectorAll("[data-recap]").forEach(function (b) { b.addEventListener("click", function () { var m = recapMonth(); if (!$("fete").hidden) closeFete(); if (fete2Open) closeFete2(); if (f3Open) closeFete3(); openRecap(monthiversary() || m); }); });
+    $("recapPreview").addEventListener("click", function () { closeSheet(); openRecap(recapMonth()); });
+    $("recapClose").addEventListener("click", closeRecap); $("recapBack").addEventListener("click", closeRecap);
+    $("recapShare").addEventListener("click", shareRecap);
   }
 
   /* ---------- Overdrive : biberon vivant ---------- */
@@ -3947,11 +4086,12 @@
     return function () {
       var args = arguments, self = this, from = lastTap && Date.now() - lastTapT < 600 ? lastTap : null;
       var sh = $(sheetId), panel = sh && sh.querySelector(".panel");
+      if (sh && sh.hidden) sh.classList.remove("morphed");
       if (!VT_OK || !from || !visible(from) || !panel || !sh.hidden) return fn.apply(self, args);
       morphFrom[sheetId] = { el: from, key: keyOf(from) };
       from.style.viewTransitionName = "morph"; document.documentElement.classList.add("vt");
       var res;
-      var vt = document.startViewTransition(function () { from.style.viewTransitionName = ""; res = fn.apply(self, args); panel.style.viewTransitionName = "morph"; });
+      var vt = document.startViewTransition(function () { from.style.viewTransitionName = ""; res = fn.apply(self, args); sh.classList.add("morphed"); panel.style.viewTransitionName = "morph"; });
       vt.finished.finally(function () { panel.style.viewTransitionName = ""; document.documentElement.classList.remove("vt"); });
       return res;
     };
@@ -3982,7 +4122,7 @@
   applyTheme(loadTheme(), false);
   loadLocal();
   try { var savedCode = normCode(localStorage.getItem(LS_CODE)); if (validCode(savedCode)) state.code = savedCode; } catch (e) { /* ignoré */ }
-  bind();
+  bind(); bindRecap();
   render();
   setInterval(render, 60000);
   setInterval(function () { renderNow(); renderHero(); renderHmOverview(); renderDose(); if (ongoingSleep() && !slOpen) renderSleep(); }, 15000);
