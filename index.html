@@ -1022,7 +1022,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v4.4 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v4.5 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -4041,11 +4041,15 @@
     function kick() { if (!raf && ctx && !reduce) { restSince = performance.now(); raf = requestAnimationFrame(step); } else if (reduce && ctx) { level = target; ang = 0; amp = 0; draw(); } }
     function onTilt(e) { if (e.gamma == null) return; var g = Math.max(-35, Math.min(35, e.gamma)); angT = -g * Math.PI / 180 * 0.9; if (Math.abs(angT - ang) > 0.02) kick(); }
     function askTilt() {
-      if (tiltOn || tiltAsked || reduce) return; tiltAsked = true;
+      if (tiltOn || tiltAsked || reduce) return;
       var D = window.DeviceOrientationEvent; if (!D) return;
-      var go = function () { tiltOn = true; window.addEventListener("deviceorientation", onTilt); };
-      if (typeof D.requestPermission === "function") D.requestPermission().then(function (r) { if (r === "granted") go(); }).catch(function () {});
-      else go();
+      var go = function () { tiltOn = true; tiltAsked = true; window.addEventListener("deviceorientation", onTilt); };
+      if (typeof D.requestPermission !== "function") { go(); return; }
+      tiltAsked = true;
+      D.requestPermission().then(function (r) {
+        if (r === "granted") go();
+        else toast("Mouvement refusé : ferme et rouvre l'appli, puis touche le biberon pour réessayer.");
+      }).catch(function () { tiltAsked = false; });
     }
     function slosh() { angV += (Math.random() < 0.5 ? -1 : 1) * 2.4; lvlV -= 0.15; kick(); askTilt(); }
     function set(r, frac, isLate, lab) {
@@ -4064,7 +4068,7 @@
       draw(); kick();
     }
     document.addEventListener("visibilitychange", function () { if (!document.hidden) kick(); });
-    try { if (localStorage.getItem("carnet-biberons:tilt") === "1") document.addEventListener("touchend", function once() { document.removeEventListener("touchend", once); askTilt(); }); } catch (e) { /* ignoré */ }
+    try { if (localStorage.getItem("carnet-biberons:tilt") === "1") document.addEventListener("click", function once() { document.removeEventListener("click", once, true); askTilt(); }, true); } catch (e) { /* ignoré */ }
     window.addEventListener("deviceorientation", function mark() { try { localStorage.setItem("carnet-biberons:tilt", "1"); } catch (e) {} window.removeEventListener("deviceorientation", mark); });
     return { set: set };
   })();
