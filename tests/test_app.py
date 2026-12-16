@@ -85,7 +85,7 @@ def main():
         p, errs = page(br, url, seed(events=[{"id": "d1", "ts": T(16, 12, 0), "kind": "dose", "temp": 38.5, "by": "Maman", "local": True}]), {"hm": "care"})
         check("carte Doliprane en attente", "Prochaine prise possible à 18:00" in p.inner_text("#doseCard"), p.inner_text("#doseCard"))
         check("accueil : heure de la prochaine prise", "18:00" in p.inner_text('#hmOv [data-hm="care"]'))
-        p.click('#careBtns [data-kind="dose"]'); p.wait_for_timeout(200)
+        p.click('#dCare [data-dk-kind="dose"]'); p.wait_for_timeout(200)
         p.click("#evForm button[type=submit]"); p.wait_for_timeout(200)
         check("prise rapprochée : avertissement d'abord", p.locator("#evSheet").is_visible() and "6 h" in p.inner_text("#evErr"))
         p.click("#evForm button[type=submit]"); p.wait_for_timeout(200)
