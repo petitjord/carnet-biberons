@@ -707,7 +707,7 @@
   .bl-seg { position: sticky; top: calc(env(safe-area-inset-top) + 8px); z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 16px; margin: -12px 0 -14px;
     background: color-mix(in srgb, var(--surface) 82%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); box-shadow: 0 8px 20px -14px var(--sh); }
   .bl-seg button { min-height: 40px; border: 0; border-radius: 12px; background: none; font-weight: 600; font-size: 14.5px; color: var(--muted); }
-  .bl-seg button[aria-selected="true"] { background: var(--accent); color: #fff; box-shadow: 0 6px 14px -8px var(--accent); }
+  .bl-seg button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 14px -8px var(--accent); }
   .bl-pane { display: flex; flex-direction: column; gap: 30px; }
   .bl-pane[hidden] { display: none; }
   #slLab, #careLab { display: none; }
@@ -792,7 +792,7 @@
   .fd-all { display: flex; flex-wrap: wrap; gap: 6px; }
   .fd-all span { padding: 6px 11px; border-radius: 99px; font-size: 13.5px; border: 1px dashed color-mix(in srgb, var(--muted) 50%, transparent); color: var(--muted); }
   .fd-all span.on { border: 1px solid transparent; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-weight: 600; }
-  .fd-new { font-size: 11.5px; font-weight: 700; color: #B86A12; background: rgba(233,162,59,.16); padding: 2px 8px; border-radius: 99px; margin-right: 4px; }
+  .fd-new { white-space: nowrap; font-size: 11.5px; font-weight: 700; color: #B86A12; background: rgba(233,162,59,.16); padding: 2px 8px; border-radius: 99px; margin-right: 4px; }
   .fd-rx { font-size: 12px; color: var(--peach); font-weight: 600; margin-right: 4px; }
   .fd-like { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .fd-like button { min-height: 58px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); font-size: 13.5px; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
@@ -910,6 +910,36 @@
   .recap-more { margin-top: 10px; min-height: 44px; padding: 10px 22px; border-radius: 999px; border: 1px solid rgba(255,255,255,.45); background: transparent; color: inherit; font-weight: 600; font-size: 15px; }
   .fete3 .recap-more { border-color: rgba(169,123,28,.45); color: #7A5410; opacity: 0; transition: opacity .9s ease .8s; }
   .fete3.done .recap-more { opacity: 1; }
+
+  /* ===== Bolder (v4.6) : le haut de l'accueil ===== */
+  .hero { gap: 16px; padding: 22px 18px 22px 14px; }
+  .hero .ring { width: 150px; height: 150px; }
+  .hero .bottle { width: 150px; height: 150px; }
+  .hero-txt { gap: 0; }
+  .hero-txt .k { margin-bottom: 2px; }
+  .hero-txt .v.hv { font: 700 44px/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .hero-txt .v.hv.late { font-size: 32px; }
+  .hero-txt .s { margin-top: 6px; font-size: 13.5px; }
+  .hero-last { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); font-size: 13.5px; color: rgba(234,246,243,.78); font-variant-numeric: tabular-nums; }
+  .hero-last .who { font-size: 12px; }
+  /* Ce qui entoure se calme */
+  .mot.bubble { padding: 10px 40px 10px 14px; margin-top: 12px; }
+  .mot.bubble .mot-head { display: none; }
+  .mot.bubble p { margin: 0; font-size: 15px; -webkit-line-clamp: 1; }
+  .mot.bubble .mot-head button { display: none; }
+  .mot.bubble #motClose2 { position: absolute; top: 50%; right: 4px; margin-top: -18px; width: 36px; height: 36px; border: 0; background: transparent; font-size: 20px; line-height: 1; color: var(--muted); }
+  .hm-ov .bl-card { background: transparent; box-shadow: none; border-color: color-mix(in srgb, var(--line) 55%, transparent); padding: 9px 10px 8px; }
+  .hm-ov .bl-card .v { font-size: 17px; }
+  .hm-ov .bl-card .d { font-size: 12px; }
+  .hm-ov .bl-card[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 7%, transparent); box-shadow: none; }
+
+  /* Contrastes sombres (audit v4.5) */
+  .dose-card.wait .dc-top b { color: var(--peach); }
+  .fd-new { color: #8A4A0C; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .adv.try .adv-tag, :root:not([data-theme="light"]) .fd-new { color: #F0C27A; } :root:not([data-theme="light"]) .adv.info .adv-tag { color: #AEB8F0; } }
+  :root[data-theme="dark"] .adv.try .adv-tag, :root[data-theme="dark"] .fd-new { color: #F0C27A; }
+  :root[data-theme="dark"] .adv.info .adv-tag { color: #AEB8F0; }
+  .adv.try .adv-tag { color: #8A5A08; }
 </style>
 </head>
 <body>
@@ -930,6 +960,7 @@
     <aside class="mot bubble" id="mot" hidden aria-labelledby="motTitle">
       <div class="mot-head"><span id="motTitle">Le mot de bébé</span><button type="button" id="motClose" aria-label="Masquer le mot de bébé">×</button></div>
       <p id="motText"></p>
+      <button type="button" id="motClose2" aria-label="Masquer le mot de bébé">×</button>
       <svg class="mot-ill" id="motIll" viewBox="0 0 96 96" aria-hidden="true"></svg>
     </aside>
     <div class="example" id="example" hidden>
@@ -1022,7 +1053,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v4.5 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v4.6 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -1048,7 +1079,7 @@
     <section aria-labelledby="goalTitle">
       <div class="sec-head">
         <div>
-          <h2 id="goalTitle">Objectif du jour</h2>
+          <h2 id="goalTitle">Repère du jour</h2>
           <p id="goalCount"></p>
         </div>
         <p class="big" id="goalBig"></p>
@@ -1640,7 +1671,7 @@
   function profileRef() { return fsm.doc(fsDb, "families", state.code, "baby", "profile"); }
   function errMsg(e) {
     var c = e && e.code;
-    if (c === "permission-denied") return "Enregistrement refusé. Vérifie le code famille et les règles de sécurité Firestore.";
+    if (c === "permission-denied") return "Enregistrement refusé par le carnet partagé. Vérifie le code famille dans Partager.";
     if (c === "resource-exhausted") return "Le quota gratuit du jour est atteint. Réessaie demain.";
     return "Enregistrement impossible pour le moment. Réessaie dans un instant.";
   }
@@ -1656,7 +1687,7 @@
   function syncInfo() {
     var online = navigator.onLine !== false;
     if (!state.code) return { ok: false, text: "Carnet sur cet appareil seulement" };
-    if (state.sync === "denied") return { ok: false, text: "Accès refusé : vérifie le code famille et les règles Firestore" };
+    if (state.sync === "denied") return { ok: false, text: "Carnet partagé inaccessible : vérifie le code famille" };
     if (state.sync === "error") return { ok: false, text: "Synchronisation interrompue : rouvre l'application" };
     if (state.mode !== "shared") return { ok: false, text: online ? "Connexion au carnet partagé…" : "Hors connexion : biberons gardés sur ce téléphone" };
     if (state.sync === "pending") return { ok: false, text: online ? "Envoi en cours…" : "Hors connexion : envoi au retour du réseau" };
@@ -1841,13 +1872,12 @@
     var lastDay = last.ts < t0 ? dayLabel(last.ts).toLowerCase() + " à " : "";
     var who = last.by ? '<span class="who ' + personClass(last.by) + '">' + esc(last.by) + '</span>' : "";
     var next = late
-      ? '<span class="v late">À donner maintenant</span><span class="s">Rythme habituel : toutes les ' + nf2.format(pl.gap) + ' h · environ ' + pl.per + ' ml</span>'
-      : '<span class="v">Vers ' + fmtTime(nextTs) + '</span><span class="s">dans ' + fmtDur(nextTs - now) + ' · environ ' + pl.per + ' ml</span>';
+      ? '<span class="v late">Maintenant</span><span class="s">toutes les ' + nf2.format(pl.gap) + ' h · environ ' + pl.per + ' ml</span>'
+      : '<span class="v">' + fmtTime(nextTs) + '</span><span class="s">dans ' + fmtDur(nextTs - now) + ' · environ ' + pl.per + ' ml</span>';
     var html = '<div class="ring" role="img" aria-label="Dernier biberon il y a ' + fmtDur(elapsed) + '"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="52"/>' +
       '<circle class="ring-fg" cx="60" cy="60" r="52" stroke-dasharray="' + RING.toFixed(1) + '" stroke-dashoffset="' + (RING * (1 - frac)).toFixed(1) + '"/></svg>' +
       '<div class="ring-in"><span class="ring-k">il y a</span><span class="ring-v">' + fmtDur(elapsed) + '</span></div></div>' +
-      '<div class="hero-txt"><span><span class="k">Dernier biberon</span><span class="v">' + lastDay + fmtTime(last.ts) + ' · ' + last.ml + ' ml</span>' + (who ? '<span class="s">' + who + '</span>' : '') + '</span>' +
-      '<span><span class="k">Prochain biberon</span>' + next + '</span></div>';
+      '<div class="hero-txt">' + next.replace('<span class="v', '<span class="k">Prochain biberon</span><span class="v hv') + '<span class="hero-last">Dernier : ' + lastDay + fmtTime(last.ts) + ' · ' + last.ml + ' ml' + (who ? ' ' + who : '') + '</span></div>';
     var prev = el.getAttribute("data-sig");
     el.className = "hero" + (late ? " late" : "");
     if (prev !== null && el.querySelector(".ring-fg") && el.getAttribute("data-last") === String(last.id)) {
@@ -1885,21 +1915,21 @@
       if (isMaj) h += '<span class="tick-label" style="left:' + left + '%">' + v + '</span>';
     }
     var gl = pl.total / scale * 100;
-    h += '<div class="goal' + (gl > 72 ? " right" : "") + '" style="left:' + gl.toFixed(2) + '%"><span>objectif ' + nf.format(pl.total) + ' ml</span></div>';
+    h += '<div class="goal' + (gl > 72 ? " right" : "") + '" style="left:' + gl.toFixed(2) + '%"><span>repère ' + nf.format(pl.total) + ' ml</span></div>';
     var gPct = Math.min(100, total / scale * 100);
     if (typeof gaugePrev === "number" && gaugePrev !== gPct) h = h.replace('style="width:' + gPct.toFixed(2) + '%"', 'style="width:' + gaugePrev.toFixed(2) + '%"');
     $("gauge").innerHTML = h;
     if (typeof gaugePrev === "number" && gaugePrev !== gPct) { var gf = $("gauge").querySelector(".gauge-fill"); void gf.offsetWidth; gf.style.width = gPct.toFixed(2) + "%"; }
     gaugePrev = gPct;
-    $("goalNote").textContent = "Objectif selon l'âge : " + pl.n + " biberons d'environ " + pl.per + " ml.";
+    $("goalNote").textContent = "Repère pour son âge : " + pl.n + " biberons d'environ " + pl.per + " ml.";
     var rem = Math.max(0, pl.total - total), rows;
     if (!todays.length) {
       rows = '<li><span class="k">À donner aujourd\'hui</span><span class="v">environ ' + nf.format(pl.total) + ' ml<small>' + pl.n + ' biberons d\'environ ' + pl.per + ' ml</small></span></li>';
     } else if (rem === 0) {
-      rows = '<li><span class="k">Reste à donner</span><span class="v">Objectif du jour atteint</span></li>';
+      rows = '<li><span class="k">Repère du jour</span><span class="v">Atteint</span></li>';
     } else {
       var nb = Math.ceil(rem / pl.per);
-      rows = '<li><span class="k">Reste à donner</span><span class="v">environ ' + nf.format(rem) + ' ml<small>' + nb + (nb > 1 ? " biberons" : " biberon") + ' de ' + pl.per + ' ml</small></span></li>';
+      rows = '<li><span class="k">Pour atteindre le repère</span><span class="v">encore environ ' + nf.format(rem) + ' ml<small>' + nb + (nb > 1 ? " biberons" : " biberon") + ' de ' + pl.per + ' ml</small></span></li>';
     }
     $("goalFacts").innerHTML = rows;
   }
@@ -2004,7 +2034,7 @@
     var tmax = temps.length ? Math.max.apply(null, temps.map(function (e) { return e.temp; })) : null;
     var oldestEv = state.events.length ? midnight(state.events[state.events.length - 1].ts).getTime() : t0, days = Math.max(1, Math.round((Math.min(t1, midnight(Date.now()).getTime() + DAY) - Math.max(t0, oldestEv)) / DAY));
     var cards = [
-      ["sleep", "Sommeil", SLX ? fmtDur(SLX.avgTot).replace(" h ", "h") : "—", SLX ? "par 24 h en moyenne" : "rien de noté"],
+      ["sleep", "Sommeil", SLX ? fmtDur(SLX.avgTot) : "—", SLX ? "par 24 h en moyenne" : "rien de noté"],
       ["feeds", "Biberons", st.feeds.length ? nf.format(Math.round(st.avgMl)) + "<small>ml/j</small>" : "—", st.feeds.length ? (Math.round(st.avgN * 10) / 10).toString().replace(".", ",") + " par jour" : "rien de noté"],
       ["care", "Santé", ev.length ? (Math.round(poops / days * 10) / 10).toString().replace(".", ",") + "<small>caca/j</small>" : "—", tmax !== null ? "max " + fmtTemp(tmax) : (ev.length ? "pas de fièvre notée" : "rien de noté")]
     ];
@@ -2048,7 +2078,7 @@
       label.push(x.d.toLocaleDateString("fr-FR", { weekday: "long" }) + " " + x.sum + " ml");
     });
     s += '<line class="goal-line" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(pl.total) + '" y2="' + y(pl.total) + '"/>';
-    s += '<text class="goal-text" x="' + (L + 4) + '" y="' + (+y(pl.total) - 4).toFixed(1) + '">objectif ' + pl.total + '</text>';
+    s += '<text class="goal-text" x="' + (L + 4) + '" y="' + (+y(pl.total) - 4).toFixed(1) + '">repère ' + pl.total + '</text>';
     var oldest = state.feeds.length ? state.feeds[state.feeds.length - 1].ts : Infinity;
     $("wkPrev").disabled = !(oldest < days[0].d.getTime());
     $("wkNext").disabled = weekOff === 0;
@@ -2057,7 +2087,7 @@
     renderStats();
  $("dayDetail").innerHTML = selDay ? dayDetailHTML(selDay) : "";
     $("dayHint").hidden = !!selDay;
-    $("chart").innerHTML = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Lait par jour sur 7 jours. ' + label.join(", ") + '. Objectif ' + pl.total + ' ml.">' + s + '</svg>';
+    $("chart").innerHTML = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Lait par jour sur 7 jours. ' + label.join(", ") + '. Repère ' + pl.total + ' ml.">' + s + '</svg>';
   }
 
   function stripHTML(feeds) {
@@ -2197,7 +2227,7 @@
     state.events.forEach(function (x) { if (x.id === id) { x.local = true; found = true; } });
     if (!found) { state.events.push({ id: id, ts: e.ts, kind: e.kind, temp: e.temp, by: e.by, local: true }); sortEvents(); }
     persistLocal(); render();
-    if (!state.evToast) { state.evToast = true; toast("Doliprane, températures et couches restent sur ce téléphone : mets à jour les règles Firestore pour les partager."); }
+    if (!state.evToast) { state.evToast = true; toast("Doliprane, températures et couches ne sont pas encore partagés : ils restent sur ce téléphone pour l'instant."); }
   }
   function onEventsSnap(snap) {
     var m = snap.metadata;
@@ -2211,7 +2241,7 @@
   function onEventsError(e) {
     if (e && e.code === "permission-denied") {
       state.evDenied = true;
-      if (!state.evToast) { state.evToast = true; toast("Doliprane, températures et couches restent sur ce téléphone : mets à jour les règles Firestore pour les partager."); }
+      if (!state.evToast) { state.evToast = true; toast("Doliprane, températures et couches ne sont pas encore partagés : ils restent sur ce téléphone pour l'instant."); }
     }
     render();
   }
@@ -2388,7 +2418,7 @@
     });
   }
   function slDeniedToast() {
-    if (!state.slToast) { state.slToast = true; toast("Le sommeil reste sur ce téléphone : ajoute la règle « sleeps » dans Firestore pour le partager."); }
+    if (!state.slToast) { state.slToast = true; toast("Le sommeil n'est pas encore partagé : il reste sur ce téléphone pour l'instant."); }
   }
   function slDenied(s, id) {
     state.slDenied = true;
@@ -2563,7 +2593,7 @@
         if (b > a) segs += '<i class="' + (isNight(s) ? "n" : "d") + '" style="left:' + ((a - x.a) / DAY * 100).toFixed(2) + '%;width:' + Math.max(0.6, (b - a) / DAY * 100).toFixed(2) + '%"></i>';
       });
       var key = dayKey(x.a), on = key === slSelDay;
-      rows += '<button type="button" class="sl-row pick' + (on ? " sel" : "") + '" data-slday="' + key + '" aria-pressed="' + on + '" aria-label="Voir le ' + dayLabel(x.a).toLowerCase() + '"><span class="dl' + (isToday ? " today" : "") + '">' + (isToday ? "auj." : x.d.toLocaleDateString("fr-FR", { weekday: "short" })) + '</span><div class="sl-track sm">' + segs + '</div><span class="tt">' + (x.tot ? fmtDur(x.tot).replace(" h ", "h") : "") + '</span></button>';
+      rows += '<button type="button" class="sl-row pick' + (on ? " sel" : "") + '" data-slday="' + key + '" aria-pressed="' + on + '" aria-label="Voir la journée : ' + dayLabel(x.a).toLowerCase() + '"><span class="dl' + (isToday ? " today" : "") + '">' + (isToday ? "auj." : x.d.toLocaleDateString("fr-FR", { weekday: "short" })) + '</span><div class="sl-track sm">' + segs + '</div><span class="tt">' + (x.tot ? fmtDur(x.tot) : "") + '</span></button>';
     });
     var tick = ""; [0, 6, 12, 18, 24].forEach(function (h) { tick += '<span style="left:' + (h / 24 * 100) + '%">' + h + ' h</span>'; });
     html += '<div class="sect"><h3>Frise du sommeil</h3><div class="sl-week">' + rows + '<div class="sl-row"><span class="dl"></span><div class="sl-ticks">' + tick + '</div><span class="tt"></span></div></div>' +
@@ -2629,7 +2659,7 @@
     if (c.bedT.length >= 3) {
       var mb = median(c.bedT), sb = spread(c.bedT);
       if (sb > 40) add("try", "Heure du coucher irrégulière", "Coucher vers " + clk(mb) + " en général, mais avec environ " + Math.round(sb) + " min d'écart d'un soir à l'autre.", ["Garde le coucher à 30 min près chaque soir, week-end compris.", "Répète le même rituel dans le même ordre : bain ou toilette, pyjama, biberon, câlin, chanson, lumière tamisée.", "Le corps de bébé s'habitue à l'horaire : l'endormissement devient plus facile en 1 à 2 semaines."]);
-      else add("ok", "Coucher régulier", "Coucher vers " + clk(mb) + " (à " + Math.round(sb) + " min près), c'est très bien pour caler son horloge interne.");
+      else add("ok", "Coucher régulier", "Coucher vers " + clk(mb) + (sb < 10 ? ", à la même heure chaque soir" : ", à " + Math.round(sb) + " min près") + " : c'est très bien pour caler son horloge interne.");
       if (months >= 3 && mb > 21.5 * 60) add("try", "Coucher assez tardif", "Coucher vers " + clk(mb) + ". À son âge, la plupart des bébés s'endorment pour la nuit entre 18 h 30 et 20 h 30.", ["Avance le coucher de 15 min tous les 2 ou 3 jours jusqu'à l'heure visée.", "Le soir, lumière douce et ambiance calme dès 1 h avant le coucher."]);
     }
     /* 6. Dernier éveil avant la nuit */
@@ -2646,7 +2676,7 @@
       var anf = nf / keys.length, fmt1 = function (x) { return (Math.round(x * 10) / 10).toString().replace(".", ","); };
       if (aw >= 2) add("watch", "Réveils fréquents la nuit", fmt1(aw) + " réveils par nuit en moyenne" + (anf ? ", avec " + fmt1(anf) + " biberon" + (anf >= 2 ? "s" : "") + " de nuit." : "."), ["Garde les réveils nocturnes calmes et dans la pénombre : pas de grande lumière ni de jeu.", "S'il grogne sans pleurer, laisse-lui quelques minutes pour se rendormir seul.", months >= 6 ? "Après 6 mois, beaucoup de bébés n'ont plus besoin de manger la nuit : parles-en à ton pédiatre avant de réduire." : "À son âge, les biberons de nuit restent normaux.", "Si les pleurs nocturnes sont intenses ou s'il semble avoir mal (coliques), demande conseil à ton médecin."]);
       else if (aw >= 1) add("info", "Quelques réveils la nuit", fmt1(aw) + " réveil" + (aw >= 2 ? "s" : "") + " par nuit en moyenne" + (anf ? ", " + fmt1(anf) + " biberon" + (anf >= 2 ? "s" : "") + " de nuit." : ".") + (months < 6 ? " C'est fréquent à son âge." : ""));
-      else add("ok", "Nuits d'une traite", "Pas de réveil noté la nuit en moyenne. Bravo !");
+      else add("ok", "Nuits d'une traite", "Aucun réveil noté la nuit ces derniers jours.");
     }
     /* 8. Lever du matin */
     if (c.upT.length >= 3 && spread(c.upT) > 45) add("try", "Lever du matin irrégulier", "Réveil du matin vers " + clk(median(c.upT)) + ", à environ " + Math.round(spread(c.upT)) + " min près.", ["Une heure de lever stable cale toute la journée : ouvre les volets et lance la journée à la même heure, à 30 min près.", "Lumière du jour le matin, pénombre le soir : ça aide son horloge interne."]);
@@ -2826,7 +2856,7 @@
       writeFailed(err);
     });
   }
-  function fdDeniedToast() { if (!state.fdToast) { state.fdToast = true; toast("Les repas restent sur ce téléphone : ajoute la règle « foods » dans Firestore pour les partager."); } }
+  function fdDeniedToast() { if (!state.fdToast) { state.fdToast = true; toast("Les repas ne sont pas encore partagés : ils restent sur ce téléphone pour l'instant."); } }
   function fdDenied(f, id) {
     state.fdDenied = true;
     var found = false;
@@ -3497,13 +3527,13 @@
     var f;
     if (last) {
       var nextTs = last.ts + pl.gap * 3600000;
-      f = ["feeds", "Dernier biberon", fmtDur(now - last.ts).replace(" h ", "h"), nextTs <= now ? '<b class="due">à donner</b>' : "prochain " + fmtTime(nextTs)];
+      f = ["feeds", "Dernier biberon", fmtDur(now - last.ts), nextTs <= now ? '<b class="due">à donner</b>' : "prochain " + fmtTime(nextTs)];
     } else f = ["feeds", "Dernier biberon", "—", "rien de noté"];
     var sl;
-    if (on) sl = ["sleep", "Dort depuis", fmtDur(now - on.start).replace(" h ", "h"), "depuis " + fmtTime(on.start)];
+    if (on) sl = ["sleep", "Dort depuis", fmtDur(now - on.start), "endormi à " + fmtTime(on.start)];
     else if (lastS && now - lastS.end < 12 * 3600000) {
       var p = sleepPlan(), el = (now - lastS.end) / 60000;
-      sl = ["sleep", "Éveillé depuis", fmtDur(now - lastS.end).replace(" h ", "h"), el > p.hi ? '<b class="due">sieste !</b>' : el >= p.lo ? '<b class="due">bon moment</b>' : "sieste vers " + fmtTime(roundTo5(lastS.end + p.lo * 60000))];
+      sl = ["sleep", "Éveillé depuis", fmtDur(now - lastS.end), el > p.hi ? '<b class="due">sieste !</b>' : el >= p.lo ? '<b class="due">bon moment</b>' : "sieste vers " + fmtTime(roundTo5(lastS.end + p.lo * 60000))];
     } else sl = ["sleep", "Sommeil", "—", "rien de noté"];
     var poop = null, temp = null;
     for (i = 0; i < state.events.length; i++) { var e = state.events[i]; if (!poop && e.kind === "poop") poop = e; if (!temp && e.temp !== null) temp = e; }
@@ -3511,7 +3541,7 @@
     if (ds && !ds.ok) c = ["care", "Doliprane", fmtTime(ds.next), "prochaine prise possible"];
     else if (temp && now - temp.ts < 24 * 3600000 && temp.temp >= 38) c = ["care", "Fièvre", fmtTemp(temp.temp), "à " + fmtTime(temp.ts)];
     else if (state.events.length) {
-      var le = state.events[0], ago = agoText(le.ts).replace("il y a ", "").replace(" jours", " j").replace(" jour", " j").replace(" h ", "h");
+      var le = state.events[0], ago = agoText(le.ts).replace("il y a ", "").replace(" jours", " j").replace(" jour", " j");
       var lab = le.kind === "dose" ? "Dernier Doliprane" : le.kind === "temp" ? "Dernière température" : "Dernier caca";
       c = ["care", lab, ago, (dayKey(le.ts) === dayKey(now) ? "à " + fmtTime(le.ts) : dayLabel(le.ts).toLowerCase()) + (le.temp !== null ? " · " + fmtTemp(le.temp) : "")];
     }
@@ -3733,6 +3763,7 @@
     });
     $("fMot").addEventListener("change", function () { setMot($("fMot").checked); });
     $("motText").addEventListener("click", function () { $("mot").classList.toggle("open"); });
+    $("motClose2").addEventListener("click", function () { $("motClose").click(); });
     $("motClose").addEventListener("click", function () {
       try { localStorage.setItem("carnet-biberons:mot", iso(new Date())); } catch (e) {}
       $("mot").hidden = true;
@@ -3951,22 +3982,22 @@
   }
   function openRecap(m) {
     var d = recapData(m), img = new Image();
-    $("recapTitle").textContent = "Le " + ordMois(m) + " mois de " + d.name;
+    var rTitle = "Le " + ordMois(m) + " mois de " + d.name; $("recapTitle").textContent = "Son mois en une image";
     $("recapNote").textContent = d.partial ? "Le carnet ne contient pas tout le mois : le résumé commence au " + new Date(d.from).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + "." : (d.end < addMonths(parseISO(cur().birthDate), m).getTime() ? "Mois en cours : le résumé s'arrête à aujourd'hui." : "");
     $("recapNote").hidden = !$("recapNote").textContent;
     $("recapSheet").hidden = false; $("recapShare").focus();
     function done() {
       var cv = drawRecap(d, img);
-      cv.toBlob(function (bl) { recapBlob = bl; if (recapUrl) URL.revokeObjectURL(recapUrl); recapUrl = URL.createObjectURL(bl); $("recapImg").src = recapUrl; $("recapImg").alt = $("recapTitle").textContent + " : " + d.n + " biberons, " + d.foods.length + " premières fois à table."; }, "image/png");
+      cv.toBlob(function (bl) { recapBlob = bl; if (recapUrl) URL.revokeObjectURL(recapUrl); recapUrl = URL.createObjectURL(bl); $("recapImg").src = recapUrl; $("recapImg").alt = rTitle + " : " + d.n + " biberons, " + d.foods.length + " premières fois à table."; }, "image/png");
     }
     img.onload = done; img.onerror = done; img.src = "baby-full.webp";
   }
   function closeRecap() { $("recapSheet").hidden = true; }
   async function shareRecap() {
     if (!recapBlob) return;
-    var nm = ($("recapTitle").textContent || "mois").replace(/[^\wÀ-ÿ]+/g, "-").toLowerCase() + ".png", file = new File([recapBlob], nm, { type: "image/png" });
+    var nm = ($("recapImg").alt.split(" : ")[0] || "mois").replace(/[^\wÀ-ÿ]+/g, "-").toLowerCase() + ".png", file = new File([recapBlob], nm, { type: "image/png" });
     try {
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: $("recapTitle").textContent }); return; }
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: $("recapImg").alt.split(" : ")[0] }); return; }
     } catch (e) { if (e && e.name === "AbortError") return; }
     var a = document.createElement("a"); a.href = recapUrl; a.download = nm; document.body.appendChild(a); a.click(); a.remove();
     toast("Image enregistrée");
@@ -4056,7 +4087,7 @@
       if (!r) return;
       if (r !== ring || !cv || !cv.isConnected) {
         ring = r; cv = document.createElement("canvas"); cv.className = "bottle"; cv.setAttribute("aria-hidden", "true");
-        dpr = Math.min(3, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr;
+        dpr = Math.min(4, (window.devicePixelRatio || 1) * 1.25); cv.width = W * dpr; cv.height = H * dpr;
         ctx = cv.getContext("2d"); if (!ctx) return;
         r.appendChild(cv); r.classList.add("has-bottle");
         cv.addEventListener("click", slosh);
