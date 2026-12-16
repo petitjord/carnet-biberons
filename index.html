@@ -933,7 +933,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v3.7 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v3.8 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -3374,7 +3374,11 @@
     var c, ds = doseStatus(now);
     if (ds && !ds.ok) c = ["care", "Doliprane", fmtTime(ds.next), "prochaine prise possible"];
     else if (temp && now - temp.ts < 24 * 3600000 && temp.temp >= 38) c = ["care", "Fièvre", fmtTemp(temp.temp), "à " + fmtTime(temp.ts)];
-    else if (poop) c = ["care", "Dernier caca", agoText(poop.ts).replace("il y a ", "").replace(" jours", " j").replace(" jour", " j").replace(" h ", "h"), "à " + fmtTime(poop.ts)];
+    else if (state.events.length) {
+      var le = state.events[0], ago = agoText(le.ts).replace("il y a ", "").replace(" jours", " j").replace(" jour", " j").replace(" h ", "h");
+      var lab = le.kind === "dose" ? "Dernier Doliprane" : le.kind === "temp" ? "Dernière température" : "Dernier caca";
+      c = ["care", lab, ago, (dayKey(le.ts) === dayKey(now) ? "à " + fmtTime(le.ts) : dayLabel(le.ts).toLowerCase()) + (le.temp !== null ? " · " + fmtTemp(le.temp) : "")];
+    }
     else c = ["care", "Santé", "—", "rien de noté"];
     $("hmOv").innerHTML = [f, sl, c].map(function (x) {
       return '<button type="button" role="tab" class="bl-card ' + x[0] + '" data-hm="' + x[0] + '" aria-selected="' + (hmTab === x[0]) + '"><span class="k"><i></i>' + x[1] + '</span><span class="v' + (x[2].length > 6 ? " sm2" : "") + '">' + x[2] + '</span><span class="d">' + x[3] + '</span></button>';
