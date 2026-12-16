@@ -424,7 +424,7 @@
   .chip[aria-pressed="true"], .chip.on, .chip.sel { box-shadow: 0 6px 14px -8px var(--accent); }
   .mot { border-radius: 20px; border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, var(--surface)), color-mix(in srgb, var(--accent) 5%, var(--surface))); }
   .gauge-bar { border-width: 1px; box-shadow: inset 0 2px 4px color-mix(in srgb, var(--sh) 35%, transparent); }
-  .gauge-fill { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 75%, #fff), var(--accent));  }
+  .gauge-fill { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 75%, #fff), var(--accent)); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 50%, transparent); }
   .seg { border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--surface) 60%, transparent); }
 
   /* Bouton principal */
@@ -474,8 +474,9 @@
       var(--bg);
     background-attachment: fixed;
   }
-  h1 { font-size: 46px; }
+  h1 { font-size: 46px; background: linear-gradient(180deg, var(--ink), color-mix(in srgb, var(--ink) 62%, var(--accent))); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   h2 { font-size: 24px; }
+  section[aria-labelledby] > .sec-head h2::before, section[aria-labelledby] > h2::before, .wk-head h2::before { content: ""; display: inline-block; width: 6px; height: .8em; margin-right: 10px; border-radius: 3px; vertical-align: -0.05em; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 70%, #fff), var(--accent)); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent); }
 
   /* Carte héros : verre sombre */
   .hero {
@@ -505,9 +506,9 @@
 
   .give { min-height: 80px; border-radius: 26px; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -3px 0 rgba(0,0,0,.14), 0 22px 40px -14px var(--accent), 0 0 0 1px color-mix(in srgb, var(--accent) 60%, #000); }
   .g-main { font-size: 24px; }
-  .qval { }
+  .qval { background: linear-gradient(180deg, var(--ink) 30%, color-mix(in srgb, var(--ink) 55%, var(--accent))); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .qval span { -webkit-text-fill-color: var(--muted); }
-  .tile .v, .plan-grid dd, .big { }
+  .tile .v, .plan-grid dd, .big { background: linear-gradient(180deg, var(--ink) 40%, color-mix(in srgb, var(--ink) 55%, var(--accent))); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .tile .v small, .plan-grid dd small, .big small { -webkit-text-fill-color: var(--muted); }
   .chart .bar { fill: color-mix(in srgb, var(--accent) 38%, var(--surface)); }
   .chart .bar.today, .chart .bar.sel { fill: var(--accent); filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--accent) 55%, transparent)); }
@@ -548,7 +549,7 @@
   /* Mois-anniversaire */
   .fete { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 24px; background: radial-gradient(90% 70% at 50% 30%, color-mix(in srgb, var(--accent) 55%, #0a1f1c), color-mix(in srgb, var(--accent) 20%, #050f0e) 70%); animation: fete-bg .5s ease both; overflow: hidden; }
   .fete canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .fete-card { position: relative; width: min(100%, 380px); text-align: center; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: fete-pop .9s cubic-bezier(.22,1,.36,1) .1s both; }
+  .fete-card { position: relative; width: min(100%, 380px); text-align: center; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: fete-pop .9s cubic-bezier(.2,1.3,.3,1) .1s both; }
   .fete-pic { position: relative; width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.95), rgba(255,255,255,.7)); box-shadow: 0 0 0 6px rgba(255,255,255,.25), 0 24px 60px -10px rgba(0,0,0,.5); display: grid; place-items: center; animation: fete-bob 2.4s ease-in-out 1s infinite; }
   .fete-pic img { width: 150px; height: 150px; object-fit: contain; }
   .fete-rings { position: absolute; top: 85px; left: 50%; width: 0; height: 0; }
@@ -596,11 +597,11 @@
   @keyframes f2-lid { to { transform: translateY(-190px) rotate(-38deg); opacity: 0; } }
   @keyframes f2-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
   .f2-reveal { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-  .f2-baby { position: relative; width: 190px; height: 190px; animation: f2-jump .9s cubic-bezier(.22,1,.36,1) both; }
+  .f2-baby { position: relative; width: 190px; height: 190px; animation: f2-jump .9s cubic-bezier(.2,1.5,.3,1) both; }
   .f2-baby img { position: relative; width: 190px; height: 190px; object-fit: contain; -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent); mask-image: linear-gradient(to bottom, #000 78%, transparent); filter: drop-shadow(0 18px 18px rgba(0,0,0,.4)); animation: f2-dance 2.2s ease-in-out .9s infinite; transform-origin: 50% 90%; }
   .f2-hat { position: absolute; z-index: 2; left: 33%; top: -34px; width: 66px; transform: rotate(10deg); animation: f2-dance 2.2s ease-in-out .9s infinite; transform-origin: 50% 100%; }
   .f2-hat svg { width: 100%; display: block; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
-  .f2-num { position: absolute; z-index: 2; right: -6px; top: 6px; width: 112px; animation: f2-float 3.2s ease-in-out .7s infinite, f2-rise .9s cubic-bezier(.22,1,.36,1) .35s both; transform-origin: 50% 100%; }
+  .f2-num { position: absolute; z-index: 2; right: -6px; top: 6px; width: 112px; animation: f2-float 3.2s ease-in-out .7s infinite, f2-rise .9s cubic-bezier(.2,1.2,.3,1) .35s both; transform-origin: 50% 100%; }
   .f2-num svg { width: 100%; display: block; overflow: visible; filter: drop-shadow(0 10px 12px rgba(0,0,0,.35)); }
   .f2-unit { position: absolute; left: 0; right: 0; top: 138px; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
   .f2-reveal > :nth-child(n+3) { animation: f2-up .6s ease .5s both; }
@@ -820,267 +821,24 @@
   .wg-box { margin-top: 4px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--milk); }
   .wg-box ol { margin: 8px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; }
   .wg-box .ghost { margin-top: 10px; width: 100%; }
-
-  /* ===== Finition impeccable (v3.9) ===== */
-  :root { --muted: #4A625E; }
-  :root[data-palette="rose"] { --muted: #6E5155; }
-  :root[data-palette="nuit"] { --muted: #4C5874; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --muted: #9DB8B3; }
-    :root[data-palette="rose"]:not([data-theme="light"]) { --muted: #CBADB1; }
-    :root[data-palette="nuit"]:not([data-theme="light"]) { --muted: #A6B2D0; }
-  }
-  :root[data-theme="dark"] { --muted: #9DB8B3; }
-  :root[data-palette="rose"][data-theme="dark"] { --muted: #CBADB1; }
-  :root[data-palette="nuit"][data-theme="dark"] { --muted: #A6B2D0; }
-
-  /* En-tête sur une ligne */
-  .hm-head .head { gap: 12px; }
-  .hm-av { width: 48px !important; height: 48px !important; }
-  .hm-head h1 { font-size: 28px !important; line-height: 1.1; }
-  .hm-head .age { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
-  .hm-sync { border: 0; background: none; padding: 0 2px; min-height: 32px; color: var(--accent); font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 5px; }
-  .hm-sync::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-  .hm-gear { width: 44px !important; height: 44px !important; }
-  .mot.bubble { margin-top: 12px !important; }
-  .mot.bubble p { -webkit-line-clamp: 2 !important; }
-  .mot.bubble.open p { -webkit-line-clamp: unset !important; }
-  #motClose { width: 44px !important; height: 44px !important; top: 0 !important; right: 0 !important; }
-  .share-row { min-height: 44px; }
-  #shareBtn { min-height: 44px; padding: 0 6px; }
-
-  /* Résumé « depuis ton départ » */
-  .since { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-size: 14.5px; line-height: 1.45; }
-  .since b { font-weight: 600; }
-
-  /* Sélecteur unique avec état */
-  .bl-seg { background: var(--surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 6px 16px -12px rgba(0,0,0,.35) !important; }
-  .bl-seg button { min-height: 44px; }
-  .bl-seg button[aria-selected="true"] { color: var(--accent-ink) !important; }
-  .hm-seg { margin: 0 !important; padding: 5px !important; gap: 4px !important; }
-  .hm-seg button { min-height: 56px !important; padding: 6px 2px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.15; }
-  .hm-seg .sg-l { font-size: 14.5px; font-weight: 600; }
-  .hm-seg .sg-s { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-variant-numeric: tabular-nums; }
-  .hm-seg .sg-s.due { color: var(--peach); font-weight: 700; }
-  .hm-seg button[aria-selected="true"] .sg-s { color: color-mix(in srgb, var(--accent-ink) 82%, transparent); }
-  .hm-seg button[aria-selected="true"] .sg-s.due { color: var(--accent-ink); }
-  .bl-pane { scroll-margin-top: 80px; }
-
-  /* Barre d'action : même place dans chaque rubrique */
-  .dock { background: linear-gradient(to top, var(--bg) 70%, color-mix(in srgb, var(--bg) 0%, transparent)) !important; }
-  .dk { display: flex; gap: 8px; align-items: stretch; }
-  .dk[hidden] { display: none; }
-  .dk .give { flex: 1; min-width: 0; }
-  .dk-step { flex: none; width: 56px; min-height: 64px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 26px; font-weight: 500; }
-  .dk-step:active { background: var(--milk); }
-  .give { background: var(--accent) !important; color: var(--accent-ink) !important; min-height: 64px !important; box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--accent) 70%, #000) !important; }
-  .give .g-main { font-size: 19px !important; }
-  .give.sm { min-height: 64px !important; font: 600 15.5px/1.15 var(--font-body); padding: 6px 4px; }
-  .dk3 { display: grid; grid-template-columns: repeat(3, 1fr); }
-  #dSleep.wake { background: var(--ink) !important; color: var(--bg) !important; }
-  .tabbar { background: var(--surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-
-  /* Saisie du biberon */
-  .add-lab { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
-  .chips { display: grid !important; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-  .chips .chip { min-height: 44px; padding: 0 2px; font-size: 14px; white-space: nowrap; }
-  .later summary, .rest-d summary { min-height: 44px; display: flex; align-items: center; }
-  .rest-d { margin-top: 6px; }
-
-  /* Toast au-dessus de la barre, sans masquer la prévision */
-  .toast { flex-wrap: wrap; row-gap: 4px; }
-  .toast button { min-height: 40px; }
-  .t-rest { display: flex; gap: 6px; flex-wrap: wrap; width: 100%; }
-  .t-rest button { flex: 1; border: 1px solid color-mix(in srgb, var(--bg) 40%, transparent) !important; border-radius: 10px; text-decoration: none !important; }
-
-  /* Santé */
-  .care-btn { cursor: default; }
-  .fever-note { margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--peach) 45%, transparent); background: color-mix(in srgb, var(--peach) 9%, var(--surface)); font-size: 14.5px; line-height: 1.45; }
-  .fever-note b { color: var(--peach); }
-  .dose-card.wait .dc-top b, .dc-warn { color: var(--peach) !important; }
-  .dc-bar i { background: var(--peach) !important; }
-
-  /* Couleurs d'alerte qui suivent le thème */
-  .adv.try .adv-tag, .adv.watch .adv-tag { color: var(--peach) !important; background: color-mix(in srgb, var(--peach) 12%, transparent) !important; }
-  .adv.info .adv-tag { color: var(--ink) !important; background: color-mix(in srgb, var(--muted) 16%, transparent) !important; }
-  .adv.ok .adv-tag { color: var(--accent) !important; }
-  .fd-new { color: var(--peach) !important; background: color-mix(in srgb, var(--peach) 12%, transparent) !important; }
-  .sl-pred.now b { color: var(--accent) !important; }
-  .sl-pred.late b { color: var(--peach) !important; }
-
-  /* Pastilles des personnes : jamais l'orange des alertes */
-  .pd0 { --pd: hsl(168 60% 38%); } .pd1 { --pd: hsl(262 45% 58%); } .pd2 { --pd: hsl(204 70% 46%); } .pd3 { --pd: hsl(40 30% 45%); }
-
-  /* Plus de décor : titres sans barre, textes pleins, surfaces unies */
-  h2::before { content: none !important; display: none !important; }
-  h1, .qval, .tile .v, .plan-grid dd, .big { background: none !important; -webkit-text-fill-color: currentColor !important; }
-  section.sleep, section.food, section[aria-labelledby="slStatsTitle"], section[aria-labelledby="slAdvTitle"] { background: var(--surface) !important; }
-  .sl-ic, .sl-state.night .sl-ic { box-shadow: none !important; }
-
-  /* Tailles minimales */
-  .tile .k, .ring-k, #motTitle, .adv-tag, .bl-card .k, .bl-card .d, .sl-txt .k, .care-s, .sl-ticks span, .strip .tk, .v small, .fd-chip small { font-size: 12px !important; }
-  .sl-add, .sl-hist, .fd-chip, #wkPrev, #wkNext { min-height: 44px; }
-  #wkPrev, #wkNext { min-width: 44px; }
-  .sl-row.pick { min-height: 38px; }
-
-  /* Signature discrète mais lisible */
-  .jp-sig { opacity: 1 !important; color: var(--muted); font-size: 11.5px !important; letter-spacing: .02em !important; }
-  .jp-sig b { font-size: 12px !important; letter-spacing: .2em !important; }
-
-  /* Mouvement : sortie douce, sans rebond */
-  .fete-card, .f2-baby, .f2-num, .give.done { animation-timing-function: cubic-bezier(.22,1,.36,1) !important; }
-
-  /* ===================== Heure bleue (v4.0) ===================== */
-  :root:root { --bg:#F2F5FB; --surface:#FFFFFF; --milk:#EAEFF8; --ink:#1B2340; --muted:#556083; --line:#DCE3F0; --accent:#1B2340; --accent-ink:#FFFFFF; --peach:#B9482A; --bar:#7FA3E0;
-    --font-display: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; --font-body: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-    --night:#3D4A8F; --nap:#9AA8E0; --apricot:#F3C9B0; --card-sh: 0 16px 32px -26px rgba(27,35,64,.45); --ease: cubic-bezier(.22,1,.36,1); }
-  @media (prefers-color-scheme: dark) { :root:root:not([data-theme="light"]) { --bg:#0D1224; --surface:#161C33; --milk:#1F2745; --ink:#E9EDF8; --muted:#A3ACC8; --line:#26304F; --accent:#C9D3F5; --accent-ink:#0D1224; --peach:#F2A27A; --bar:#5B78C2; --night:#6F7FD0; --nap:#3E4A86; --card-sh: none; } }
-  :root:root[data-theme="dark"] { --bg:#0D1224; --surface:#161C33; --milk:#1F2745; --ink:#E9EDF8; --muted:#A3ACC8; --line:#26304F; --accent:#C9D3F5; --accent-ink:#0D1224; --peach:#F2A27A; --bar:#5B78C2; --night:#6F7FD0; --nap:#3E4A86; --card-sh: none; }
-
-  html { background: var(--bg) !important; }
-  body { background: var(--bg) !important; font-family: var(--font-body) !important; }
-  h1, h2, h3, .g-main, .sk-v { font-family: var(--font-display) !important; }
-  h2 { font-size: 20px !important; font-weight: 700 !important; letter-spacing: -0.01em !important; }
-  .app { padding-top: 0 !important; }
-
-  /* Le ciel */
-  .sky { position: relative; margin: 0 -16px; padding: calc(env(safe-area-inset-top, 0px) + 18px) 20px 56px; color: #fff; border-radius: 0 0 30px 30px; overflow: hidden; display: flex; flex-direction: column; transition: background 1.2s var(--ease); }
-  .sky::after { content: ""; position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(180deg, transparent, rgba(255,255,255,.08)); pointer-events: none; }
-  .sky-row { display: flex; align-items: center; gap: 12px; position: relative; z-index: 2; }
-  .sky .hm-av { width: 44px !important; height: 44px !important; border-radius: 50%; object-fit: cover; object-position: 50% 20%; background: rgba(255,255,255,.28) !important; box-shadow: 0 0 0 2px rgba(255,255,255,.65) !important; border: 0 !important; }
-  .sky h1 { color: #fff !important; font-size: 26px !important; font-weight: 700 !important; letter-spacing: -0.01em; }
-  .sky .age { color: rgba(255,255,255,.88) !important; font-size: 14px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-  .sky .hm-sync { color: #fff; font-size: 13.5px; font-weight: 600; min-height: 30px; padding: 0; border: 0; background: none; display: inline-flex; align-items: center; gap: 5px; }
-  .sky .hm-sync::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #9FE3C7; }
-  .sky .hm-gear { margin-left: auto; width: 44px !important; height: 44px !important; border-radius: 14px !important; background: rgba(255,255,255,.16) !important; border: 1px solid rgba(255,255,255,.28) !important; color: #fff !important; box-shadow: none !important; }
-  .sky-now { position: relative; z-index: 2; margin-top: 14px; text-shadow: 0 1px 14px rgba(10,20,60,.28); }
-  .sk-k { font-size: 15px; font-weight: 600; color: rgba(255,255,255,.92); }
-  .sk-v { font-size: 54px; font-weight: 700; line-height: 1.02; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: #fff; }
-  .sk-v.long { font-size: 44px; }
-  .sk-v.due { color: #FFE2C8; }
-  .sk-n { margin-top: 6px; font-size: 15px; line-height: 1.35; color: rgba(255,255,255,.95); max-width: 34ch; }
-  .sky-arc { position: relative; display: block; margin: 8px -20px 0; width: calc(100% + 40px); height: 104px; overflow: visible; }
-  .sky-next { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; position: relative; z-index: 2; min-height: 30px; }
-  .sky-next li { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 9px; border-radius: 999px; background: rgba(255,255,255,.9); color: #1B2340; font: 700 13px var(--font-body); font-variant-numeric: tabular-nums; }
-  .sky-next li i { width: 9px; height: 9px; border-radius: 50%; border: 2px dashed #1B2340; }
-  .sky.night .sky-next li { background: rgba(16,24,60,.7); color: #fff; } .sky.night .sky-next li i { border-color: #fff; }
-  .ak-path { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 1.4; stroke-dasharray: 2 5; }
-  .ak-hz { stroke: rgba(255,255,255,.35); stroke-width: 1; }
-  .ak-tick { fill: rgba(255,255,255,.85); font: 600 11px var(--font-body); }
-  .ak-sleep { fill: none; stroke: #2B3577; stroke-opacity: .72; stroke-width: 7; stroke-linecap: round; }
-  .sky.night .ak-sleep { stroke: #C9D3F5; stroke-opacity: .5; }
-  .ak-sleep.on { stroke-dasharray: 6 4; }
-  .ak-feed { fill: #fff; stroke: #2B3577; stroke-width: 2; }
-  .ak-next { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 3 2.5; }
-  .ak-lab rect { fill: rgba(255,255,255,.92); }
-  .ak-lab text { fill: #1B2340; font: 700 11.5px var(--font-body); }
-  .ak-sun { fill: #FFF1CF; }
-  .ak-halo { fill: #fff; opacity: .3; }
-  .ak-moon circle:first-child { fill: #F3EFE2; }
-  .sky.night .ak-lab rect { fill: rgba(16,24,60,.78); } .sky.night .ak-lab text { fill: #fff; }
-  .sky.night .ak-feed { stroke: #C9D3F5; }
-
-  /* Sélecteur : carte blanche qui chevauche le ciel */
-  .hm-seg { margin: -40px 0 0 !important; position: sticky; z-index: 6; border-radius: 24px !important; border: 0 !important; background: var(--surface) !important; box-shadow: 0 18px 36px -24px rgba(20,30,80,.5) !important; padding: 6px !important; }
-  .hm-seg button { border-radius: 18px !important; color: var(--muted) !important; }
-  .hm-seg .sg-l { color: var(--ink); font-weight: 700; }
-  .hm-seg button[aria-selected="true"] { background: var(--ink) !important; box-shadow: none !important; }
-  .hm-seg button[aria-selected="true"] .sg-l { color: var(--bg); }
-  .hm-seg button[aria-selected="true"] .sg-s { color: color-mix(in srgb, var(--bg) 80%, transparent) !important; }
-  .hm-seg .sg-s.due { color: var(--peach) !important; }
-  .hm-seg button[aria-selected="true"] .sg-s.due { color: #FFD9C2 !important; }
-  .hm-notes { display: flex; flex-direction: column; gap: 10px; margin-top: -14px; }
-  .hm-notes:empty { display: none; }
-  #hero { display: none !important; }
-
-  /* Cartes : blanches, très arrondies, ombre bleutée */
-  section, .add, .bl-top, section.sleep, section.food, section.care, section[aria-labelledby], .since, .mot.bubble {
-    background: var(--surface) !important; border: 0 !important; border-radius: 24px !important; box-shadow: var(--card-sh) !important; }
-  .mot.bubble { border-radius: 8px 22px 22px 22px !important; }
-  .mot.bubble::before { display: none !important; }
-  .mot.bubble p { font: 400 15.5px/1.45 var(--font-body) !important; font-style: normal !important; }
-  .mot-head, #motTitle { color: var(--muted) !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 13px !important; font-weight: 600 !important; }
-  .tile, .care-btn, .dose-card, .dose-card.ok, .adv, .fd-alert, .fever-note, .bl-card { border-radius: 18px !important; box-shadow: none !important; }
-  .tile, .care-btn, .bl-card { background: var(--milk) !important; border: 0 !important; }
-  .now, .ring-k, .hero-txt .k, .tile .k, .plan-grid dt, .sl-txt .k, .bl-card .k, .fd-h, .care-l, .wk-lab { text-transform: none !important; letter-spacing: 0 !important; }
-  .care-ic, .care-ic.k-dose, .care-ic.k-temp, .care-ic.k-poop, .care-ic.k-night, .care-ic.k-nap, .care-ic.k-food, .sl-ic, .sl-state.night .sl-ic { background: var(--surface) !important; color: var(--ink) !important; box-shadow: inset 0 0 0 1px var(--line) !important; }
-  .care-btn .care-ic { background: var(--surface) !important; }
-  .care-ic.k-night, .care-ic.k-nap, .sl-state.night .sl-ic { color: var(--night) !important; }
-  .care-ic.k-dose, .care-ic.k-temp { color: var(--peach) !important; }
-
-  /* Sommeil aux couleurs de la nuit */
-  .sl-track { background: var(--milk) !important; }
-  .sl-track i.n { background: var(--night) !important; }
-  .sl-track i.d { background: var(--nap) !important; }
-  .lg.nt { background: var(--night) !important; } .lg.np { background: var(--nap) !important; }
-  .sl-bar { background: var(--milk) !important; }
-  .sl-bar .win { background: color-mix(in srgb, var(--apricot) 70%, transparent) !important; }
-  .sl-bar .fill, .sl-bar.now .fill { background: var(--night) !important; }
-  .sl-bar.late .fill { background: var(--peach) !important; }
-
-  /* Boutons */
-  .give, .dk .give { background: var(--ink) !important; color: var(--bg) !important; border-radius: 22px !important; box-shadow: 0 14px 28px -18px rgba(20,30,80,.7) !important; }
-  .give .g-sub, .dk .give .g-sub { color: color-mix(in srgb, var(--apricot) 92%, var(--bg)) !important; opacity: 1 !important; }
-  .dk-step { border-radius: 22px !important; border: 0 !important; background: var(--surface) !important; box-shadow: 0 10px 22px -16px rgba(20,30,80,.6) !important; color: var(--ink) !important; }
-  #dSleep.wake { background: #F3C9B0 !important; color: #3A2416 !important; }
-  #dSleep.wake .g-sub { color: #5A3A26 !important; }
-  .chip { border-radius: 999px !important; background: var(--milk) !important; border: 0 !important; box-shadow: none !important; color: var(--ink) !important; }
-  .chip[aria-pressed="true"] { background: var(--ink) !important; color: var(--bg) !important; }
-  .solid { background: var(--ink) !important; color: var(--bg) !important; border-radius: 14px !important; }
-  .bl-seg:not(.hm-seg) { background: var(--milk) !important; box-shadow: none !important; border-radius: 18px !important; }
-  .bl-seg:not(.hm-seg) button[aria-selected="true"] { background: var(--surface) !important; color: var(--ink) !important; box-shadow: 0 4px 12px -8px rgba(20,30,80,.5) !important; }
-  .tabbar { border: 0 !important; border-radius: 26px !important; background: var(--surface) !important; box-shadow: 0 18px 40px -20px rgba(20,30,80,.45) !important; }
-  .tab[aria-selected="true"] { color: var(--ink) !important; }
-  .tab[aria-selected="true"] svg { background: var(--milk) !important; }
-
-  /* Données */
-  .gauge-fill { background: var(--night) !important; }
-  .bar-fill, .cbar, .chart .b { background: var(--bar); }
-  .fd-go { display: none !important; }
-  .swatches, #palLab { display: none !important; }
-  .jp-sig { color: var(--muted) !important; }
-  @media (prefers-reduced-motion: reduce) { .sky { transition: none; } }
-
-  .dock::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 24px; background: var(--bg); }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .give .g-sub, :root:not([data-theme="light"]) .dk .give .g-sub { color: color-mix(in srgb, var(--bg) 72%, transparent) !important; } }
-  :root[data-theme="dark"] .give .g-sub, :root[data-theme="dark"] .dk .give .g-sub { color: color-mix(in srgb, var(--bg) 72%, transparent) !important; }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="bb-skin" cx=".38" cy=".28" r=".9"><stop offset="0" stop-color="#C58B63"/><stop offset=".5" stop-color="#9B6444"/><stop offset="1" stop-color="#63371F"/></radialGradient><radialGradient id="bb-skin2" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#A86F4C"/><stop offset="1" stop-color="#6A4029"/></radialGradient><radialGradient id="bb-hair" cx=".33" cy=".26" r=".9"><stop offset="0" stop-color="#6A5040"/><stop offset=".5" stop-color="#2D1C13"/><stop offset="1" stop-color="#100804"/></radialGradient><radialGradient id="bb-iris" cx=".4" cy=".32" r=".85"><stop offset="0" stop-color="#9A7050"/><stop offset=".6" stop-color="#5A3A26"/><stop offset="1" stop-color="#2A170D"/></radialGradient><radialGradient id="bb-vig" cx=".5" cy=".5" r=".52"><stop offset=".65" stop-color="#2A140A" stop-opacity="0"/><stop offset="1" stop-color="#2A140A" stop-opacity=".34"/></radialGradient><radialGradient id="bb-shine" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="bb-cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCEBFA"/><stop offset="1" stop-color="#94BBE0"/></linearGradient><linearGradient id="bb-cloth2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B7D2EE"/><stop offset="1" stop-color="#7FA8D2"/></linearGradient><filter id="bb-b1" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="bb-b2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.4"/></filter><clipPath id="bb-circ"><circle cx="48" cy="48" r="46"/></clipPath><clipPath id="bb-eL"><ellipse cx="37.500" cy="54.500" rx="6.200" ry="6.600"/></clipPath><clipPath id="bb-eR"><ellipse cx="58.500" cy="54.500" rx="6.200" ry="6.600"/></clipPath></defs></svg>
 <main class="app">
   <div class="tabpanel" id="tab-feeds" role="tabpanel" aria-labelledby="tabbtn-feeds">
-  <header class="sky" id="sky">
-    <div class="sky-row">
-      <img class="hm-av" src="baby-head.webp" alt="" width="44" height="44">
+  <header class="hm-head">
+    <p class="now" id="now"></p>
+    <div class="head">
+      <img class="hm-av" src="baby-head.webp" alt="" width="56" height="56">
       <div class="hm-id">
         <h1 id="babyName">Bébé</h1>
-        <p class="age"><span id="babyAge"></span><button type="button" class="hm-sync" id="shareMini" hidden></button></p>
+        <p class="age" id="babyAge"></p>
         <p class="born" id="babyBorn" hidden></p>
       </div>
       <button class="hm-gear" id="editBtn" type="button" aria-label="Fiche et réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
     </div>
-    <div class="sky-now" aria-live="polite">
-      <p class="sk-k" id="skK"></p>
-      <p class="sk-v" id="skV"></p>
-      <p class="sk-n" id="skN"></p>
-    </div>
-    <svg class="sky-arc" id="skyArc" viewBox="0 0 390 104" preserveAspectRatio="none" role="img" aria-label="La journée de 0 h à 24 h : sommeils, biberons et heure actuelle"></svg>
-    <ul class="sky-next" id="skNext"></ul>
-  </header>
-
-
-
-  <div class="bl-seg hm-seg" id="hmSeg" role="tablist" aria-label="Rubriques">
-    <button type="button" role="tab" id="hmtab-feeds" data-hm="feeds" aria-controls="hm-feeds" aria-selected="true"><span class="sg-l">Biberons</span><span class="sg-s" id="sgFeeds"></span></button>
-    <button type="button" role="tab" id="hmtab-sleep" data-hm="sleep" aria-controls="hm-sleep" aria-selected="false"><span class="sg-l">Sommeil</span><span class="sg-s" id="sgSleep"></span></button>
-    <button type="button" role="tab" id="hmtab-care" data-hm="care" aria-controls="hm-care" aria-selected="false"><span class="sg-l">Santé</span><span class="sg-s" id="sgCare"></span></button>
-    <button type="button" role="tab" id="hmtab-food" data-hm="food" aria-controls="hm-food" aria-selected="false"><span class="sg-l">Repas</span><span class="sg-s" id="sgFood"></span></button>
-  </div>
-
-  <div class="hm-notes">
-  <p class="since" id="since" hidden></p>
-  <aside class="mot bubble" id="mot" hidden aria-labelledby="motTitle">
+    <aside class="mot bubble" id="mot" hidden aria-labelledby="motTitle">
       <div class="mot-head"><span id="motTitle">Le mot de bébé</span><button type="button" id="motClose" aria-label="Masquer le mot de bébé">×</button></div>
       <p id="motText"></p>
       <svg class="mot-ill" id="motIll" viewBox="0 0 96 96" aria-hidden="true"></svg>
@@ -1093,25 +851,37 @@
       <p id="shareStatus"></p>
       <button class="hm-share" id="shareBtn" type="button">Partager</button>
     </div>
+  </header>
+
+  <section class="hm-now" aria-label="En ce moment">
+    <div class="bl-ov hm-ov" id="hmOv" role="tablist" aria-label="Rubriques"></div>
+  </section>
+
+  <div class="bl-seg" id="hmSeg" role="tablist" aria-label="Rubrique">
+    <button type="button" role="tab" data-hm="feeds" aria-selected="true">Biberons</button>
+    <button type="button" role="tab" data-hm="sleep" aria-selected="false">Sommeil</button>
+    <button type="button" role="tab" data-hm="care" aria-selected="false">Santé</button>
+    <button type="button" role="tab" data-hm="food" aria-selected="false">Repas</button>
   </div>
 
-  <div class="bl-pane" role="tabpanel" aria-labelledby="hmtab-feeds" id="hm-feeds">
+  <div class="bl-pane" id="hm-feeds">
   <section class="hero" id="hero" aria-label="Dernier biberon" aria-live="off"></section>
 
   <section class="add" aria-labelledby="addTitle">
     <h2 class="sr" id="addTitle">Noter un biberon</h2>
-    <p class="add-lab" id="qtyLab">Quantité du biberon</p>
-    <div class="chips" id="chips" role="group" aria-labelledby="qtyLab"></div>
-    <details class="later rest-d" id="restD">
-      <summary>Il n'a pas tout bu ?</summary>
-      <div class="rest">
-        <label for="restIn">Il en reste (ml)</label>
-        <input id="restIn" type="number" inputmode="numeric" min="0" step="5" placeholder="0" autocomplete="off">
-        <p id="restOut" aria-live="polite"></p>
-      </div>
-    </details>
+    <div class="qty">
+      <button class="step" id="qtyMinus" type="button" aria-label="Retirer 10 ml">−</button>
+      <div class="qval" id="qtyOut" aria-live="polite"></div>
+      <button class="step" id="qtyPlus" type="button" aria-label="Ajouter 10 ml">+</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Quantités rapides"></div>
+    <div class="rest">
+      <label for="restIn">Il en reste (ml)</label>
+      <input id="restIn" type="number" inputmode="numeric" min="0" step="5" placeholder="0" autocomplete="off">
+      <p id="restOut" aria-live="polite"></p>
+    </div>
     <details class="later" id="later">
-      <summary>Donné plus tôt ? Choisir l'heure</summary>
+      <summary>Oublié ? Ajouter à une autre heure</summary>
       <div class="later-form">
         <input type="datetime-local" id="laterTime" aria-label="Date et heure du biberon">
         <button class="solid" type="button" id="laterBtn">Ajouter</button>
@@ -1134,7 +904,7 @@
 
   </div>
 
-  <div class="bl-pane" role="tabpanel" aria-labelledby="hmtab-sleep" id="hm-sleep" hidden>
+  <div class="bl-pane" id="hm-sleep" hidden>
     <section class="sleep" aria-labelledby="slH">
       <div class="sl-head"><h2 id="slH">Sommeil</h2><button type="button" class="sl-add" id="slAdd">+ Ajouter</button></div>
       <div id="slCard"></div>
@@ -1145,17 +915,16 @@
     </section>
   </div>
 
-  <div class="bl-pane" role="tabpanel" aria-labelledby="hmtab-care" id="hm-care" hidden>
+  <div class="bl-pane" id="hm-care" hidden>
     <section class="care" aria-labelledby="careTitle">
       <h2 id="careTitle">Santé et couches</h2>
       <div class="dose-card" id="doseCard" hidden></div>
-      <p class="fever-note" id="feverNote" hidden></p>
       <div class="care-btns" id="careBtns"></div>
       <ul class="care-list" id="careList"></ul>
     </section>
   </div>
 
-  <div class="bl-pane" role="tabpanel" aria-labelledby="hmtab-food" id="hm-food" hidden>
+  <div class="bl-pane" id="hm-food" hidden>
     <section class="food" aria-labelledby="fdH">
       <h2 id="fdH">Diversification</h2>
       <div id="fdBody"></div>
@@ -1164,7 +933,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v4.0 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v4.1 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -1254,21 +1023,10 @@
 
 <div class="dock" id="dock">
   <div class="dock-in">
-    <div class="dk" data-dk="feeds">
-      <button class="step dk-step" id="qtyMinus" type="button" aria-label="Retirer 10 ml">−</button>
-      <button class="give" id="giveBtn" type="button">
-        <span class="g-main" id="gMain">Biberon donné</span>
-        <span class="g-sub" id="gSub"></span>
-      </button>
-      <button class="step dk-step" id="qtyPlus" type="button" aria-label="Ajouter 10 ml">+</button>
-    </div>
-    <div class="dk" data-dk="sleep" hidden><button class="give" id="dSleep" type="button"><span class="g-main" id="dSleepMain">Il s'endort</span><span class="g-sub" id="dSleepSub"></span></button></div>
-    <div class="dk dk3" data-dk="care" hidden>
-      <button class="give sm" type="button" data-kind="dose">Doliprane</button>
-      <button class="give sm" type="button" data-kind="temp">Température</button>
-      <button class="give sm" type="button" data-kind="poop">Caca</button>
-    </div>
-    <div class="dk" data-dk="food" hidden><button class="give" id="dFood" type="button"><span class="g-main">Noter un repas</span><span class="g-sub">aliment, avis, réaction</span></button></div>
+    <button class="give" id="giveBtn" type="button">
+      <span class="g-main" id="gMain">Biberon donné</span>
+      <span class="g-sub" id="gSub"></span>
+    </button>
   </div>
 </div>
 
@@ -1276,7 +1034,7 @@
   <div class="tabbar-in" role="tablist" id="tabbar">
     <button class="tab" type="button" role="tab" id="tabbtn-feeds" data-tab="feeds" aria-controls="tab-feeds" aria-selected="true">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="9.5" width="8" height="11.5" rx="2"/><path d="M9 9.5V7h6v2.5"/><path d="M10.5 7V4.5a1.5 1.5 0 0 1 3 0V7"/><path d="M8 14h3M8 17.5h2"/></svg>
-      <span>Aujourd'hui</span>
+      <span>Biberons</span>
     </button>
     <button class="tab" type="button" role="tab" id="tabbtn-goal" data-tab="goal" aria-controls="tab-goal" aria-selected="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>
@@ -1291,7 +1049,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden>
   <span id="toastMsg"></span>
-  <button type="button" id="toastAlt" hidden></button>
   <button type="button" id="toastUndo" hidden>Annuler</button>
 </div>
 
@@ -1662,11 +1419,7 @@
   ];
 
   var state = { profile: null, profileLocal: false, feeds: [], events: [], evDenied: false, evToast: false, sleeps: [], slDenied: false, slToast: false, foods: [], fdDenied: false, fdToast: false, mode: "local", code: null, sync: "none" };
-  var qty = defaultMl, qtyTouched = false;
-  function syncQty() {
-    if (qtyTouched || !state.feeds.length) return;
-    qty = Math.min(400, Math.max(10, Math.round(state.feeds[0].ml / 10) * 10));
-  }
+  var qty = defaultMl;
   var lastPress = 0, flashTimer = null, toastTimer = null;
 
   /* ---------- Dates ---------- */
@@ -1942,7 +1695,7 @@
   function renderNow() {
     var d = new Date();
     var t = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-    if ($("now")) $("now").textContent = t.charAt(0).toUpperCase() + t.slice(1) + " · " + fmtTime(d.getTime());
+    $("now").textContent = t.charAt(0).toUpperCase() + t.slice(1) + " · " + fmtTime(d.getTime());
   }
   function renderHead() {
     var p = cur(), a = ageParts(p.birthDate, Date.now()), born = parseISO(p.birthDate);
@@ -2280,13 +2033,10 @@
     var info = syncInfo();
     $("shareStatus").innerHTML = '<span class="dot' + (info.ok ? "" : " wait") + '"></span><span>' + info.text + '</span>';
     $("shareBtn").textContent = state.code ? "Gérer" : "Partager";
-    var quiet = !!state.code && info.ok;
-    $("shareRow").hidden = quiet; $("shareMini").hidden = !quiet; $("shareMini").textContent = "partagé";
-    $("storage").hidden = !state.code;
   }
 
   function render() {
-    computePeople(); renderHead(); renderHero(); renderToday(); renderGoal(); renderChart(); renderHistory(); renderSleep(); renderCare(); renderDose(); renderFood(); renderSleepStats(); renderCareStats(); renderBlOverview(); renderHmOverview(); renderPlan(); renderFoot(); renderMot(); renderSince(); renderSky(); syncQty(); updateQtyUI(); checkFete();
+    computePeople(); renderHead(); renderHero(); renderToday(); renderGoal(); renderChart(); renderHistory(); renderSleep(); renderCare(); renderDose(); renderFood(); renderSleepStats(); renderCareStats(); renderBlOverview(); renderHmOverview(); renderPlan(); renderFoot(); renderMot(); updateQtyUI(); checkFete();
   }
 
   /* ---------- Santé et couches : Doliprane, température, caca ---------- */
@@ -2389,9 +2139,9 @@
     $("careBtns").innerHTML = EV_ORDER.map(function (k) {
       var last = null;
       for (var i = 0; i < state.events.length; i++) if (k === "temp" ? state.events[i].temp !== null : state.events[i].kind === k) { last = state.events[i]; break; }
-      var sub = last ? agoText(last.ts) + (k === "temp" && last.temp !== null ? " · " + fmtTemp(last.temp) : "") : "Aucun noté";
-      return '<div class="care-btn">' +
-        '<span class="care-ic k-' + k + '">' + IC[k] + '</span><span class="care-l">' + EVT[k].label + '</span><span class="care-s">' + sub + '</span></div>';
+      var sub = last ? agoText(last.ts) + (last.temp !== null ? " · " + fmtTemp(last.temp) : "") : "Aucun noté";
+      return '<button type="button" class="care-btn" data-kind="' + k + '" aria-label="Noter : ' + EVT[k].label + '">' +
+        '<span class="care-ic k-' + k + '">' + IC[k] + '</span><span class="care-l">' + EVT[k].label + '</span><span class="care-s">' + sub + '</span></button>';
     }).join("");
     var today = state.events.filter(function (e) { return e.ts >= t0; });
     $("careList").innerHTML = today.length ? today.map(function (e) {
@@ -2597,7 +2347,8 @@
     var now = Date.now(), on = ongoingSleep(), name = cur().name || "Bébé", card = "";
     if (on) {
       card = '<div class="sl-state night"><span class="sl-ic">' + MOON + '</span><div class="sl-txt"><span class="k">' + esc(name) + ' dort depuis</span><span class="v">' + fmtDur(now - on.start) + '</span>' +
-        '<span class="s">Endormi à ' + fmtTime(on.start) + (isNight(on) ? " · nuit" : " · sieste") + '</span></div></div>';
+        '<span class="s">Endormi à ' + fmtTime(on.start) + (isNight(on) ? " · nuit" : " · sieste") + '</span></div></div>' +
+        '<button type="button" class="sl-go wake" id="slWake">' + SUN + '<span>Il se réveille</span></button>';
     } else {
       var last = null; for (var i = 0; i < state.sleeps.length; i++) if (state.sleeps[i].end !== null) { last = state.sleeps[i]; break; }
       var p = sleepPlan(), prog = "", pred = "";
@@ -2613,12 +2364,10 @@
           '<p class="sl-basis">' + (p.perso ? "Calculé sur ses " + p.n + " derniers éveils et son âge." : "Repère pour " + (p.months < 1 ? "un nouveau-né" : p.months + " mois") + " : " + fmtDur(p.r[0] * 60000) + " à " + fmtDur(p.r[1] * 60000) + " d'éveil. Ça s'affinera avec ses habitudes.") + '</p>';
       }
       card = '<div class="sl-state"><span class="sl-ic">' + SUN + '</span><div class="sl-txt"><span class="k">Éveillé depuis</span><span class="v">' + (last ? fmtDur(now - last.end) : "—") + '</span>' +
-        '<span class="s">' + (last ? "Réveillé à " + fmtTime(last.end) + (dayKey(last.end) !== dayKey(now) ? " (" + dayLabel(last.end).toLowerCase() + ")" : "") : "Note son premier dodo pour lancer les prévisions") + '</span></div></div>' + prog + pred;
+        '<span class="s">' + (last ? "Réveillé à " + fmtTime(last.end) + (dayKey(last.end) !== dayKey(now) ? " (" + dayLabel(last.end).toLowerCase() + ")" : "") : "Note son premier dodo pour lancer les prévisions") + '</span></div></div>' + prog + pred +
+        '<button type="button" class="sl-go" id="slStart">' + MOON + '<span>Il s\'endort</span></button>';
     }
     $("slCard").innerHTML = card;
-    $("dSleepMain").textContent = on ? "Il se réveille" : "Il s'endort";
-    $("dSleepSub").textContent = on ? "dort depuis " + fmtDur(now - on.start) : (new Date(now).getHours() >= 18 || new Date(now).getHours() < 5 ? "pour la nuit" : "pour la sieste");
-    $("dSleep").classList.toggle("wake", !!on);
     /* Frise de la journée et liste */
     var t0 = midnight(now).getTime(), t1 = t0 + DAY, segs = "", tick = "";
     var todays = state.sleeps.filter(function (s) { return sEnd(s) > t0 && s.start < t1; });
@@ -2632,7 +2381,7 @@
     state.sleeps.forEach(function (s) { if (isNight(s) && s.start >= ns && s.start < t0 + 11 * 3600000 && s.end !== null) { nightMs += s.end - s.start; nightN++; } });
     $("slDayBar").innerHTML = '<div class="sl-track">' + segs + '<b class="now" style="left:' + ((now - t0) / DAY * 100).toFixed(2) + '%"></b></div><div class="sl-ticks">' + tick + '</div>';
     $("slSum").textContent = (naps.length ? naps.length + (naps.length > 1 ? " siestes" : " sieste") + " · " + fmtDur(napMs) + " de jour" : "Aucune sieste aujourd'hui") +
-      (nightMs ? " · nuit dernière " + fmtDur(nightMs) + " au total" + (nightN > 1 ? " (" + (nightN - 1) + " réveil" + (nightN > 2 ? "s" : "") + ")" : "") : "");
+      (nightMs ? " · nuit dernière " + fmtDur(nightMs) + (nightN > 1 ? " (" + (nightN - 1) + " réveil" + (nightN > 2 ? "s" : "") + ")" : "") : "");
     $("slList").innerHTML = todays.length ? todays.map(slRowHTML).join("") : "";
   }
   function slRowHTML(s) {
@@ -3028,6 +2777,7 @@
       h += '<p class="fd-tip">' + (okAt > now ? "Dernier nouvel aliment : <b>" + esc(lastNew.name) + "</b> " + agoText(lastNew.first) + ". Prochain nouvel aliment conseillé à partir de <b>" + dateShort(midnight(okAt).getTime()) + "</b> (2 à 3 jours d'écart pour repérer une réaction)." :
         "Tu peux introduire un nouvel aliment. Le dernier était <b>" + esc(lastNew.name) + "</b> " + agoText(lastNew.first) + ".") + '</p>';
     }
+    h += '<button type="button" class="sl-go fd-go" id="fdNew">' + SPOON + '<span>Noter un repas</span></button>';
     /* Aliments goûtés */
     if (book.length) {
       h += '<h3 class="fd-h">Déjà goûtés · ' + book.length + '</h3><div class="fd-chips">' + book.map(function (b) {
@@ -3138,20 +2888,12 @@
     if (in24.length >= DOSE_MAX) next = Math.max(next, in24[DOSE_MAX - 1].ts + DAY);
     return { last: d[0], n24: in24.length, next: next, ok: now >= next, full: in24.length >= DOSE_MAX };
   }
-  function renderFever() {
-    var now = Date.now(), t = null;
-    for (var i = 0; i < state.events.length; i++) if (state.events[i].temp !== null) { t = state.events[i]; break; }
-    var on = t && t.temp >= 38 && now - t.ts < DAY, el = $("feverNote");
-    el.hidden = !on;
-    if (on) el.innerHTML = "<b>Fièvre notée : " + fmtTemp(t.temp) + " " + agoText(t.ts) + ".</b> Chez un nourrisson, appelle ton médecin pour savoir quoi faire. Appelle le 15 s'il est très somnolent, respire mal, refuse de boire ou a des taches sur la peau.";
-  }
   function renderDose() {
-    renderFever();
     var s = doseStatus(), el = $("doseCard");
     if (!s) { el.hidden = true; return; }
     el.hidden = false;
     el.className = "dose-card " + (s.ok ? "ok" : "wait");
-    el.innerHTML = '<div class="dc-top"><span class="care-ic k-dose sm">' + IC.dose + '</span><div><b>' + (s.ok ? "Nouvelle prise possible si besoin" : s.full ? "Maximum atteint : pas avant " + fmtTime(s.next) : "Prochaine prise : pas avant " + fmtTime(s.next)) + '</b>' +
+    el.innerHTML = '<div class="dc-top"><span class="care-ic k-dose sm">' + IC.dose + '</span><div><b>' + (s.ok ? "Nouvelle prise possible si besoin" : "Prochaine prise possible à " + fmtTime(s.next)) + '</b>' +
       '<span>Dernier Doliprane à ' + fmtTime(s.last.ts) + (dayKey(s.last.ts) !== dayKey(Date.now()) ? " (" + dayLabel(s.last.ts).toLowerCase() + ")" : "") + (s.last.by ? " par " + esc(s.last.by) : "") + ' · ' + s.n24 + ' prise' + (s.n24 > 1 ? "s" : "") + ' sur 24 h</span></div></div>' +
       (s.ok ? "" : '<div class="dc-bar"><i style="width:' + Math.min(100, (Date.now() - s.last.ts) / (s.next - s.last.ts) * 100).toFixed(1) + '%"></i></div>') +
       (s.full && !s.ok ? '<p class="dc-warn">4 prises sur les dernières 24 h : c\'est le maximum indiqué par la notice.</p>' : "") +
@@ -3490,13 +3232,11 @@
   }
   /* ---------- Quantité ---------- */
   function updateQtyUI() {
-    var base = state.feeds.length ? Math.round(state.feeds[0].ml / 10) * 10 : defaultMl, pre = [];
-    [-60, -30, 0, 30, 60].forEach(function (d) { var v = base + d; if (v >= 30 && v <= 400) pre.push(v); });
-    if (pre.indexOf(qty) < 0) { pre.push(qty); pre.sort(function (a, b) { return a - b; }); if (pre.length > 5) pre.splice(pre[0] === qty ? pre.length - 1 : 0, 1); }
-    $("chips").innerHTML = pre.map(function (v) {
-      return '<button type="button" class="chip" data-ml="' + v + '" aria-pressed="' + (v === qty) + '">' + v + ' ml</button>';
+    $("qtyOut").innerHTML = qty + '<span>ml</span>';
+    $("chips").innerHTML = PRESETS.map(function (v) {
+      return '<button type="button" class="chip" data-ml="' + v + '" aria-pressed="' + (v === qty) + '">' + v + '</button>';
     }).join("");
-    if (!flashTimer) $("gMain").textContent = "Biberon de " + qty + " ml";
+    if (!flashTimer) $("gMain").textContent = "Biberon donné";
     updateRest();
   }
   function leftover() {
@@ -3516,24 +3256,18 @@
     if (r === 0) o.textContent = "Si le biberon n'est pas fini, entre ce qu'il reste : je calcule ce qu'il a bu.";
     else if (d === null) { o.textContent = "Il ne peut pas en rester autant que dans le biberon (" + qty + " ml)."; o.className = "bad"; }
     else o.textContent = "Bu : " + d + " ml (" + qty + " − " + r + ")";
-    if (!flashTimer) {
-      $("gMain").textContent = r > 0 && d !== null ? "Biberon : " + d + " ml bus" : "Biberon de " + qty + " ml";
-      $("gSub").textContent = "donné maintenant (" + fmtTime(Date.now()) + ")";
-    }
+    if (!flashTimer) $("gSub").textContent = (d === null ? qty : d) + " ml" + (r > 0 && d !== null ? " bus" : "") + " · date et heure ajoutées";
   }
   function setQty(v) {
-    qtyTouched = true;
     qty = Math.min(400, Math.max(10, Math.round(v / 10) * 10));
     updateQtyUI();
   }
 
   /* ---------- Messages ---------- */
   function hideToast() { $("toast").hidden = true; }
-  function toast(msg, undoFn, alt) {
+  function toast(msg, undoFn) {
     $("toastMsg").textContent = msg;
-    var u = $("toastUndo"), al = $("toastAlt");
-    al.hidden = !alt; al.textContent = alt ? alt.label : "";
-    al.onclick = function () { if (alt) alt.fn(); };
+    var u = $("toastUndo");
     u.hidden = !undoFn;
     u.onclick = function () { if (undoFn) undoFn(); hideToast(); };
     $("toast").hidden = false;
@@ -3546,25 +3280,6 @@
     $("gSub").textContent = ml + " ml à " + fmtTime(ts);
     clearTimeout(flashTimer);
     flashTimer = setTimeout(function () { flashTimer = null; updateQtyUI(); }, 2200);
-  }
-  function askRest(id, ml, ts) {
-    var t = $("toast");
-    $("toastMsg").textContent = "Il en restait combien ?";
-    $("toastUndo").hidden = true; $("toastAlt").hidden = true;
-    var box = document.createElement("span"); box.className = "t-rest";
-    [10, 20, 30, 50].filter(function (r) { return r < ml; }).forEach(function (r) {
-      var b = document.createElement("button"); b.type = "button"; b.textContent = r + " ml";
-      b.onclick = function () {
-        var f = findFeed(id); box.remove(); hideToast();
-        if (!f) return;
-        updateFeed(id, f.ts, ml - r, f.by).then(function () { toast("Corrigé : " + (ml - r) + " ml bus à " + fmtTime(ts)); }).catch(function (e) { toast(errMsg(e)); });
-      };
-      box.appendChild(b);
-    });
-    var old = t.querySelector(".t-rest"); if (old) old.remove();
-    t.insertBefore(box, $("toastAlt"));
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { box.remove(); hideToast(); }, 9000);
   }
   async function undoFeed(id) {
     try { await deleteFeed(id); } catch (e) { toast(errMsg(e)); }
@@ -3638,136 +3353,37 @@
     try { localStorage.setItem("carnet-biberons:hm", t); } catch (e) { /* ignoré */ }
     ["feeds", "sleep", "care", "food"].forEach(function (k) { $("hm-" + k).hidden = k !== t; });
     document.querySelectorAll("[data-hm]").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-hm") === t ? "true" : "false"); });
-    document.querySelectorAll("#dock [data-dk]").forEach(function (d) { d.hidden = d.getAttribute("data-dk") !== t; });
-    $("dock").hidden = curTab !== "feeds";
+    $("dock").hidden = !(curTab === "feeds" && hmTab === "feeds");
   }
   function renderHmOverview() {
     var now = Date.now(), last = state.feeds[0], pl = planFor(cur()), on = ongoingSleep(), lastS = null, i;
     for (i = 0; i < state.sleeps.length; i++) if (state.sleeps[i].end !== null) { lastS = state.sleeps[i]; break; }
-    function short(ms) { return fmtDur(ms).replace(" h ", "h").replace(" min", " min"); }
-    var f = "—", fd = false;
-    if (last) { var nx = last.ts + pl.gap * 3600000; fd = nx <= now; f = fd ? "à donner" : "il y a " + short(now - last.ts); }
-    var sl = "—", sd = false;
-    if (on) sl = "dort " + short(now - on.start);
-    else if (lastS && now - lastS.end < 12 * 3600000) { var p = sleepPlan(), el = (now - lastS.end) / 60000; sd = el >= p.lo; sl = el > p.hi ? "à coucher" : el >= p.lo ? "bon moment" : "éveillé " + short(now - lastS.end); }
-    var c = "—", cd = false, ds = doseStatus(now), temp = null;
-    for (i = 0; i < state.events.length; i++) if (state.events[i].temp !== null) { temp = state.events[i]; break; }
-    if (ds && !ds.ok) c = ds.full ? "max atteint" : "pas avant " + fmtTime(ds.next);
-    else if (temp && now - temp.ts < DAY && temp.temp >= 38) { c = fmtTemp(temp.temp).replace(" ", "\u00a0"); cd = true; }
-    else if (state.events.length) c = (state.events[0].kind === "dose" ? "Doliprane" : state.events[0].kind === "temp" ? "temp." : "caca") + " " + short(now - state.events[0].ts);
-    var fo = "—";
-    if (state.foods.length) { var n = foodBook().length; fo = n + (n > 1 ? " aliments" : " aliment"); }
-    [["sgFeeds", f, fd], ["sgSleep", sl, sd], ["sgCare", c, cd], ["sgFood", fo, false]].forEach(function (x) { var e = $(x[0]); e.textContent = x[1]; e.classList.toggle("due", x[2]); });
-  }
-
-
-  /* ---------- Heure bleue : le ciel suit l'heure, la journée suit la course du soleil ---------- */
-  var SKY = [
-    [0, "#0B1433", "#1A2552", "#2E3570"], [4.5, "#101A40", "#2A3366", "#4A4478"], [6, "#34407E", "#A47A9E", "#F0B79A"],
-    [8, "#3F6DBA", "#86ABE2", "#F2D3BE"], [12, "#3567B8", "#7FA8E6", "#EFC7AE"], [16, "#3B62AE", "#9FA9D8", "#F3BE94"],
-    [18.5, "#33477F", "#B47E92", "#F0A27E"], [20.5, "#1E2A5C", "#55508A", "#A9688A"], [22, "#0F1A40", "#212C5C", "#36386E"], [24, "#0B1433", "#1A2552", "#2E3570"]
-  ];
-  function hx(c) { return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)]; }
-  function mixc(a, b, t) { var x = hx(a), y = hx(b); return "rgb(" + x.map(function (v, i) { return Math.round(v + (y[i] - v) * t); }).join(",") + ")"; }
-  function skyColors(h) {
-    for (var i = 0; i < SKY.length - 1; i++) if (h >= SKY[i][0] && h <= SKY[i + 1][0]) {
-      var t = (h - SKY[i][0]) / (SKY[i + 1][0] - SKY[i][0]);
-      return [1, 2, 3].map(function (k) { return mixc(SKY[i][k], SKY[i + 1][k], t); });
+    var f;
+    if (last) {
+      var nextTs = last.ts + pl.gap * 3600000;
+      f = ["feeds", "Dernier biberon", fmtDur(now - last.ts).replace(" h ", "h"), nextTs <= now ? '<b class="due">à donner</b>' : "prochain " + fmtTime(nextTs)];
+    } else f = ["feeds", "Dernier biberon", "—", "rien de noté"];
+    var sl;
+    if (on) sl = ["sleep", "Dort depuis", fmtDur(now - on.start).replace(" h ", "h"), "depuis " + fmtTime(on.start)];
+    else if (lastS && now - lastS.end < 12 * 3600000) {
+      var p = sleepPlan(), el = (now - lastS.end) / 60000;
+      sl = ["sleep", "Éveillé depuis", fmtDur(now - lastS.end).replace(" h ", "h"), el > p.hi ? '<b class="due">sieste !</b>' : el >= p.lo ? '<b class="due">bon moment</b>' : "sieste vers " + fmtTime(roundTo5(lastS.end + p.lo * 60000))];
+    } else sl = ["sleep", "Sommeil", "—", "rien de noté"];
+    var poop = null, temp = null;
+    for (i = 0; i < state.events.length; i++) { var e = state.events[i]; if (!poop && e.kind === "poop") poop = e; if (!temp && e.temp !== null) temp = e; }
+    var c, ds = doseStatus(now);
+    if (ds && !ds.ok) c = ["care", "Doliprane", fmtTime(ds.next), "prochaine prise possible"];
+    else if (temp && now - temp.ts < 24 * 3600000 && temp.temp >= 38) c = ["care", "Fièvre", fmtTemp(temp.temp), "à " + fmtTime(temp.ts)];
+    else if (state.events.length) {
+      var le = state.events[0], ago = agoText(le.ts).replace("il y a ", "").replace(" jours", " j").replace(" jour", " j").replace(" h ", "h");
+      var lab = le.kind === "dose" ? "Dernier Doliprane" : le.kind === "temp" ? "Dernière température" : "Dernier caca";
+      c = ["care", lab, ago, (dayKey(le.ts) === dayKey(now) ? "à " + fmtTime(le.ts) : dayLabel(le.ts).toLowerCase()) + (le.temp !== null ? " · " + fmtTemp(le.temp) : "")];
     }
-    return SKY[0].slice(1);
+    else c = ["care", "Santé", "—", "rien de noté"];
+    $("hmOv").innerHTML = [f, sl, c].map(function (x) {
+      return '<button type="button" role="tab" class="bl-card ' + x[0] + '" data-hm="' + x[0] + '" aria-selected="' + (hmTab === x[0]) + '"><span class="k"><i></i>' + x[1] + '</span><span class="v' + (x[2].length > 6 ? " sm2" : "") + '">' + x[2] + '</span><span class="d">' + x[3] + '</span></button>';
+    }).join("");
   }
-  function isNightSky(h) { return h < 6.2 || h >= 20.6; }
-  function renderSky() {
-    var now = Date.now(), d = new Date(now), h = d.getHours() + d.getMinutes() / 60, c = skyColors(h), el = $("sky");
-    el.style.background = "linear-gradient(180deg," + c[0] + " 0%," + c[1] + " 58%," + c[2] + " 100%)";
-    el.classList.toggle("night", isNightSky(h));
-    var m = document.querySelector('meta[name="theme-color"]:not([media])') || document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute("content", c[0]);
-    /* Chiffre principal selon la rubrique */
-    var k = "", v = "", n = "", due = false, pl = planFor(cur()), last = state.feeds[0];
-    if (hmTab === "sleep") {
-      var on = ongoingSleep(), ls = null;
-      for (var i = 0; i < state.sleeps.length; i++) if (state.sleeps[i].end !== null) { ls = state.sleeps[i]; break; }
-      if (on) { k = "Dort depuis"; v = fmtDur(now - on.start); n = "Endormi à " + fmtTime(on.start) + (isNight(on) ? " · nuit" : " · sieste"); }
-      else if (ls && now - ls.end < 12 * 3600000) {
-        var p = sleepPlan(), el2 = (now - ls.end) / 60000;
-        k = "Éveillé depuis"; v = fmtDur(now - ls.end);
-        due = el2 >= p.lo;
-        n = el2 > p.hi ? "Il risque d'être trop fatigué : c'est le moment de le coucher." : el2 >= p.lo ? "C'est le bon moment pour dormir." : "Prochaine sieste entre " + fmtTime(roundTo5(ls.end + p.lo * 60000)) + " et " + fmtTime(roundTo5(ls.end + p.hi * 60000));
-      } else { k = "Sommeil"; v = "—"; n = "Appuie sur « Il s'endort » pour lancer les prévisions."; }
-    } else if (hmTab === "care") {
-      var ds = doseStatus(now), t = null;
-      for (var j = 0; j < state.events.length; j++) if (state.events[j].temp !== null) { t = state.events[j]; break; }
-      if (ds && !ds.ok) { k = "Prochaine prise de Doliprane"; v = "pas avant " + fmtTime(ds.next); n = ds.full ? "4 prises sur 24 h : maximum de la notice atteint." : "Dernière prise à " + fmtTime(ds.last.ts) + " · " + ds.n24 + " sur 24 h"; due = ds.full; }
-      else if (t && t.temp >= 38 && now - t.ts < DAY) { k = "Fièvre notée " + agoText(t.ts); v = fmtTemp(t.temp); n = "Appelle ton médecin pour savoir quoi faire."; due = true; }
-      else if (state.events.length) { var e = state.events[0]; k = (e.kind === "dose" ? "Dernier Doliprane" : e.kind === "temp" ? "Dernière température" : "Dernier caca") + " il y a"; v = fmtDur(now - e.ts); n = "à " + fmtTime(e.ts) + (e.temp !== null ? " · " + fmtTemp(e.temp) : "") + (e.by ? " · " + e.by : ""); }
-      else { k = "Santé"; v = "—"; n = "Rien de noté pour l'instant."; }
-    } else if (hmTab === "food") {
-      var bk = foodBook();
-      if (bk.length) { var lastNew = bk.slice().sort(function (a, b) { return b.first - a.first; })[0]; k = "Aliments déjà goûtés"; v = String(bk.length); n = "Dernier nouveau : " + lastNew.name + " " + agoText(lastNew.first); }
-      else { k = "Diversification"; v = "—"; n = "Note son premier aliment avec « Noter un repas »."; }
-    } else {
-      if (last) {
-        var nx = last.ts + pl.gap * 3600000;
-        due = nx <= now;
-        k = due ? "Biberon à donner" : "Dernier biberon il y a";
-        v = due ? "maintenant" : fmtDur(now - last.ts);
-        n = (due ? "Dernier il y a " + fmtDur(now - last.ts) + " · " : fmtTime(last.ts) + " · " + last.ml + " ml" + (last.by ? " · " + last.by : "") + " — ") + (due ? "environ " + pl.per + " ml" : "prochain vers " + fmtTime(nx) + " (~" + pl.per + " ml)");
-      } else { k = "Dernier biberon"; v = "—"; n = "Le minuteur démarre dès le premier biberon."; }
-    }
-    $("skK").textContent = k; $("skV").textContent = v; $("skN").textContent = n;
-    $("skV").classList.toggle("due", due); $("skV").classList.toggle("long", v.length > 9);
-    /* L'arc de la journée */
-    var W = 390, X0 = 18, X1 = 372, HZ = 82, AMP = 66, t0 = midnight(now).getTime();
-    function pt(ts) { var f = Math.min(1, Math.max(0, (ts - t0) / DAY)); return [X0 + f * (X1 - X0), HZ - AMP * Math.sin(Math.PI * f)]; }
-    function seg(a, b) { var s2 = "", N = Math.max(2, Math.ceil((b - a) / 600000)); for (var q = 0; q <= N; q++) { var P = pt(a + (b - a) * q / N); s2 += (q ? "L" : "M") + P[0].toFixed(1) + " " + P[1].toFixed(1); } return s2; }
-    var g = '<path class="ak-path" d="' + seg(t0, t0 + DAY) + '"/>' + '<line class="ak-hz" x1="0" x2="' + W + '" y1="' + HZ + '" y2="' + HZ + '"/>';
-    [6, 12, 18].forEach(function (hh) { var P = pt(t0 + hh * 3600000); g += '<text class="ak-tick" x="' + P[0].toFixed(0) + '" y="' + (HZ + 16) + '" text-anchor="middle">' + hh + ' h</text>'; });
-    state.sleeps.forEach(function (sl) { var a = Math.max(sl.start, t0), b = Math.min(sEnd(sl), now, t0 + DAY); if (b > a) g += '<path class="ak-sleep' + (sl.end === null ? " on" : "") + '" d="' + seg(a, b) + '"/>'; });
-    state.feeds.forEach(function (f) { if (f.ts >= t0 && f.ts <= now) { var P = pt(f.ts); g += '<circle class="ak-feed" cx="' + P[0].toFixed(1) + '" cy="' + P[1].toFixed(1) + '" r="4.5"/>'; } });
-    var labels = [];
-    if (last) { var nx2 = last.ts + pl.gap * 3600000; if (nx2 > now && nx2 < t0 + DAY) labels.push([nx2, fmtTime(nx2) + " biberon"]); }
-    var lsl = null; for (var z = 0; z < state.sleeps.length; z++) if (state.sleeps[z].end !== null) { lsl = state.sleeps[z]; break; }
-    if (!ongoingSleep() && lsl && now - lsl.end < 12 * 3600000) { var pp = sleepPlan(), ns = roundTo5(lsl.end + pp.lo * 60000); if (ns > now && ns < t0 + DAY) labels.push([ns, fmtTime(ns) + (new Date(ns).getHours() >= 19 ? " coucher" : " sieste")]); }
-    labels.sort(function (a, b) { return a[0] - b[0]; });
-    labels.forEach(function (L) { var P = pt(L[0]); g += '<circle class="ak-next" cx="' + P[0].toFixed(1) + '" cy="' + P[1].toFixed(1) + '" r="5.5"/>'; });
-    $("skNext").innerHTML = labels.map(function (L) { return '<li><i></i>' + L[1].replace(" ", " · ") + '</li>'; }).join("");
-    var S = pt(now), asleep = !!ongoingSleep();
-    g += isNightSky(h) || asleep
-      ? '<g class="ak-moon"><circle cx="' + S[0].toFixed(1) + '" cy="' + S[1].toFixed(1) + '" r="11"/><circle class="cut" cx="' + (S[0] + 5).toFixed(1) + '" cy="' + (S[1] - 4).toFixed(1) + '" r="9"/></g>'
-      : '<circle class="ak-halo" cx="' + S[0].toFixed(1) + '" cy="' + S[1].toFixed(1) + '" r="22"/><circle class="ak-sun" cx="' + S[0].toFixed(1) + '" cy="' + S[1].toFixed(1) + '" r="11"/>';
-    $("skyArc").innerHTML = g;
-    var cutc = document.querySelector("#skyArc .cut"); if (cutc) cutc.setAttribute("fill", c[1]);
-  }
-
-  /* ---------- Depuis ton départ ---------- */
-  var seenAt = null;
-  try { seenAt = Number(localStorage.getItem("carnet-biberons:vu")) || null; } catch (e) { /* ignoré */ }
-  function markSeen() { try { localStorage.setItem("carnet-biberons:vu", String(Date.now())); } catch (e) { /* ignoré */ } }
-  function renderSince() {
-    var el = $("since"), now = Date.now(), me = curBy();
-    if (!seenAt || now - seenAt < 90 * 60000) { el.hidden = true; return; }
-    function other(x) { return !me || !x.by || x.by !== me; }
-    var f = state.feeds.filter(function (x) { return x.ts > seenAt && other(x); });
-    var sl = state.sleeps.filter(function (x) { return x.start > seenAt && other(x); });
-    var ev = state.events.filter(function (x) { return x.ts > seenAt && other(x); });
-    var fo = state.foods.filter(function (x) { return x.ts > seenAt && other(x); });
-    var parts = [];
-    if (f.length) parts.push(f.length + (f.length > 1 ? " biberons" : " biberon") + " (" + sumMl(f) + " ml)");
-    if (sl.length) parts.push(sl.length + (sl.length > 1 ? " sommeils" : " sommeil") + " (" + fmtDur(sl.reduce(function (t, x) { return t + Math.min(sEnd(x), now) - x.start; }, 0)) + ")");
-    var d = ev.filter(function (x) { return x.kind === "dose"; }).length, pp = ev.filter(function (x) { return x.kind === "poop"; }).length, tt = ev.filter(function (x) { return x.temp !== null; });
-    if (d) parts.push(d + " Doliprane");
-    if (tt.length) parts.push("température " + fmtTemp(tt[0].temp));
-    if (pp) parts.push(pp + " caca" + (pp > 1 ? "s" : ""));
-    if (fo.length) parts.push(fo.length + " repas");
-    if (!parts.length) { el.hidden = true; return; }
-    var who = {}; f.concat(sl, ev, fo).forEach(function (x) { if (x.by) who[x.by] = 1; });
-    var w = Object.keys(who);
-    el.hidden = false;
-    el.innerHTML = "<b>Depuis " + (dayKey(seenAt) === dayKey(now) ? fmtTime(seenAt) : dayLabel(seenAt).toLowerCase() + " " + fmtTime(seenAt)) + "</b> : " + esc(parts.join(", ")) + (w.length ? ", noté par " + esc(w.join(" et ")) : "") + ".";
-  }
-  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") markSeen(); });
-  window.addEventListener("pagehide", markSeen);
 
   /* ---------- Onglets ---------- */
   var TABS = ["feeds", "goal", "plan"];
@@ -3777,7 +3393,7 @@
       $("tab-" + t).hidden = !on;
       $("tabbtn-" + t).setAttribute("aria-selected", on ? "true" : "false");
     });
-    curTab = name; $("dock").hidden = name !== "feeds";
+    curTab = name; $("dock").hidden = !(name === "feeds" && hmTab === "feeds");
     var pn = $("tab-" + name);
     pn.classList.remove("enter"); void pn.offsetWidth; pn.classList.add("enter");
     window.scrollTo(0, 0);
@@ -3996,15 +3612,13 @@
       if (now - lastPress < 900) return;
       lastPress = now;
       var ml = drunk();
-      if (ml === null) { $("restD").open = true; $("restIn").focus(); toast("Il reste plus que le biberon (" + qty + " ml) : corrige « Il en reste »."); return; }
+      if (ml === null) { toast("Vérifie la quantité restante."); return; }
       try {
-        var hadRest = leftover() > 0;
         var id = await addFeed(ml, now);
-        $("restIn").value = ""; $("restD").open = false; qtyTouched = false; updateRest();
+        $("restIn").value = ""; updateRest();
         flashGive(now, ml);
         try { if (navigator.vibrate) navigator.vibrate(18); } catch (e2) { /* ignoré */ }
-        var tb = document.querySelector("#toast .t-rest"); if (tb) tb.remove();
-        toast(ml + " ml notés à " + fmtTime(now), function () { undoFeed(id); }, hadRest ? null : { label: "Il en reste ?", fn: function () { askRest(id, ml, now); } });
+        toast("Biberon de " + ml + " ml noté à " + fmtTime(now), function () { undoFeed(id); });
       } catch (e) { toast(errMsg(e)); }
     });
     $("later").addEventListener("toggle", function () {
@@ -4016,7 +3630,7 @@
       if (ts > Date.now() + 60000) { toast("Cette heure est dans le futur."); return; }
       if (ts < Date.now() - 14 * DAY) { toast("Le journal garde les 14 derniers jours."); return; }
       var dm = drunk();
-      if (dm === null) { $("restD").open = true; $("restIn").focus(); toast("Il reste plus que le biberon (" + qty + " ml) : corrige « Il en reste »."); return; }
+      if (dm === null) { toast("Vérifie la quantité restante."); return; }
       try { await addFeed(dm, ts); $("restIn").value = ""; updateRest(); toast("Biberon de " + dm + " ml ajouté à " + fmtTime(ts)); $("later").open = false; }
       catch (e) { toast(errMsg(e)); }
     });
@@ -4028,10 +3642,6 @@
       var b = e.target.closest && e.target.closest("button[data-id]");
       if (b && !suppressClick) openFeed(b.getAttribute("data-id"));
     });
-    $("dSleep").addEventListener("click", function () { if (ongoingSleep()) wakeNow(); else startSleepNow(); });
-    $("dFood").addEventListener("click", function () { openFd(null); });
-    $("dock").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button[data-kind]"); if (b) openEv(b.getAttribute("data-kind")); });
-    $("shareMini").addEventListener("click", function () { $("shareBtn").click(); });
     bindSwipe($("history")); bindSwipe($("dayDetail")); bindCare(); bindSleep(); bindFood(); $("wgCopy").addEventListener("click", copyWidget); loadWidgetSrc();
     $("feteOk").addEventListener("click", closeFete);
     $("f2Ok").addEventListener("click", closeFete2);
@@ -4080,7 +3690,7 @@
       if (r) { var k = r.getAttribute("data-slday"); slSelDay = slSelDay === k ? null : k; renderSleepStats(); var d = $("slDayDetail"); if (d) d.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
     });
     $("slHist").addEventListener("click", function () { showTab("goal"); showBl("sleep"); renderBlOverview(); });
-    $("tab-feeds").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-hm]"); if (b) { showHm(b.getAttribute("data-hm")); renderHmOverview(); renderSky(); } });
+    $("tab-feeds").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-hm]"); if (b) { showHm(b.getAttribute("data-hm")); renderHmOverview(); } });
     showHm(hmTab);
     $("chart").addEventListener("click", function (e) { pickDay(e.target.closest && e.target.closest("[data-day]")); });
     $("chart").addEventListener("keydown", function (e) {
@@ -4156,7 +3766,7 @@
   bind();
   render();
   setInterval(render, 60000);
-  setInterval(function () { renderNow(); renderHero(); renderHmOverview(); renderDose(); renderSky(); if (ongoingSleep() && !slOpen) renderSleep(); }, 15000);
+  setInterval(function () { renderNow(); renderHero(); renderHmOverview(); renderDose(); if (ongoingSleep() && !slOpen) renderSleep(); }, 15000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { render(); checkFete(); } });
   window.addEventListener("pageshow", render);
   window.addEventListener("online", function () { renderFoot(); tryConnect(); });
