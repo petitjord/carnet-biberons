@@ -23,3 +23,12 @@ Les données restent dans le navigateur de l'appareil (aucun serveur, aucun comp
 - **Balayage** : glisser un biberon vers la gauche le supprime (bouton Annuler pendant quelques secondes).
 - **Bilan** : navigation par semaine, statistiques, répartition par personne et heures des biberons.
 - **Thèmes** : trois couleurs et mode clair, sombre ou automatique.
+
+## Travailler avec Claude Code
+
+- `CLAUDE.md` : conventions du projet (versions, données, ton, santé).
+- `/publier` : skill de publication (`.claude/skills/publier`).
+- `.claude/agents/relecteur-sante.md` : relecteur des textes santé et de l'accessibilité.
+- Hooks (`.claude/settings.json`) : vérification JS et versions après chaque modification, blocage d'un `git push` sans nouvelle version de cache.
+- `.mcp.json` : serveurs MCP Firebase (publier les règles Firestore) et Playwright (captures).
+- Tests : `python3 tests/test_app.py` — vérifications : `node scripts/check.mjs`.
