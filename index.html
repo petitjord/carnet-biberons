@@ -882,10 +882,6 @@
   @keyframes vt-out { to { opacity: 0; } }
   @keyframes vt-in { from { opacity: 0; } }
 
-  /* ===== Overdrive (v4.3) : biberon vivant ===== */
-  .ring.has-bottle svg { display: none; }
-  .ring.has-bottle .ring-in { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .bottle { position: absolute; inset: 0; width: 120px; height: 120px; touch-action: manipulation; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
   /* ===== Delight (v4.4) : ses premières fois ===== */
   .pf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -912,16 +908,6 @@
   .fete3.done .recap-more { opacity: 1; }
 
   /* ===== Bolder (v4.6) : le haut de l'accueil ===== */
-  .hero { gap: 16px; padding: 22px 18px 22px 14px; }
-  .hero .ring { width: 150px; height: 150px; }
-  .hero .bottle { width: 150px; height: 150px; }
-  .hero-txt { gap: 0; }
-  .hero-txt .k { margin-bottom: 2px; }
-  .hero-txt .v.hv { font: 700 44px/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-  .hero-txt .v.hv.late { font-size: 32px; }
-  .hero-txt .s { margin-top: 6px; font-size: 13.5px; }
-  .hero-last { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); font-size: 13.5px; color: rgba(234,246,243,.78); font-variant-numeric: tabular-nums; }
-  .hero-last .who { font-size: 12px; }
   /* Ce qui entoure se calme */
   .mot.bubble { padding: 10px 40px 10px 14px; margin-top: 12px; }
   .mot.bubble .mot-head { display: none; }
@@ -1092,7 +1078,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v4.8 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v4.9 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -1917,12 +1903,13 @@
     var lastDay = last.ts < t0 ? dayLabel(last.ts).toLowerCase() + " à " : "";
     var who = last.by ? '<span class="who ' + personClass(last.by) + '">' + esc(last.by) + '</span>' : "";
     var next = late
-      ? '<span class="v late">Maintenant</span><span class="s">toutes les ' + nf2.format(pl.gap) + ' h · environ ' + pl.per + ' ml</span>'
-      : '<span class="v">' + fmtTime(nextTs) + '</span><span class="s">dans ' + fmtDur(nextTs - now) + ' · environ ' + pl.per + ' ml</span>';
+      ? '<span class="v late">À donner maintenant</span><span class="s">Rythme habituel : toutes les ' + nf2.format(pl.gap) + ' h · environ ' + pl.per + ' ml</span>'
+      : '<span class="v">Vers ' + fmtTime(nextTs) + '</span><span class="s">dans ' + fmtDur(nextTs - now) + ' · environ ' + pl.per + ' ml</span>';
     var html = '<div class="ring" role="img" aria-label="Dernier biberon il y a ' + fmtDur(elapsed) + '"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="52"/>' +
       '<circle class="ring-fg" cx="60" cy="60" r="52" stroke-dasharray="' + RING.toFixed(1) + '" stroke-dashoffset="' + (RING * (1 - frac)).toFixed(1) + '"/></svg>' +
       '<div class="ring-in"><span class="ring-k">il y a</span><span class="ring-v">' + fmtDur(elapsed) + '</span></div></div>' +
-      '<div class="hero-txt">' + next.replace('<span class="v', '<span class="k">Prochain biberon</span><span class="v hv') + '<span class="hero-last">Dernier : ' + lastDay + fmtTime(last.ts) + ' · ' + last.ml + ' ml' + (who ? ' ' + who : '') + '</span></div>';
+      '<div class="hero-txt"><span><span class="k">Dernier biberon</span><span class="v">' + lastDay + fmtTime(last.ts) + ' · ' + last.ml + ' ml</span>' + (who ? '<span class="s">' + who + '</span>' : '') + '</span>' +
+      '<span><span class="k">Prochain biberon</span>' + next + '</span></div>';
     var prev = el.getAttribute("data-sig");
     el.className = "hero" + (late ? " late" : "");
     if (prev !== null && el.querySelector(".ring-fg") && el.getAttribute("data-last") === String(last.id)) {
@@ -1933,7 +1920,6 @@
       el.innerHTML = html;
     }
     el.setAttribute("data-sig", "1"); el.setAttribute("data-last", String(last.id));
-    Bottle.set(el.querySelector(".ring"), frac <= 0.02 ? 0 : frac, late, fmtDur(elapsed));
   }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var people = [];
@@ -4137,100 +4123,6 @@
     $("recapClose").addEventListener("click", closeRecap); $("recapBack").addEventListener("click", closeRecap);
     $("recapShare").addEventListener("click", shareRecap);
   }
-
-  /* ---------- Overdrive : biberon vivant ---------- */
-  var Bottle = (function () {
-    var cv = null, ctx = null, ring = null, dpr = 1, raf = 0, last = 0, restSince = 0;
-    var level = null, lvlV = 0, target = 1, late = false, label = "", ang = 0, angV = 0, angT = 0, amp = 0, phase = 0, tiltOn = false, tiltAsked = false;
-    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var W = 120, H = 120, BX = 29, BW = 62, BY = 36, BH = 82;
-    function bodyPath(c) {
-      var r = 14, x = BX, y = BY, w = BW, h = BH;
-      c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
-      c.lineTo(x + w, y + h - 16); c.quadraticCurveTo(x + w, y + h, x + w - 16, y + h); c.lineTo(x + 16, y + h);
-      c.quadraticCurveTo(x, y + h, x, y + h - 16); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
-    }
-    function milkPath(c) {
-      var lv = Math.max(0, Math.min(1, level)), top = BY + 6, bot = BY + BH - 3, yc = bot - lv * (bot - top), cx = BX + BW / 2, t = Math.tan(ang);
-      c.beginPath(); c.moveTo(BX - 4, H + 4);
-      for (var x = BX - 4; x <= BX + BW + 4; x += 3) c.lineTo(x, yc + (x - cx) * t + Math.sin(x * 0.16 + phase) * amp);
-      c.lineTo(BX + BW + 4, H + 4); c.closePath();
-    }
-    function text(c, col) {
-      c.fillStyle = col; c.textAlign = "center"; c.textBaseline = "middle";
-      var ff = getComputedStyle(document.body).fontFamily;
-      c.font = "600 10px " + ff; c.fillText("il y a", BX + BW / 2, 66);
-      var fs = 17; c.font = "700 " + fs + "px " + ff;
-      while (c.measureText(label).width > BW - 8 && fs > 11) { fs--; c.font = "700 " + fs + "px " + ff; }
-      c.fillText(label, BX + BW / 2, 84);
-    }
-    function draw() {
-      var c = ctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
-      var line = late ? "rgba(255,192,154,.9)" : "rgba(255,255,255,.62)";
-      // tétine et bague
-      c.fillStyle = "rgba(255,236,214,.55)"; c.beginPath(); c.moveTo(48, 24); c.bezierCurveTo(48, 12, 54, 3, 60, 3); c.bezierCurveTo(66, 3, 72, 12, 72, 24); c.closePath(); c.fill();
-      c.fillStyle = line; c.beginPath(); if (c.roundRect) c.roundRect(34, 22, 52, 13, 5); else c.rect(34, 22, 52, 13); c.fill();
-      // verre
-      bodyPath(c); c.fillStyle = "rgba(255,255,255,.07)"; c.fill();
-      // lait
-      c.save(); bodyPath(c); c.clip(); milkPath(c); c.fillStyle = late ? "rgba(255,214,190,.95)" : "rgba(255,250,240,.96)"; c.fill(); c.restore();
-      // graduations
-      c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 1.2;
-      for (var k = 1; k <= 4; k++) { var gy = BY + BH - 3 - k * (BH - 9) / 5; c.beginPath(); c.moveTo(BX + 6, gy); c.lineTo(BX + (k % 2 ? 12 : 16), gy); c.stroke(); }
-      // texte : clair sur le verre, foncé dans le lait
-      text(c, "#fff");
-      c.save(); bodyPath(c); c.clip(); milkPath(c); c.clip(); text(c, "#0E2A27"); c.restore();
-      // contour et reflet
-      bodyPath(c); c.strokeStyle = line; c.lineWidth = 2; c.stroke();
-      c.fillStyle = "rgba(255,255,255,.16)"; c.beginPath(); if (c.roundRect) c.roundRect(BX + BW - 12, BY + 10, 4, BH - 30, 2); c.fill();
-    }
-    function step(t) {
-      raf = 0;
-      var dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
-      // ressorts : niveau du lait et inclinaison
-      var a1 = (target - level) * 40 - lvlV * 9; lvlV += a1 * dt; level += lvlV * dt;
-      var a2 = (angT - ang) * 55 - angV * 5.5; angV += a2 * dt; ang += angV * dt;
-      amp += ((Math.min(5, Math.abs(angV) * 6 + Math.abs(lvlV) * 30) + 0.7) - amp) * Math.min(1, dt * 4);
-      phase += dt * (2.2 + Math.abs(angV) * 4);
-      draw();
-      var moving = Math.abs(target - level) > 0.002 || Math.abs(lvlV) > 0.002 || Math.abs(angT - ang) > 0.003 || Math.abs(angV) > 0.01 || amp > 0.9;
-      if (moving) restSince = t; 
-      if (t - restSince < 3000 && !document.hidden) raf = requestAnimationFrame(step); else last = 0;
-    }
-    function kick() { if (!raf && ctx && !reduce) { restSince = performance.now(); raf = requestAnimationFrame(step); } else if (reduce && ctx) { level = target; ang = 0; amp = 0; draw(); } }
-    function onTilt(e) { if (e.gamma == null) return; var g = Math.max(-35, Math.min(35, e.gamma)); angT = -g * Math.PI / 180 * 0.9; if (Math.abs(angT - ang) > 0.02) kick(); }
-    function askTilt() {
-      if (tiltOn || tiltAsked || reduce) return;
-      var D = window.DeviceOrientationEvent; if (!D) return;
-      var go = function () { tiltOn = true; tiltAsked = true; window.addEventListener("deviceorientation", onTilt); };
-      if (typeof D.requestPermission !== "function") { go(); return; }
-      tiltAsked = true;
-      D.requestPermission().then(function (r) {
-        if (r === "granted") go();
-        else toast("Mouvement refusé : ferme et rouvre l'appli, puis touche le biberon pour réessayer.");
-      }).catch(function () { tiltAsked = false; });
-    }
-    function slosh() { angV += (Math.random() < 0.5 ? -1 : 1) * 2.4; lvlV -= 0.15; kick(); askTilt(); }
-    function set(r, frac, isLate, lab) {
-      if (!r) return;
-      if (r !== ring || !cv || !cv.isConnected) {
-        ring = r; cv = document.createElement("canvas"); cv.className = "bottle"; cv.setAttribute("aria-hidden", "true");
-        dpr = Math.min(4, (window.devicePixelRatio || 1) * 1.25); cv.width = W * dpr; cv.height = H * dpr;
-        ctx = cv.getContext("2d"); if (!ctx) return;
-        r.appendChild(cv); r.classList.add("has-bottle");
-        cv.addEventListener("click", slosh);
-      }
-      var tgt = Math.max(0, 1 - frac);
-      if (level === null) level = reduce ? tgt : Math.min(1, tgt + 0.25);
-      if (tgt > target + 0.3) { lvlV = 0.6; level = Math.max(0, level - 0.05); }
-      target = tgt; late = isLate; label = lab;
-      draw(); kick();
-    }
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) kick(); });
-    try { if (localStorage.getItem("carnet-biberons:tilt") === "1") document.addEventListener("click", function once() { document.removeEventListener("click", once, true); askTilt(); }, true); } catch (e) { /* ignoré */ }
-    window.addEventListener("deviceorientation", function mark() { try { localStorage.setItem("carnet-biberons:tilt", "1"); } catch (e) {} window.removeEventListener("deviceorientation", mark); });
-    return { set: set };
-  })();
 
   /* ---------- Overdrive : fenêtres qui naissent du bouton ---------- */
   var lastTap = null, lastTapT = 0, morphFrom = {};
