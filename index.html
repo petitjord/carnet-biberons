@@ -1063,6 +1063,28 @@
   .bl-seg button { padding-left: 4px; padding-right: 4px; font-size: 14.5px; }
   .dock::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: calc(90px + env(safe-area-inset-bottom, 0px)); background: var(--bg); pointer-events: none; }
   #chips { position: relative; }
+
+  /* ===== Barre du bas « capsule » (v5.2) ===== */
+  .dock { background: linear-gradient(to top, var(--bg) 45%, color-mix(in srgb, var(--bg) 0%, transparent)) !important; box-shadow: none !important; padding: 18px 14px 8px !important; }
+  .dock::after { height: calc(82px + env(safe-area-inset-bottom, 0px)); }
+  .dk { padding: 6px; border-radius: 999px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 18px 34px -18px rgba(10,30,30,.45), 0 4px 10px -6px rgba(10,30,30,.18); gap: 6px; align-items: center; }
+  .dk .give { min-height: 52px !important; height: 52px; border-radius: 999px !important; padding: 0 18px; flex-direction: row; gap: 8px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 8px 16px -10px var(--accent) !important; }
+  .dk .give::after { display: none; }
+  .dk .give .g-main { font-size: 17px !important; font-weight: 700; letter-spacing: -.01em; line-height: 1; white-space: nowrap; }
+  .dk .give .g-sub { font-size: 13px !important; font-weight: 500; opacity: .8; white-space: nowrap; }
+  .dk-feeds #gSub { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .dk-step { flex: none; display: flex; align-items: center; gap: 2px; padding-left: 2px; }
+  .dk-step .step { width: 44px !important; height: 44px !important; min-height: 44px !important; border-radius: 50% !important; border: 0 !important; background: var(--milk) !important; box-shadow: none !important; font-size: 22px !important; color: var(--ink) !important; }
+  #dkQty { min-width: 58px; text-align: center; font: 700 19px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink); letter-spacing: -.02em; }
+  #dkQty small { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 2px; }
+  #dkQty.up { animation: roll-up .18s var(--ease-out); } #dkQty.down { animation: roll-down .18s var(--ease-out); }
+  .dk-care { gap: 4px; }
+  .dk-care .give.sm { flex-direction: row !important; min-height: 52px !important; height: 52px; padding: 0 8px !important; gap: 6px !important; border: 0 !important; background: var(--milk) !important; box-shadow: none !important; font-size: 14px !important; border-radius: 999px !important; }
+  .dk-care .care-ic.sm { width: 26px; height: 26px; }
+  .dk-sleep .give, .dk-food .give { width: 100%; }
+  main { padding-bottom: calc(170px + env(safe-area-inset-bottom, 0px)); }
 </style>
 </head>
 <body>
@@ -1178,7 +1200,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v5.1 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v5.2 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -3612,6 +3634,7 @@
   /* ---------- Quantité ---------- */
   function updateQtyUI() {
     $("qtyOut").innerHTML = qty + '<span>ml</span>';
+    if ($("dkQty")) $("dkQty").innerHTML = qty + '<small>ml</small>';
     $("chips").innerHTML = PRESETS.map(function (v) {
       return '<button type="button" class="chip" data-ml="' + v + '" aria-pressed="' + (v === qty) + '">' + v + '</button>';
     }).join("");
@@ -4003,7 +4026,7 @@
       if (b.hasAttribute("data-palette")) t.palette = b.getAttribute("data-palette"); else t.mode = b.getAttribute("data-mode");
       applyTheme(t, true); render();
     });
-    function roll(dir) { var o = $("gSub"); o.classList.remove("up", "down"); void o.offsetWidth; o.classList.add(dir); }
+    function roll(dir) { var o = $("dkQty") || $("gSub"); o.classList.remove("up", "down"); void o.offsetWidth; o.classList.add(dir); }
     $("qtyMinus").addEventListener("click", function () { var q0 = qty; setQty(qty - 10); if (qty !== q0) roll("down"); });
     $("qtyPlus").addEventListener("click", function () { var q0 = qty; setQty(qty + 10); if (qty !== q0) roll("up"); });
     $("chips").addEventListener("click", function (e) {
@@ -4235,7 +4258,9 @@
   function bindDock() {
     var hp = $("hero").parentNode, add = document.querySelector("section.add");
     // les boutons −/+ rejoignent le bouton principal
-    var f = $("dkFeeds"); f.insertBefore($("qtyMinus"), f.firstChild); f.appendChild($("qtyPlus"));
+    var f = $("dkFeeds"), st = document.createElement("div"); st.className = "dk-step";
+    st.appendChild($("qtyMinus")); var q = document.createElement("span"); q.id = "dkQty"; q.setAttribute("aria-live", "polite"); st.appendChild(q); st.appendChild($("qtyPlus"));
+    f.insertBefore(st, f.firstChild);
     $("dSleep").addEventListener("click", function () { var t = $("slWake") || $("slStart"); if (t) t.click(); setTimeout(syncDock, 60); });
     $("dFood").addEventListener("click", function () { var t = $("fdNew"); if (t) t.click(); });
     $("dCare").addEventListener("click", function (e) {
