@@ -56,6 +56,8 @@ def main():
         stored = json.loads(p.evaluate("localStorage.getItem('carnet-biberons:v1')"))
         check("biberon enregistré", len(stored["feeds"]) == 1, stored["feeds"])
         check("carte dernier biberon", "dernier biberon" in p.inner_text("#hmOv").lower())
+        check("animation : le bouton se remplit", p.locator("#giveBtn.filling .milk").count() == 1)
+        check("animation : nouveau biberon mis en avant", p.locator(".entry.fresh").count() == 1)
 
         # 3. Sommeil : endormi puis réveillé
         p.click('#hmSeg [data-hm="sleep"]'); p.wait_for_timeout(200)

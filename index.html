@@ -460,9 +460,6 @@
   .ver { opacity: .38; font: italic 400 10.5px/1.5 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; text-align: left; letter-spacing: .06em; margin-top: 4px; }
   /* Entrée en douceur, par étapes */
   @keyframes prem-in { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
-  .tabpanel > *, .tabpanel > section > * { animation: prem-in .55s cubic-bezier(.2,.8,.2,1) both; }
-  .tabpanel > *:nth-child(2) { animation-delay: .05s; } .tabpanel > *:nth-child(3) { animation-delay: .1s; }
-  .tabpanel > *:nth-child(4) { animation-delay: .15s; } .tabpanel > *:nth-child(5) { animation-delay: .2s; }
   @media (prefers-reduced-motion: reduce) { .tabpanel > *, .tabpanel > section > * { animation: none; } }
 
   /* ===== Premium, niveau 2 : carte héros sombre, aurore, barre flottante ===== */
@@ -821,6 +818,57 @@
   .wg-box { margin-top: 4px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--milk); }
   .wg-box ol { margin: 8px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; }
   .wg-box .ghost { margin-top: 10px; width: 100%; }
+
+  /* ===== Mouvement (v4.2) ===== */
+  :root { --ease-out: cubic-bezier(.16, 1, .3, 1); }
+  .tabpanel.enter { animation: tab-in .26s var(--ease-out) both; }
+  @keyframes tab-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .hm-pane.enter { animation: pane-in .22s var(--ease-out) both; }
+  @keyframes pane-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .bl-card { transition: border-color .2s ease, box-shadow .2s ease, transform .1s ease; }
+  .bl-card:active { transform: scale(.97); }
+
+  /* Le biberon se remplit */
+  .give .milk { position: absolute; left: -10%; right: -10%; bottom: 0; height: 125%; pointer-events: none; z-index: 0;
+    background: color-mix(in srgb, #fff 22%, transparent); border-radius: 46% 54% 0 0 / 22px 22px 0 0;
+    transform: translateY(100%); opacity: 0; }
+  .give.filling .milk { animation: milk-fill .62s var(--ease-out) both, milk-fade .34s ease .62s forwards; }
+  @keyframes milk-fill { from { transform: translateY(100%); opacity: 1; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes milk-fade { to { opacity: 0; } }
+  .give .g-main, .give .g-sub { position: relative; z-index: 1; }
+  .give.done { animation: none; }
+  .give.done .g-main, .give.done .g-sub { animation: word-in .28s var(--ease-out) .18s both; }
+  @keyframes word-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* Nouveau biberon dans l'historique */
+  .entry.fresh { animation: fresh-in .42s var(--ease-out) both, fresh-glow 1.8s ease .3s both; }
+  @keyframes fresh-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+  @keyframes fresh-glow { from { background: color-mix(in srgb, var(--accent) 20%, var(--surface)); } }
+
+  /* Jauge du jour */
+  .gauge-fill { transition: width .7s var(--ease-out); }
+
+  /* Quantité qui défile */
+  #qtyOut.up { animation: roll-up .18s var(--ease-out); }
+  #qtyOut.down { animation: roll-down .18s var(--ease-out); }
+  @keyframes roll-up { from { opacity: .2; transform: translateY(10px); } }
+  @keyframes roll-down { from { opacity: .2; transform: translateY(-10px); } }
+  .chip { transition: transform .1s ease, background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease; }
+
+  /* Confirmation et fenêtres */
+  .toast:not([hidden]) { animation: toast-in .28s var(--ease-out) both; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+  .sheet:not([hidden]) .backdrop { animation: fade-in .22s ease both; }
+  .sheet:not([hidden]) .panel { animation: sheet-up .34s var(--ease-out) both; }
+  @keyframes fade-in { from { opacity: 0; } }
+  @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tabpanel.enter, .hm-pane.enter, .toast:not([hidden]), .sheet:not([hidden]) .panel, .entry.fresh, .give.done .g-main, .give.done .g-sub, #qtyOut.up, #qtyOut.down { animation-name: fade-in; animation-duration: .18s; }
+    .entry.fresh { animation: fresh-glow 1.8s ease both; }
+    .give.filling .milk { animation: none; }
+    .gauge-fill { transition: none; }
+  }
 </style>
 </head>
 <body>
@@ -933,7 +981,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v4.1 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v4.2 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -1023,7 +1071,7 @@
 
 <div class="dock" id="dock">
   <div class="dock-in">
-    <button class="give" id="giveBtn" type="button">
+    <button class="give" id="giveBtn" type="button"><span class="milk" aria-hidden="true"></span>
       <span class="g-main" id="gMain">Biberon donné</span>
       <span class="g-sub" id="gSub"></span>
     </button>
@@ -1766,6 +1814,7 @@
   }
   function personClass(by) { var i = people.indexOf(by); return "pd" + (i < 0 ? 0 : i % 4); }
 
+  var gaugePrev = null;
   function renderGoal() {
     var pl = planFor(cur()), todays = todayFeeds(), total = sumMl(todays);
     $("goalCount").textContent = todays.length + " sur " + pl.n + " biberons prévus";
@@ -1781,7 +1830,11 @@
     }
     var gl = pl.total / scale * 100;
     h += '<div class="goal' + (gl > 72 ? " right" : "") + '" style="left:' + gl.toFixed(2) + '%"><span>objectif ' + nf.format(pl.total) + ' ml</span></div>';
+    var gPct = Math.min(100, total / scale * 100);
+    if (typeof gaugePrev === "number" && gaugePrev !== gPct) h = h.replace('style="width:' + gPct.toFixed(2) + '%"', 'style="width:' + gaugePrev.toFixed(2) + '%"');
     $("gauge").innerHTML = h;
+    if (typeof gaugePrev === "number" && gaugePrev !== gPct) { var gf = $("gauge").querySelector(".gauge-fill"); void gf.offsetWidth; gf.style.width = gPct.toFixed(2) + "%"; }
+    gaugePrev = gPct;
     $("goalNote").textContent = "Objectif selon l'âge : " + pl.n + " biberons d'environ " + pl.per + " ml.";
     var rem = Math.max(0, pl.total - total), rows;
     if (!todays.length) {
@@ -3276,10 +3329,19 @@
   }
   function flashGive(ts, ml) {
     $("gMain").textContent = "Noté ✓";
-    var gb = $("giveBtn"); gb.classList.remove("done"); void gb.offsetWidth; gb.classList.add("done");
+    var gb = $("giveBtn"); gb.classList.remove("done", "filling"); void gb.offsetWidth; gb.classList.add("done", "filling");
+    setTimeout(function () { gb.classList.remove("filling"); }, 1100);
     $("gSub").textContent = ml + " ml à " + fmtTime(ts);
     clearTimeout(flashTimer);
     flashTimer = setTimeout(function () { flashTimer = null; updateQtyUI(); }, 2200);
+  }
+  function markFresh(id) {
+    requestAnimationFrame(function () {
+      var el = document.querySelector('.entry[data-id="' + id + '"]') || document.querySelector("#hm-feeds .entry");
+      if (!el) return;
+      el.classList.remove("fresh"); void el.offsetWidth; el.classList.add("fresh");
+      setTimeout(function () { el.classList.remove("fresh"); }, 2300);
+    });
   }
   async function undoFeed(id) {
     try { await deleteFeed(id); } catch (e) { toast(errMsg(e)); }
@@ -3351,7 +3413,7 @@
   function showHm(t) {
     hmTab = t;
     try { localStorage.setItem("carnet-biberons:hm", t); } catch (e) { /* ignoré */ }
-    ["feeds", "sleep", "care", "food"].forEach(function (k) { $("hm-" + k).hidden = k !== t; });
+    ["feeds", "sleep", "care", "food"].forEach(function (k) { var el = $("hm-" + k), was = el.hidden; el.hidden = k !== t; el.classList.add("hm-pane"); if (k === t && was) { el.classList.remove("enter"); void el.offsetWidth; el.classList.add("enter"); } });
     document.querySelectorAll("[data-hm]").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-hm") === t ? "true" : "false"); });
     $("dock").hidden = !(curTab === "feeds" && hmTab === "feeds");
   }
@@ -3601,8 +3663,9 @@
       try { localStorage.setItem("carnet-biberons:mot", iso(new Date())); } catch (e) {}
       $("mot").hidden = true;
     });
-    $("qtyMinus").addEventListener("click", function () { setQty(qty - 10); });
-    $("qtyPlus").addEventListener("click", function () { setQty(qty + 10); });
+    function roll(dir) { var o = $("qtyOut"); o.classList.remove("up", "down"); void o.offsetWidth; o.classList.add(dir); }
+    $("qtyMinus").addEventListener("click", function () { var q0 = qty; setQty(qty - 10); if (qty !== q0) roll("down"); });
+    $("qtyPlus").addEventListener("click", function () { var q0 = qty; setQty(qty + 10); if (qty !== q0) roll("up"); });
     $("chips").addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("button[data-ml]");
       if (b) setQty(+b.getAttribute("data-ml"));
@@ -3616,7 +3679,7 @@
       try {
         var id = await addFeed(ml, now);
         $("restIn").value = ""; updateRest();
-        flashGive(now, ml);
+        flashGive(now, ml); markFresh(id);
         try { if (navigator.vibrate) navigator.vibrate(18); } catch (e2) { /* ignoré */ }
         toast("Biberon de " + ml + " ml noté à " + fmtTime(now), function () { undoFeed(id); });
       } catch (e) { toast(errMsg(e)); }
