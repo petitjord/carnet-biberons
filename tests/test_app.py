@@ -161,8 +161,12 @@ def main():
         check("réveil de nuit : pas de « prochaine sieste »", "réveil de nuit" in pn.inner_text("#hmOv li.sleep"), pn.inner_text("#hmOv li.sleep"))
         ps, eps = page(br, url, seed())
         ps.evaluate("document.querySelector('#hmSeg [data-hm=sleep]').click()"); ps.wait_for_timeout(150)
-        ps.click('#sndBox [data-snd="pink"]'); ps.wait_for_timeout(400)
+        ps.click('#sndBox [data-snd="pink"]'); ps.wait_for_function("document.getElementById('sndAudio').duration > 10", timeout=15000)
         check("sons : bruit rose lancé (boucle générée) et rappel visible", ps.evaluate("document.getElementById('sndAudio').src.startsWith('blob:')") and not ps.locator("#sndPill").is_hidden())
+        check("sons : 17 sons en 5 catégories", ps.locator("#sndBox [data-snd]").count() == 17 and ps.locator("#sndBox .snd-cat").count() == 6)
+        ps.click('#sndBox [data-snd="lune"]')
+        ps.wait_for_function("document.getElementById('sndAudio').duration > 40", timeout=15000)
+        check("sons : berceuse générée et en lecture", not ps.evaluate("document.getElementById('sndAudio').paused"))
         ps.click("#sndPill [data-snd-stop]"); ps.wait_for_timeout(200)
         check("sons : Arrêter", ps.locator("#sndPill").is_hidden() and ps.evaluate("document.getElementById('sndAudio').paused"))
         # Nuit qui commence après minuit (sieste du soir avant) : rythme appris
