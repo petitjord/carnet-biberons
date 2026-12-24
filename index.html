@@ -1205,7 +1205,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v5.3 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v5.4 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -3703,7 +3703,9 @@
     }
     return n;
   }
+  /* Quantité proposée : le repère pour son âge (le même que sous « Prochain biberon ») ; sans date de naissance, sa quantité habituelle. */
   function usualQty() {
+    if (!noBirth()) return planFor(cur()).per;
     var f = state.feeds.slice(0, 6), n = {}, best = null;
     if (!f.length) return defaultMl;
     f.forEach(function (x) { var v = Math.round(x.ml / 10) * 10; n[v] = (n[v] || 0) + 1; });

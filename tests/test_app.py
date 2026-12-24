@@ -85,9 +85,9 @@ def main():
 
         # 1b. Quantité habituelle et barre du bas
         p2, _ = page(br, url, seed(feeds=[{"id": "a", "ts": T(16, 8, 0), "ml": 180, "by": "Maman"}, {"id": "b", "ts": T(16, 4, 0), "ml": 180, "by": "Maman"}]))
-        check("quantité = habituelle (180 ml)", "180 ml" in p2.inner_text("#gSub"), p2.inner_text("#gSub"))
+        check("quantité proposée = repère pour son âge (210 ml)", "210 ml" in p2.inner_text("#gSub") and "210 ml" in p2.inner_text("#hero"), p2.inner_text("#gSub"))
         p2.click("#qtyPlus"); p2.wait_for_timeout(100)
-        check("+ dans la barre du bas", "190 ml" in p2.inner_text("#gSub"))
+        check("+ dans la barre du bas", "220 ml" in p2.inner_text("#gSub"))
         p2.click('#hmSeg [data-hm="care"]'); p2.wait_for_timeout(200)
         check("barre du bas Santé : 3 boutons", p2.locator("#dCare [data-dk-kind]:visible").count() == 3)
         p2.click('#dCare [data-dk-kind="dose"]'); p2.wait_for_timeout(500)
