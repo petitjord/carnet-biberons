@@ -70,13 +70,16 @@ service cloud.firestore {
             || (request.resource.data.by is string && request.resource.data.by.size() <= 20));
     }
 
-    // Fiche du bébé
+    // Fiche du bébé (et réglages du planning de sommeil)
     match /families/{code}/baby/profile {
       allow read: if code.size() >= 16;
       allow create, update: if code.size() >= 16
-        && request.resource.data.keys().hasOnly(['name', 'birthDate'])
+        && request.resource.data.keys().hasOnly(['name', 'birthDate', 'naps', 'bed'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
-        && request.resource.data.birthDate is string && request.resource.data.birthDate.size() == 10;
+        && request.resource.data.birthDate is string && request.resource.data.birthDate.size() == 10
+        // Facultatif : nombre de siestes visé (1 à 5) et heure de coucher visée « HH:MM »
+        && (!('naps' in request.resource.data) || (request.resource.data.naps is int && request.resource.data.naps >= 1 && request.resource.data.naps <= 5))
+        && (!('bed' in request.resource.data) || (request.resource.data.bed is string && request.resource.data.bed.matches('^[0-2][0-9]:[0-5][0-9]$')));
       allow delete: if false;
     }
   }
