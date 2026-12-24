@@ -1111,6 +1111,43 @@
   .vit-week li.today { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #E3A43A 70%, transparent); }
   :root[data-theme="dark"] .k-vit, :root[data-theme="dark"] .vit-week li.ok { color: #F0C27A; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .k-vit, :root:not([data-theme="light"]) .vit-week li.ok { color: #F0C27A; } }
+
+  /* ===== Planning du jour (v5.9) ===== */
+  .sl-planbox { margin: 12px 0 4px; padding: 12px 14px 6px; border-radius: 18px; background: color-mix(in srgb, #7F8FD8 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+  .sl-planbox[hidden] { display: none; }
+  .sl-planbox h3 { margin: 0 0 6px; font-size: 15px; }
+  .sl-plan-day { list-style: none; margin: 0; padding: 0; }
+  .pl { display: grid; grid-template-columns: 52px 1fr; grid-template-areas: "t l" "t s"; column-gap: 10px; padding: 8px 0; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+  .pl:first-child { border-top: 0; }
+  .pl-t { grid-area: t; font: 700 16px/1.2 var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink); }
+  .pl-l { grid-area: l; font-weight: 650; font-size: 15px; }
+  .pl-s { grid-area: s; font-size: 13px; color: var(--muted); }
+  .pl.done .pl-t, .pl.done .pl-l { color: var(--muted); font-weight: 500; }
+  .pl.next .pl-t, .pl.next .pl-l { color: #4B5AA8; }
+  .pl.cur .pl-t, .pl.cur .pl-l { color: #4B5AA8; }
+  .pl.bed .pl-l { color: #3F4C99; }
+  :root[data-theme="dark"] .pl.next .pl-t, :root[data-theme="dark"] .pl.next .pl-l, :root[data-theme="dark"] .pl.bed .pl-l { color: #AEB8F0; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pl.next .pl-t, :root:not([data-theme="light"]) .pl.next .pl-l, :root:not([data-theme="light"]) .pl.bed .pl-l { color: #AEB8F0; } }
+
+  .field.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field.two > div { display: flex; flex-direction: column; gap: 6px; }
+  .field select { min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; padding: 0 10px; }
+  .set-auto { margin-top: -4px; }
+
+  /* ===== Sons pour dormir (v5.9) ===== */
+  .snd-box { margin: 12px 0 4px; padding: 12px 14px 6px; border-radius: 18px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+  .snd-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .snd-head h3 { margin: 0; font-size: 15px; }
+  .snd-stop { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--peach); color: #fff; font-weight: 700; }
+  .snd-list, .snd-time { display: flex; flex-wrap: wrap; gap: 6px; }
+  .snd-time { margin-top: 8px; }
+  .snd-list .chip[aria-pressed="true"]::before { content: "♪ "; }
+  .chip.sm { min-height: 36px; font-size: 13px; padding: 0 12px; }
+  .snd-pill { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; padding: 6px 6px 6px 12px; border-radius: 999px; background: color-mix(in srgb, #7F8FD8 16%, var(--surface)); color: var(--ink); font-size: 14px; font-weight: 600; }
+  .snd-pill[hidden] { display: none; }
+  .snd-pill svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .snd-pill span { flex: 1 1 auto; }
+  .snd-pill button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 0; background: var(--surface); color: var(--ink); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -1136,6 +1173,8 @@
       </ol>
     </div>
     <p class="unsync" id="unsync" role="status" hidden></p>
+    <div class="snd-pill" id="sndPill" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span></span><button type="button" data-snd-stop>Arrêter</button></div>
+    <audio id="sndAudio" loop playsinline preload="none"></audio>
     <div class="vit-banner" id="vitBanner" role="status" hidden><span class="care-ic k-vit sm" aria-hidden="true"></span><span>Vitamine D pas encore donnée aujourd'hui</span><button type="button" data-vit>Donnée</button></div>
     <div class="share-row" id="shareRow">
       <p id="shareStatus"></p>
@@ -1203,6 +1242,8 @@
     <section class="sleep" aria-labelledby="slH">
       <div class="sl-head"><h2 id="slH">Sommeil</h2><button type="button" class="sl-add" id="slAdd">+ Ajouter</button></div>
       <div id="slCard"></div>
+      <div class="sl-planbox" id="slPlan" hidden></div>
+      <div class="snd-box" id="sndBox"></div>
       <div class="sl-daybar" id="slDayBar"></div>
       <p class="sl-sum" id="slSum"></p>
       <ul class="care-list" id="slList"></ul>
@@ -1229,7 +1270,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v5.8 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v5.9 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -1372,6 +1413,11 @@
     <h3 class="set-h">Bébé</h3>
     <div class="field"><label for="fName">Prénom</label><input id="fName" maxlength="40" autocomplete="off"></div>
     <div class="field"><label for="fBirth">Date de naissance</label><input id="fBirth" type="date"></div>
+    <div class="field two">
+      <div><label for="fNaps">Siestes par jour</label><select id="fNaps"><option value="">Automatique</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
+      <div><label for="fBed">Coucher visé</label><input id="fBed" type="time" step="300"></div>
+    </div>
+    <p class="note set-auto" id="fAuto"></p>
     <div class="field"><label for="fDefault">Quantité d'un biberon au départ (ml) <small class="lab-hint">utilisée tant qu'aucun biberon n'est noté</small></label><input id="fDefault" type="number" inputmode="numeric" min="10" max="400" step="10" autocomplete="off"></div>
     <h3 class="set-h">Toi</h3>
     <div class="field"><label for="fMe">Mon prénom (affiché sur les biberons que je donne)</label><input id="fMe" maxlength="20" autocomplete="off" placeholder="Papa, Maman…"></div>
@@ -1813,7 +1859,10 @@
   function cleanProfile(o) {
     if (!o || typeof o !== "object") return null;
     if (typeof o.birthDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(o.birthDate)) return null;
-    return { name: String(o.name || "Bébé").slice(0, 40), birthDate: o.birthDate };
+    var p = { name: String(o.name || "Bébé").slice(0, 40), birthDate: o.birthDate };
+    var n = Number(o.naps); if (n >= 1 && n <= 5 && Math.round(n) === n) p.naps = n;
+    if (typeof o.bed === "string" && /^[0-2][0-9]:[0-5][0-9]$/.test(o.bed)) p.bed = o.bed;
+    return p;
   }
   function planFor(p) {
     var a = ageParts(p.birthDate, Date.now());
@@ -2387,8 +2436,10 @@
     for (i = 0; i < state.sleeps.length; i++) if (state.sleeps[i].end !== null) { lastS = state.sleeps[i]; break; }
     if (on) items.push(["sleep", "Sommeil", "Dort depuis " + fmtDur(now - on.start), "endormi à " + fmtTime(on.start)]);
     else if (lastS && now - lastS.end < 12 * 3600000) {
-      var sp = sleepPlan(), a = roundTo5(lastS.end + sp.lo * 60000), b = roundTo5(lastS.end + sp.hi * 60000), bed = new Date(a).getHours() >= 18 || new Date(now).getHours() >= 18;
-      items.push(["sleep", bed ? "Coucher" : "Sieste", b <= now ? "Maintenant" : "Entre " + fmtTime(a) + " et " + fmtTime(b), b <= now ? "fenêtre d'éveil dépassée" : "selon ses derniers éveils"]);
+      var sp = sleepPlan(), a = roundTo5(lastS.end + sp.lo * 60000), b = roundTo5(lastS.end + sp.hi * 60000), bed = new Date(a).getHours() >= 18 || new Date(now).getHours() >= 18, ns = nextSleepSlot(now);
+      if (ns) { a = roundTo5(ns.from); b = roundTo5(ns.to); bed = ns.kind === "bed"; }
+      var dpn = dayPlan(now), nwk = dpn && dpn.night && !dpn.on;
+      if (!nwk) items.push(["sleep", bed ? "Coucher" : "Sieste", b <= now ? "Maintenant" : "Entre " + fmtTime(a) + " et " + fmtTime(b), b <= now ? "fenêtre d'éveil dépassée" : "selon ses derniers éveils"]);
     }
     var ds = doseStatus(now);
     if (ds) items.push(["care", "Doliprane", ds.ok ? "Possible" : "Pas avant " + fmtTime(ds.next), ds.n24 + (ds.n24 > 1 ? " prises" : " prise") + " sur 24 h · repère de la notice"]);
@@ -2756,6 +2807,121 @@
     var lo = perso ? mid - 15 : r[0], hi = perso ? mid + 15 : r[1];
     return { months: a.months, r: r, lo: lo, hi: hi, perso: perso, n: samples.length };
   }
+  /* ---------- Planning du jour (siestes restantes et coucher) ----------
+     Éveils plus courts le matin, plus longs avant le coucher ; durée de sieste, nombre de siestes et heure du coucher
+     tirés de ses habitudes (7 derniers jours) ou des réglages de la fiche, sinon de repères pour son âge. */
+  function napsByAge(m) { return m < 3 ? 4 : m < 4 ? 4 : m < 7 ? 3 : m < 15 ? 2 : m < 30 ? 1 : 0; }
+  function napLenByAge(m) { return m < 3 ? 50 : m < 6 ? 70 : m < 9 ? 80 : m < 12 ? 85 : 100; }
+  function isNapRec(x) { return !nightStart(x.start) && (x.end === null || x.end - x.start < 4 * 3600000); }
+  function minOfDay(ts) { var d = new Date(ts); return d.getHours() * 60 + d.getMinutes(); }
+  function sleepHabits() {
+    var now = Date.now(), t0 = midnight(now).getTime(), lim = t0 - 7 * DAY, done = state.sleeps.filter(function (x) { return x.end !== null && x.end > lim && x.start < t0; });
+    var lens = done.filter(isNapRec).map(function (x) { return (x.end - x.start) / 60000; }).filter(function (m) { return m >= 15 && m <= 240; });
+    var beds = [], wakes = [], counts = [], wf = [], wm = [], wl = [];
+    for (var d = 1; d <= 7; d++) {
+      var a = t0 - d * DAY, b = a + DAY;
+      var ev = done.filter(function (x) { return x.start >= a + 17.5 * 3600000 && x.start < b && nightStart(x.start); }).sort(function (x, y) { return x.start - y.start; })[0];
+      if (ev) beds.push(minOfDay(ev.start));
+      var mo = done.filter(function (x) { return x.end >= a + 4 * 3600000 && x.end < a + 10 * 3600000 && (nightStart(x.start) || x.end - x.start >= 5 * 3600000); }).sort(function (x, y) { return y.end - x.end; })[0];
+      if (mo) {
+        wakes.push(minOfDay(mo.end));
+        var dn = done.filter(function (x) { return x.start >= mo.end && x.start < b && isNapRec(x); }).sort(function (x, y) { return x.start - y.start; });
+        counts.push(dn.length);
+        var gap = function (m) { return m >= 20 && m <= 6 * 60 ? m : null; }, g;
+        if (dn.length) {
+          if ((g = gap((dn[0].start - mo.end) / 60000)) !== null) wf.push(g);
+          for (var q = 1; q < dn.length; q++) if ((g = gap((dn[q].start - dn[q - 1].end) / 60000)) !== null) wm.push(g);
+          if (ev && ev.start > dn[dn.length - 1].end && (g = gap((ev.start - dn[dn.length - 1].end) / 60000)) !== null) wl.push(g);
+        }
+      }
+    }
+    return { napLen: lens.length >= 5 ? median(lens) : null, bed: beds.length >= 3 ? median(beds) : null, wake: wakes.length >= 3 ? median(wakes) : null, naps: counts.length >= 3 ? Math.round(median(counts)) : null, nNap: lens.length, nBed: beds.length, nDay: counts.length,
+      wFirst: wf.length >= 3 ? median(wf) : null, wMid: wm.length >= 3 ? median(wm) : null, wLast: wl.length >= 3 ? median(wl) : null };
+  }
+  function prefBed() { var b = state.profile && state.profile.bed; if (!b) return null; var p = b.split(":"); return +p[0] * 60 + +p[1]; }
+  function dayPlan(now) {
+    now = now || Date.now();
+    if (noBirth()) return null;
+    var months = ageParts(cur().birthDate, now).months;
+    if (months < 2) return null;
+    var H = sleepHabits(), sp = sleepPlan(), mid = sp.perso ? (sp.lo + sp.hi) / 2 : (sp.r[0] + sp.r[1]) / 2;
+    var napLen = Math.round(H.napLen || napLenByAge(months)), napsN = (state.profile && state.profile.naps) || H.naps || napsByAge(months);
+    var bedMin = prefBed() || H.bed || (months < 3 ? 20 * 60 : 19 * 60 + 30);
+    var src = { naps: state.profile && state.profile.naps ? "réglage" : H.naps ? "habitude" : "âge", bed: prefBed() ? "réglage" : H.bed ? "habitude" : "âge", len: H.napLen ? "habitude" : "âge" };
+    var on = ongoingSleep(), night = nightSleep();
+    var t0 = midnight(now).getTime(), bedTs = t0 + bedMin * 60000;
+    if (night) return { night: true, on: night, wake: H.wake, napsN: napsN, src: src };
+    var lastEnd = null; for (var i = 0; i < state.sleeps.length; i++) if (state.sleeps[i].end !== null) { lastEnd = state.sleeps[i]; break; }
+    var todayNaps = state.sleeps.filter(function (x) { return x.start >= t0 + 5 * 3600000 && x.start < now && isNapRec(x); }).sort(function (a, b) { return a.start - b.start; });
+    var t, ongoingNap = on && !night ? on : null;
+    if (ongoingNap) t = Math.max(now + 5 * 60000, ongoingNap.start + napLen * 60000);
+    else if (lastEnd && now - lastEnd.end < 14 * 3600000) t = lastEnd.end;
+    else return null;
+    if (!ongoingNap && lastEnd && minOfDay(lastEnd.end) < 5 * 60 && dayKey(lastEnd.end) === dayKey(now) && now - lastEnd.end < 3 * 3600000 && minOfDay(now) < 5 * 60) return { night: true, on: null, wake: H.wake, napsN: napsN, src: src };
+    if (now > bedTs + 3 * 3600000) bedTs += DAY;
+    var done = todayNaps.length, ramp = function (k) { return napsN <= 0 ? 1.2 : 0.85 + 0.35 * Math.min(k, napsN) / napsN; };
+    /* Éveils de base selon la position (0 = premier du matin, napsN = dernier avant le coucher).
+       Appris sur ses journées si le nombre de siestes est celui de ses habitudes, sinon rampe sur son éveil moyen. */
+    var useL = src.naps === "habitude";
+    var base = function (k) { return k >= napsN ? ((useL && H.wLast) || mid * 1.2) : k === 0 ? ((useL && H.wFirst) || mid * ramp(0)) : ((useL && H.wMid) || mid * ramp(k)); };
+    var capHi = src.naps === "réglage" || src.bed === "réglage" ? 1.8 : 1.25;
+    /* Construit la journée avec R siestes restantes, en étirant ou resserrant les éveils pour viser l'heure du coucher */
+    function build(R, cat) {
+      var ws = [], lens = [], j;
+      for (j = 0; j < R; j++) { ws.push(base(done + j)); lens.push(cat && j === R - 1 ? 30 : napLen); }
+      ws.push(base(napsN));
+      var sumW = ws.reduce(function (x, y) { return x + y; }, 0), sumL = lens.reduce(function (x, y) { return x + y; }, 0);
+      var raw = ((bedTs - t) / 60000 - sumL) / sumW, sc = Math.min(capHi, Math.max(0.8, raw));
+      var cur = t, its = [], ok = true;
+      for (j = 0; j < R; j++) {
+        var st = cur + ws[j] * sc * 60000, late = false;
+        if (st < now) { st = now; late = true; }
+        var en = st + lens[j] * 60000;
+        if (en + base(napsN) * 0.8 * 60000 > bedTs + 45 * 60000) ok = false;
+        its.push({ kind: cat && j === R - 1 ? "cat" : "nap", n: done + j + 1, start: late ? roundTo5(now) : roundTo5(st), end: roundTo5(en), late: late });
+        cur = en;
+      }
+      return { items: its, bed: cur + ws[R] * sc * 60000, raw: raw, ok: ok };
+    }
+    var rem = Math.max(0, napsN - done), plan = null;
+    for (var R = rem; R >= 0; R--) { var c = build(R, false); if (c.ok && (c.raw >= 0.75 || R === 0)) { plan = c; break; } }
+    if (!plan) plan = build(0, false);
+    /* Beaucoup trop de temps avant le coucher (sieste sautée, siestes très courtes) : petite sieste de 30 min, sauf réglage */
+    if (plan.raw > 1.45 && src.naps !== "réglage") { var c2 = build(plan.items.length + 1, true); if (c2.ok && c2.raw >= 0.8) plan = c2; }
+    var items = plan.items, bed = plan.bed, tol = src.bed === "réglage" ? 30 : 60;
+    bed = Math.min(bedTs + tol * 60000, Math.max(bedTs - tol * 60000, bed));
+    bed = Math.max(bed, now);
+    return { night: false, ongoingNap: ongoingNap, todayNaps: todayNaps, items: items, bed: roundTo5(bed), napsN: napsN, napLen: napLen, mid: mid, bedMin: bedMin, src: src, H: H, sp: sp, learned: useL && !!(H.wFirst || H.wMid || H.wLast) };
+  }
+  /* Prochain rendez-vous de sommeil : { kind: nap|cat|bed, start, from, to } */
+  function nextSleepSlot(now) {
+    var P = dayPlan(now); if (!P || P.night || P.ongoingNap) return null;
+    var it = P.items[0] || { kind: "bed", start: P.bed };
+    return { kind: it.kind, start: it.start, from: it.start - 15 * 60000, to: it.start + 15 * 60000, plan: P };
+  }
+  function renderPlanList() {
+    var el = $("slPlan"); if (!el) return;
+    var now = Date.now(), P = dayPlan(now);
+    if (!P) { el.innerHTML = ""; el.hidden = true; return; }
+    el.hidden = false;
+    if (P.night) {
+      el.innerHTML = '<h3>Planning</h3><p class="sl-basis">Nuit en cours' + (P.wake ? " · réveil habituel vers " + clockMin(P.wake) : "") + '. Le planning de demain se calcule à son réveil.</p>';
+      return;
+    }
+    var rows = P.todayNaps.map(function (x, i) {
+      var cur = x.end === null;
+      return '<li class="pl ' + (cur ? "cur" : "done") + '"><span class="pl-t">' + fmtTime(x.start) + '</span><span class="pl-l">Sieste ' + (i + 1) + '</span><span class="pl-s">' + (cur ? "en cours, réveil vers " + fmtTime(roundTo5(Math.max(now, x.start + P.napLen * 60000))) : fmtDur(x.end - x.start) + " ✓") + '</span></li>';
+    });
+    P.items.forEach(function (x, i) {
+      rows.push('<li class="pl' + (i === 0 && !P.ongoingNap ? " next" : "") + '"><span class="pl-t">' + (x.late ? "Maint." : fmtTime(x.start)) + '</span><span class="pl-l">' + (x.kind === "cat" ? "Petite sieste" : "Sieste " + x.n) + '</span><span class="pl-s">' + (x.kind === "cat" ? "30 min pour tenir jusqu'au coucher" : "environ " + fmtDur(x.end - x.start)) + '</span></li>');
+    });
+    rows.push('<li class="pl bed' + (!P.items.length && !P.ongoingNap ? " next" : "") + '"><span class="pl-t">' + fmtTime(P.bed) + '</span><span class="pl-l">Coucher</span><span class="pl-s">pour la nuit</span></li>');
+    var srcTxt = { "réglage": "ton réglage", "habitude": "ses habitudes", "âge": "son âge" };
+    el.innerHTML = '<h3>Planning d\'aujourd\'hui</h3><ol class="sl-plan-day">' + rows.join("") + '</ol>' +
+      '<p class="sl-basis">' + P.napsN + (P.napsN > 1 ? " siestes" : " sieste") + " (" + srcTxt[P.src.naps] + ") · coucher vers " + clockMin(P.bedMin) + " (" + srcTxt[P.src.bed] + ") · siestes d'environ " + fmtDur(P.napLen * 60000) + " (" + srcTxt[P.src.len] + "). " + (P.learned ? "Éveils tirés de ses journées : plus courts le matin, plus longs avant le coucher." : "Les éveils s'allongent au fil de la journée.") + " C'est un repère : suis aussi ses signes de fatigue.</p>";
+  }
+  function clockMin(m) { m = Math.round(m) % (24 * 60); return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }
+
   function hm(ts) { var d = new Date(ts); return d.getHours() + " h " + pad(d.getMinutes()); }
   function roundTo5(ts) { return Math.round(ts / 300000) * 300000; }
 
@@ -2769,22 +2935,26 @@
     } else {
       var last = null; for (var i = 0; i < state.sleeps.length; i++) if (state.sleeps[i].end !== null) { last = state.sleeps[i]; break; }
       var p = sleepPlan(), prog = "", pred = "";
-      if (last && now - last.end < 12 * 3600000) {
+      var slot = last ? nextSleepSlot(now) : null, DPn = dayPlan(now), nightWake = DPn && DPn.night && !DPn.on;
+      if (slot) { p = { lo: (slot.from - last.end) / 60000, hi: (slot.to - last.end) / 60000, perso: p.perso, n: p.n, months: p.months, r: p.r }; }
+      if (nightWake) pred = '<p class="sl-pred">Réveil pendant la nuit : garde la pièce sombre et calme, et recouche-le dès qu\'il montre des signes de fatigue.</p>';
+      else if (last && now - last.end < 12 * 3600000) {
         var el = (now - last.end) / 60000, from = roundTo5(last.end + p.lo * 60000), to = roundTo5(last.end + p.hi * 60000), lvl = el < p.lo ? "ok" : el <= p.hi ? "now" : "late";
         var pct = Math.min(100, el / (p.hi * 1.15) * 100), a = p.lo / (p.hi * 1.15) * 100, b = 100 / 1.15;
         prog = '<div class="sl-bar ' + lvl + '" role="img" aria-label="Fenêtre d\'éveil"><i class="win" style="left:' + a.toFixed(1) + '%;width:' + (b - a).toFixed(1) + '%"></i><i class="fill" style="width:' + pct.toFixed(1) + '%"></i></div>';
-        var bed = new Date(from).getHours() >= 18 || new Date(now).getHours() >= 18;
-        var what = bed ? "Coucher pour la nuit" : "Prochaine sieste";
+        var bed = slot ? slot.kind === "bed" : (new Date(from).getHours() >= 18 || new Date(now).getHours() >= 18);
+        var what = bed ? "Coucher pour la nuit" : slot && slot.kind === "cat" ? "Petite sieste" : "Prochaine sieste";
         pred = '<p class="sl-pred ' + lvl + '">' + (lvl === "late" ? "<b>Fenêtre d'éveil dépassée</b> : il risque d'être trop fatigué, c'est le moment de le coucher." :
           lvl === "now" ? "<b>C'est le bon moment</b> pour " + (bed ? "le coucher" : "la sieste") + " (jusqu'à " + hm(to) + ")." :
           "<b>" + what + "</b> entre " + hm(from) + " et " + hm(to) + ".") + '</p>' +
-          '<p class="sl-basis">' + (p.perso ? "Calculé sur ses " + p.n + " derniers éveils et son âge." : "Repère pour " + (p.months < 1 ? "un nouveau-né" : p.months + " mois") + " : " + fmtDur(p.r[0] * 60000) + " à " + fmtDur(p.r[1] * 60000) + " d'éveil. Ça s'affinera avec ses habitudes.") + '</p>';
+          (slot ? "" : '<p class="sl-basis">' + (p.perso ? "Calculé sur ses " + p.n + " derniers éveils et son âge." : "Repère pour " + (p.months < 1 ? "un nouveau-né" : p.months + " mois") + " : " + fmtDur(p.r[0] * 60000) + " à " + fmtDur(p.r[1] * 60000) + " d'éveil. Ça s'affinera avec ses habitudes.") + '</p>');
       }
       card = '<div class="sl-state"><span class="sl-ic">' + SUN + '</span><div class="sl-txt"><span class="k">' + (last && now - last.end < 60000 ? "Vient de se réveiller" : "Éveillé depuis") + '</span><span class="v">' + (last ? (now - last.end < 60000 ? "à l'instant" : fmtDur(now - last.end)) : "—") + '</span>' +
         '<span class="s">' + (last ? "Réveillé à " + fmtTime(last.end) + (dayKey(last.end) !== dayKey(now) ? " (" + dayLabel(last.end).toLowerCase() + ")" : "") : "Note son premier dodo pour lancer les prévisions") + '</span></div></div>' + prog + pred +
         '<button type="button" class="sl-go" id="slStart">' + MOON + '<span>Il s\'endort</span></button>';
     }
     $("slCard").innerHTML = card;
+    renderPlanList();
     /* Frise de la journée et liste */
     var t0 = midnight(now).getTime(), t1 = t0 + DAY, segs = "", tick = "";
     var todays = state.sleeps.filter(function (s) { return sEnd(s) > t0 && s.start < t1; });
@@ -3735,7 +3905,8 @@
     return { ms: pl.gap * 3600000, perso: false, n: out.length };
   }
   /* Sommeil de nuit en cours (commencé entre 19 h et 5 h) */
-  function nightSleep() { var o = ongoingSleep(); if (!o) return null; var h = new Date(o.start).getHours(); return h >= 19 || h < 5 ? o : null; }
+  function nightStart(ts) { var d = new Date(ts), m = d.getHours() * 60 + d.getMinutes(); return m >= 18 * 60 + 30 || m < 5 * 60; }
+  function nightSleep() { var o = ongoingSleep(); return o && nightStart(o.start) ? o : null; }
   function nextFeed(pl) {
     var last = state.feeds[0];
     if (!last) return null;
@@ -3832,6 +4003,9 @@
     $("fName").value = p.name || "";
     $("fBirth").value = p.birthDate;
     $("fBirth").max = iso(new Date());
+    $("fNaps").value = state.profile && state.profile.naps ? String(state.profile.naps) : "";
+    $("fBed").value = state.profile && state.profile.bed ? state.profile.bed : "";
+    try { var Hb = sleepHabits(), mo = ageParts(p.birthDate, Date.now()).months; $("fAuto").textContent = "Laisse vide pour suivre ses habitudes : en ce moment " + (Hb.naps || napsByAge(mo)) + " siestes et coucher vers " + clockMin(Hb.bed || 19 * 60 + 30) + (Hb.naps || Hb.bed ? " (d'après ses derniers jours)." : " (repère pour son âge)."); } catch (e4) { $("fAuto").textContent = ""; }
     syncFeteStyle();
     $("fDefault").value = defaultMl;
     $("fMe").value = curBy();
@@ -3852,6 +4026,8 @@
     else if ((today - b) / DAY > 1100) err = "Cette application suit les bébés jusqu'à 3 ans environ.";
     if (err) { $("formErr").textContent = err; $("formErr").hidden = false; return; }
     var p = { name: ($("fName").value.trim() || "Bébé").slice(0, 40), birthDate: birth };
+    var nv = parseInt($("fNaps").value, 10); if (nv >= 1 && nv <= 5) p.naps = nv;
+    var bv = $("fBed").value; if (/^[0-2][0-9]:[0-5][0-9]$/.test(bv)) p.bed = bv;
     var me = cleanBy($("fMe").value);
     try { if (me) localStorage.setItem("carnet-biberons:moi", me); else localStorage.removeItem("carnet-biberons:moi"); } catch (e3) { /* ignoré */ }
     dm = Math.round(dm / 10) * 10;
@@ -3886,8 +4062,11 @@
     var sl;
     if (on) sl = ["sleep", "Dort", fmtDur(now - on.start), !nightSleep() && now - on.start > 4 * 3600000 ? '<b class="due">réveil oublié ?</b>' : "depuis " + fmtTime(on.start)];
     else if (lastS && now - lastS.end < 12 * 3600000) {
-      var p = sleepPlan(), el = (now - lastS.end) / 60000, bedT = new Date(roundTo5(lastS.end + p.lo * 60000)).getHours() >= 18 || new Date(now).getHours() >= 18, wd = bedT ? "coucher" : "sieste";
-      sl = ["sleep", "Éveillé", now - lastS.end < 60000 ? "à l'instant" : fmtDur(now - lastS.end), el > p.hi ? '<b class="due">' + wd + ' !</b>' : el >= p.lo ? '<b class="due">bon moment</b>' : wd + " vers " + fmtTime(roundTo5(lastS.end + p.lo * 60000))];
+      var p = sleepPlan(), el = (now - lastS.end) / 60000, slt = nextSleepSlot(now), dpt = dayPlan(now);
+      if (slt) p = { lo: (slt.from - lastS.end) / 60000, hi: (slt.to - lastS.end) / 60000 };
+      var bedT = slt ? slt.kind === "bed" : (new Date(roundTo5(lastS.end + p.lo * 60000)).getHours() >= 18 || new Date(now).getHours() >= 18), wd = bedT ? "coucher" : "sieste";
+      sl = ["sleep", "Éveillé", now - lastS.end < 60000 ? "à l'instant" : fmtDur(now - lastS.end), el > p.hi ? '<b class="due">' + wd + ' !</b>' : el >= p.lo ? '<b class="due">' + wd + ' maintenant</b>' : wd + " vers " + fmtTime(roundTo5(lastS.end + p.lo * 60000))];
+      if (dpt && dpt.night && !dpt.on) sl = ["sleep", "Éveillé", fmtDur(now - lastS.end), "réveil de nuit"];
     } else if (lastS) sl = ["sleep", "Éveillé", fmtDur(now - lastS.end), "depuis " + (dayKey(lastS.end) === dayKey(now) ? fmtTime(lastS.end) : dayLabel(lastS.end).toLowerCase())];
     else sl = ["sleep", "Sommeil", "—", "rien de noté"];
     var poop = null, temp = null;
@@ -4383,6 +4562,74 @@
       '<ul class="vit-week" aria-label="Vitamine D, 7 derniers jours">' + dots + '</ul>';
   }
 
+  /* ---------- Sons pour dormir : générés sur place (boucle audio sans fichier) ---------- */
+  var SOUNDS = [["pink", "Bruit rose"], ["white", "Bruit blanc"], ["brown", "Bruit doux"], ["shush", "Chut chut"], ["heart", "Cœur"]];
+  var sndCache = {}, sndKind = null, sndTimer = null, sndEnd = 0, sndMin = 60;
+  function makeWav(kind) {
+    var R = 22050, seg = kind === "shush" ? 1.6 : kind === "heart" ? 0.8 : 1, N = Math.round(R * (kind === "shush" ? 12.8 : kind === "heart" ? 12 : 12)), F = R, x = new Float32Array(N + F), i;
+    var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, br = 0, lp = 0;
+    for (i = 0; i < N + F; i++) {
+      var w = Math.random() * 2 - 1, v;
+      if (kind === "white") v = w * 0.5;
+      else if (kind === "brown") { br = (br + 0.02 * w) / 1.02; v = br * 3.2; }
+      else {
+        b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852;
+        b3 = 0.8665 * b3 + w * 0.3104856; b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898;
+        v = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11; b6 = w * 0.115926;
+      }
+      if (kind === "shush") { lp += 0.25 * (v - lp); var hp = v - lp, ph = (i / R) % seg, env = ph < 1.1 ? Math.pow(Math.sin(Math.PI * ph / 1.1), 1.6) : 0; v = hp * (0.12 + 1.5 * env); }
+      if (kind === "heart") {
+        var tb = (i / R) % seg, thump = function (t0, a) { var t = tb - t0; return t < 0 ? 0 : a * Math.exp(-t * 22) * (Math.sin(2 * Math.PI * 52 * t) + 0.35 * Math.sin(2 * Math.PI * 104 * t)); };
+        br = (br + 0.02 * w) / 1.02; v = thump(0, 0.75) + thump(0.27, 0.5) + br * 0.6;
+      }
+      x[i] = v;
+    }
+    /* boucle sans couture : fondu enchaîné de la fin sur le début (sauf rythmes, déjà périodiques) */
+    if (kind !== "shush" && kind !== "heart") for (i = 0; i < F; i++) { var k = i / F; x[i] = x[i] * k + x[N + i] * (1 - k); }
+    var peak = 0, ss = 0; for (i = 0; i < N; i++) { peak = Math.max(peak, Math.abs(x[i])); ss += x[i] * x[i]; }
+    /* même volume perçu pour tous les sons (niveau moyen), sans saturer */
+    var rms = Math.sqrt(ss / N) || 1, g = Math.min(0.1 / rms, 0.85 / (peak || 1)), buf = new ArrayBuffer(44 + N * 2), dv = new DataView(buf);
+    var ws = function (o, t) { for (var j = 0; j < t.length; j++) dv.setUint8(o + j, t.charCodeAt(j)); };
+    ws(0, "RIFF"); dv.setUint32(4, 36 + N * 2, true); ws(8, "WAVEfmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, R, true); dv.setUint32(28, R * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); ws(36, "data"); dv.setUint32(40, N * 2, true);
+    for (i = 0; i < N; i++) dv.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i] * g)) * 32767, true);
+    return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+  }
+  function sndLabel(k) { for (var i = 0; i < SOUNDS.length; i++) if (SOUNDS[i][0] === k) return SOUNDS[i][1]; return ""; }
+  function playSound(kind) {
+    var a = $("sndAudio");
+    if (!sndCache[kind]) sndCache[kind] = makeWav(kind);
+    a.src = sndCache[kind]; a.loop = true;
+    var pr = a.play(); if (pr && pr.catch) pr.catch(function () { toast("Touche à nouveau pour lancer le son."); });
+    sndKind = kind;
+    try { localStorage.setItem("carnet-biberons:snd", kind); } catch (e) { /* ignoré */ }
+    if ("mediaSession" in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: sndLabel(kind), artist: "Carnet de biberons" }); navigator.mediaSession.setActionHandler("pause", stopSound); navigator.mediaSession.setActionHandler("stop", stopSound); } catch (e2) { /* ignoré */ } }
+    clearTimeout(sndTimer); sndEnd = sndMin ? Date.now() + sndMin * 60000 : 0;
+    if (sndMin) sndTimer = setTimeout(stopSound, sndMin * 60000);
+    renderSounds();
+  }
+  function stopSound() { var a = $("sndAudio"); a.pause(); clearTimeout(sndTimer); sndKind = null; sndEnd = 0; renderSounds(); }
+  function renderSounds() {
+    var el = $("sndBox"); if (!el) return;
+    var playing = !!sndKind;
+    el.innerHTML = '<div class="snd-head"><h3>Sons pour dormir</h3>' + (playing ? '<button type="button" class="snd-stop" data-snd-stop>Arrêter</button>' : "") + '</div>' +
+      '<div class="snd-list" role="group" aria-label="Sons">' + SOUNDS.map(function (x) { return '<button type="button" class="chip" data-snd="' + x[0] + '" aria-pressed="' + (sndKind === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>' +
+      '<div class="snd-time" role="group" aria-label="Durée">' + [[30, "30 min"], [60, "1 h"], [0, "Sans arrêt"]].map(function (x) { return '<button type="button" class="chip sm" data-snd-min="' + x[0] + '" aria-pressed="' + (sndMin === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>' +
+      '<p class="sl-basis">' + (playing ? "En cours : " + sndLabel(sndKind) + (sndEnd ? ", jusqu'à " + fmtTime(sndEnd) : ", sans arrêt") + ". " : "") + "Pose le téléphone loin de son lit et garde un volume bas (boutons du téléphone). Sur iPhone, le son peut s'arrêter si l'écran se verrouille.</p>";
+    var pill = $("sndPill"); pill.hidden = !playing; if (playing) pill.querySelector("span").textContent = sndLabel(sndKind) + (sndEnd ? " · jusqu'à " + fmtTime(sndEnd) : "");
+  }
+  function bindSounds() {
+    try { var m = localStorage.getItem("carnet-biberons:sndMin"); if (m !== null && [0, 30, 60].indexOf(+m) >= 0) sndMin = +m; } catch (e) { /* ignoré */ }
+    document.addEventListener("click", function (e) {
+      var t = e.target.closest && e.target.closest("[data-snd],[data-snd-stop],[data-snd-min]"); if (!t) return;
+      if (t.hasAttribute("data-snd-stop")) { stopSound(); return; }
+      if (t.hasAttribute("data-snd-min")) { sndMin = +t.getAttribute("data-snd-min"); try { localStorage.setItem("carnet-biberons:sndMin", String(sndMin)); } catch (e2) { /* ignoré */ } if (sndKind) playSound(sndKind); else renderSounds(); return; }
+      var k = t.getAttribute("data-snd"); if (sndKind === k) stopSound(); else playSound(k);
+    });
+    $("sndAudio").addEventListener("pause", function () { if (sndKind && $("sndAudio").ended !== false) { /* ignoré */ } });
+    renderSounds();
+  }
+
   /* ---------- Barre d'action en bas, selon la rubrique ---------- */
   function syncDock() {
     var d = $("dock"), on = curTab === "feeds";
@@ -4552,7 +4799,7 @@
   applyTheme(loadTheme(), false);
   loadLocal();
   try { var savedCode = normCode(localStorage.getItem(LS_CODE)); if (validCode(savedCode)) state.code = savedCode; } catch (e) { /* ignoré */ }
-  fillFeedChips(); document.querySelectorAll("[data-face]").forEach(function (x) { x.innerHTML = LIKE[x.getAttribute("data-face")][0]; }); bind(); bindRecap(); bindDock(); openSince();
+  fillFeedChips(); document.querySelectorAll("[data-face]").forEach(function (x) { x.innerHTML = LIKE[x.getAttribute("data-face")][0]; }); bind(); bindRecap(); bindDock(); bindSounds(); openSince();
   document.querySelector("#vitBanner .care-ic").innerHTML = VIT_IC;
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-vit]")) giveVit(); });
   $("welcomeJoin").addEventListener("click", function () { openShare(); });

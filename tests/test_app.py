@@ -134,6 +134,39 @@ def main():
         check("vitamine D : « Donnée à 08:40 par Maman » dans Santé", "08:40" in pv2.inner_text("#vitCard") and "Maman" in pv2.inner_text("#vitCard") and pv2.locator("#vitBanner").is_hidden())
         check("pas d'erreur JS (vitamine D)", not (ev_ or ew7 or ev2), ev_ + ew7 + ev2)
 
+        # 1a-sexies. Planning du jour (siestes et coucher), réglages, sons
+        def wk(days, pat):
+            out = []
+            for d in days:
+                for a, b in pat:
+                    out.append({"id": "w%d_%d" % (d, a), "start": T(d, 0, 0) + a * 60000, "end": T(d, 0, 0) + b * 60000, "by": "Maman"})
+            return out
+        P3 = [(19 * 60 + 30, 30 * 60 + 30), (8 * 60 + 15, 9 * 60 + 30), (11 * 60 + 45, 13 * 60), (15 * 60 + 30, 16 * 60 + 15)]
+        hab = wk(range(9, 15), P3) + [{"id": "n15", "start": T(15, 19, 30), "end": T(16, 6, 30), "by": "Maman"}]
+        pp, epp = page(br, url, seed(sleeps=hab[::-1]), now="2026-12-16T07:00:00+01:00")
+        pp.evaluate("document.querySelector('#hmSeg [data-hm=sleep]').click()"); pp.wait_for_timeout(200)
+        pl = pp.inner_text("#slPlan")
+        check("planning : 3 siestes et coucher selon ses habitudes", pl.count("Sieste") == 3 and "Coucher" in pl and "ses habitudes" in pl, pl)
+        import re as _re
+        hrs = _re.findall(r"(\d\d):(\d\d)\n", pl)
+        first = int(hrs[0][0]) * 60 + int(hrs[0][1]) if hrs else 0
+        bedm = int(hrs[-1][0]) * 60 + int(hrs[-1][1]) if hrs else 0
+        check("planning : 1re sieste vers 08:15 et coucher vers 19:30 (±20 min)", abs(first - (8 * 60 + 15)) <= 20 and abs(bedm - (19 * 60 + 30)) <= 20, hrs)
+        pp.evaluate("document.getElementById('editBtn').click()"); pp.wait_for_timeout(400)
+        pp.select_option("#fNaps", "2"); pp.fill("#fBed", "20:30"); pp.evaluate("document.querySelector('#profileForm [type=submit]').click()"); pp.wait_for_timeout(400)
+        prof = json.loads(pp.evaluate("localStorage.getItem('carnet-biberons:v1')"))["profile"]
+        pl2 = pp.inner_text("#slPlan")
+        check("réglages : 2 siestes et coucher 20:30 enregistrés et appliqués", prof.get("naps") == 2 and prof.get("bed") == "20:30" and pl2.count("Sieste") == 2 and "ton réglage" in pl2, (prof, pl2))
+        pn, epn = page(br, url, seed(sleeps=(hab[:-1] + [{"id": "nw", "start": T(15, 19, 30), "end": T(16, 2, 50), "by": "Maman"}])[::-1]), now="2026-12-16T03:10:00+01:00")
+        check("réveil de nuit : pas de « prochaine sieste »", "réveil de nuit" in pn.inner_text("#hmOv li.sleep"), pn.inner_text("#hmOv li.sleep"))
+        ps, eps = page(br, url, seed())
+        ps.evaluate("document.querySelector('#hmSeg [data-hm=sleep]').click()"); ps.wait_for_timeout(150)
+        ps.click('#sndBox [data-snd="pink"]'); ps.wait_for_timeout(400)
+        check("sons : bruit rose lancé (boucle générée) et rappel visible", ps.evaluate("document.getElementById('sndAudio').src.startsWith('blob:')") and not ps.locator("#sndPill").is_hidden())
+        ps.click("#sndPill [data-snd-stop]"); ps.wait_for_timeout(200)
+        check("sons : Arrêter", ps.locator("#sndPill").is_hidden() and ps.evaluate("document.getElementById('sndAudio').paused"))
+        check("pas d'erreur JS (planning, sons)", not (epp or epn or eps), epp + epn + eps)
+
         # 1b. Quantité habituelle et barre du bas
         p2, _ = page(br, url, seed(feeds=[{"id": "a", "ts": T(16, 8, 0), "ml": 180, "by": "Maman"}, {"id": "b", "ts": T(16, 4, 0), "ml": 180, "by": "Maman"}]))
         check("quantité proposée = repère pour son âge (210 ml)", "210 ml" in p2.inner_text("#gSub") and "210 ml" in p2.inner_text("#hero"), p2.inner_text("#gSub"))
