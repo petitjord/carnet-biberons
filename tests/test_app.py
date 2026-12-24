@@ -89,6 +89,35 @@ def main():
         check("3 biberons à moins de la moitié : signal prudent", not pb.locator("#appetite").is_hidden() and "médecin" in pb.inner_text("#appetite"))
         check("pas d'erreur JS (ajustement)", not ea and not eb, ea + eb)
 
+        # 1a-quater. Vérification des calculs (v5.7)
+        r3 = [{"id": "r%d" % k, "ts": T(15, 6, 0) + k * 3 * 3600000, "ml": 180, "by": "Maman"} for k in range(6)] + \
+             [{"id": "q%d" % k, "ts": T(16, 6, 0) + k * 3 * 3600000, "ml": 180, "by": "Maman"} for k in range(3)]
+        p1, e1 = page(br, url, seed(feeds=r3[::-1]))
+        check("1. rythme réel de 3 h utilisé (12:00 → 15:00)", "Vers 15:00" in p1.inner_text("#hero"), p1.inner_text("#hero"))
+        ngt = [{"id": "z%d" % k, "ts": T(16, 8 + 3 * k, 0), "ml": 180, "by": "Maman"} for k in range(5)][::-1]
+        p2n, e2 = page(br, url, seed(feeds=ngt, sleeps=[{"id": "sn", "start": T(16, 20, 15), "end": None, "by": "Maman"}]), now="2026-12-17T03:00:00+01:00")
+        h2 = p2n.inner_text("#hero")
+        check("2. la nuit, pendant qu'il dort : « À son réveil », pas d'alerte", "À son réveil" in h2 and "maintenant" not in h2.lower() and "late" not in (p2n.get_attribute("#hero", "class") or ""), h2)
+        base3 = [{"id": "b%d" % k, "ts": T(15, 6 + 3 * k, 0), "ml": 180, "by": "Maman"} for k in range(5)]
+        p3a, e3a = page(br, url, seed(feeds=[{"id": "x1", "ts": T(16, 13, 0), "ml": 150, "by": "Maman"}] + base3[::-1]))
+        check("3. 150 ml sur 180 : l'heure ne bouge pas", "plus tôt" not in p3a.inner_text("#hero"))
+        p3b, e3b = page(br, url, seed(feeds=[{"id": "x2", "ts": T(16, 13, 0), "ml": 120, "by": "Maman"}]))
+        check("3. un seul biberon dans le carnet : pas d'ajustement", "plus tôt" not in p3b.inner_text("#hero"))
+        p4, e4 = page(br, url, seed(feeds=base3[::-1], sleeps=[{"id": "s4", "start": T(16, 15, 30), "end": T(16, 16, 15), "by": "Maman"}]), now="2026-12-16T19:30:00+01:00")
+        t4 = p4.inner_text("#hmOv li.sleep").lower()
+        p4.evaluate("document.getElementById('tabbtn-plan').click()"); p4.wait_for_timeout(200)
+        check("4. le soir : « coucher » partout (carte et À venir)", "coucher" in t4 and "sieste" not in t4 and "Coucher" in p4.inner_text("#nextList"), t4)
+        p5, e5 = page(br, url, seed(feeds=base3[::-1], sleeps=[{"id": "s5", "start": T(16, 9, 0), "end": None, "by": "Maman"}]))
+        p5.evaluate("document.querySelector('#hmSeg [data-hm=sleep]').click()"); p5.wait_for_timeout(150)
+        check("5. sieste de plus de 4 h : réveil oublié signalé", "oublié" in p5.inner_text("#hmOv li.sleep") and "oublié" in p5.inner_text("#slCard"))
+        p6, e6 = page(br, url, seed(feeds=base3[::-1], sleeps=[{"id": "s6", "start": T(16, 11, 0), "end": T(16, 12, 30), "by": "Maman"}]))
+        p6.evaluate("document.querySelector('#hmSeg [data-hm=sleep]').click()"); p6.wait_for_timeout(150)
+        tt = p6.evaluate("(() => { const e = document.querySelector('.sl-pred'); return e ? getComputedStyle(e).textTransform : 'none'; })()")
+        check("6. conseil sommeil sans majuscules forcées", tt == "none", tt)
+        p7, e7 = page(br, url, seed(feeds=base3[::-1], sleeps=[{"id": "s7", "start": T(15, 20, 0), "end": T(16, 1, 0), "by": "Maman"}]))
+        check("7. dernier sommeil > 12 h : carte « Éveillé », pas « rien de noté »", "rien de noté" not in p7.inner_text("#hmOv li.sleep"), p7.inner_text("#hmOv li.sleep"))
+        check("pas d'erreur JS (calculs)", not (e1 or e2 or e3a or e3b or e4 or e5 or e6 or e7))
+
         # 1b. Quantité habituelle et barre du bas
         p2, _ = page(br, url, seed(feeds=[{"id": "a", "ts": T(16, 8, 0), "ml": 180, "by": "Maman"}, {"id": "b", "ts": T(16, 4, 0), "ml": 180, "by": "Maman"}]))
         check("quantité proposée = repère pour son âge (210 ml)", "210 ml" in p2.inner_text("#gSub") and "210 ml" in p2.inner_text("#hero"), p2.inner_text("#gSub"))

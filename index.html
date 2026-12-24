@@ -1089,6 +1089,9 @@
   .hero-txt .s.why { display: block; margin-top: 3px; font-size: 12.5px; color: rgba(234,246,243,.8); font-style: italic; }
   .appetite { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--peach) 14%, var(--surface)); color: var(--ink); font-size: 14px; line-height: 1.4; }
   .appetite[hidden] { display: none; }
+
+  /* Conseil sommeil : ne pas hériter du style de la date (.now) */
+  .sl-pred.now { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 400; color: inherit; margin: 10px 0 0; }
 </style>
 </head>
 <body>
@@ -1205,7 +1208,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v5.6 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v5.7 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -2041,11 +2044,13 @@
       return;
     }
     var nfd = nextFeed(pl), elapsed = Math.max(0, now - last.ts), gapMs = nfd.ms, frac = Math.min(1, Math.max(0.02, elapsed / gapMs));
-    var late = elapsed > gapMs, nextTs = last.ts + gapMs;
+    var late = elapsed > gapMs && !nfd.night, nextTs = last.ts + gapMs;
     var lastDay = last.ts < t0 ? dayLabel(last.ts).toLowerCase() + " à " : "";
     var who = last.by ? '<span class="who ' + personClass(last.by) + '">' + esc(last.by) + '</span>' : "";
-    var next = late
-      ? '<span class="v late">À donner maintenant</span><span class="s">' + (nfd.why ? "Prévu vers " + fmtTime(nextTs) + (noBirth() ? "" : ' · environ ' + pl.per + ' ml') : "Rythme habituel : toutes les " + fmtDur(pl.gap * 3600000) + (noBirth() ? "" : ' · environ ' + pl.per + ' ml')) + '</span>' + (nfd.why ? '<span class="s why">' + nfd.why + '</span>' : '')
+    var next = nfd.night
+      ? '<span class="v">À son réveil</span><span class="s">Il dort depuis ' + fmtTime(nfd.night.start) + (nextTs > now ? " · prévu vers " + fmtTime(nextTs) + " s'il se réveille" : " · le biberon attendra son réveil") + '</span>'
+      : late
+      ? '<span class="v late">À donner maintenant</span><span class="s">' + (nfd.why ? "Prévu vers " + fmtTime(nextTs) + (noBirth() ? "" : ' · environ ' + pl.per + ' ml') : (nfd.perso ? "Son rythme : toutes les " : "Rythme habituel : toutes les ") + fmtDur(nfd.gap) + (noBirth() ? "" : ' · environ ' + pl.per + ' ml')) + '</span>' + (nfd.why ? '<span class="s why">' + nfd.why + '</span>' : '')
       : '<span class="v">Vers ' + fmtTime(nextTs) + '</span><span class="s">dans ' + fmtDur(nextTs - now) + (noBirth() ? "" : ' · environ ' + pl.per + ' ml') + '</span>' + (nfd.why ? '<span class="s why">' + nfd.why + '</span>' : '');
     var html = '<div class="ring" role="img" aria-label="Dernier biberon il y a ' + fmtDur(elapsed) + '"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="52"/>' +
       '<circle class="ring-fg" cx="60" cy="60" r="52" stroke-dasharray="' + RING.toFixed(1) + '" stroke-dashoffset="' + (RING * (1 - frac)).toFixed(1) + '"/></svg>' +
@@ -2349,13 +2354,14 @@
     var now = Date.now(), items = [], last = state.feeds[0], i;
     if (last) {
       var nfx = nextFeed(pl), nt = nfx.ts;
-      items.push(["feeds", "Biberon", nt <= now ? "Maintenant" : "Vers " + fmtTime(nt), nt <= now ? "environ " + pl.per + " ml" : "dans " + fmtDur(nt - now) + " · environ " + pl.per + " ml" + (nfx.why ? " · " + nfx.why : "")]);
+      if (nfx.night) items.push(["feeds", "Biberon", "À son réveil", "il dort depuis " + fmtTime(nfx.night.start)]);
+      else items.push(["feeds", "Biberon", nt <= now ? "Maintenant" : "Vers " + fmtTime(nt), nt <= now ? "environ " + pl.per + " ml" : "dans " + fmtDur(nt - now) + " · environ " + pl.per + " ml" + (nfx.why ? " · " + nfx.why : "")]);
     }
     var on = ongoingSleep(), lastS = null;
     for (i = 0; i < state.sleeps.length; i++) if (state.sleeps[i].end !== null) { lastS = state.sleeps[i]; break; }
     if (on) items.push(["sleep", "Sommeil", "Dort depuis " + fmtDur(now - on.start), "endormi à " + fmtTime(on.start)]);
     else if (lastS && now - lastS.end < 12 * 3600000) {
-      var sp = sleepPlan(), a = roundTo5(lastS.end + sp.lo * 60000), b = roundTo5(lastS.end + sp.hi * 60000), bed = new Date(a).getHours() >= 18;
+      var sp = sleepPlan(), a = roundTo5(lastS.end + sp.lo * 60000), b = roundTo5(lastS.end + sp.hi * 60000), bed = new Date(a).getHours() >= 18 || new Date(now).getHours() >= 18;
       items.push(["sleep", bed ? "Coucher" : "Sieste", b <= now ? "Maintenant" : "Entre " + fmtTime(a) + " et " + fmtTime(b), b <= now ? "fenêtre d'éveil dépassée" : "selon ses derniers éveils"]);
     }
     var ds = doseStatus(now);
@@ -2729,7 +2735,8 @@
     var now = Date.now(), on = ongoingSleep(), name = cur().name || "Bébé", card = "";
     if (on) {
       card = '<div class="sl-state night"><span class="sl-ic">' + MOON + '</span><div class="sl-txt"><span class="k">' + esc(name) + ' dort depuis</span><span class="v">' + fmtDur(now - on.start) + '</span>' +
-        '<span class="s">Endormi à ' + fmtTime(on.start) + (isNight(on) ? " · nuit" : " · sieste") + '</span></div></div>' +
+        '<span class="s">Endormi à ' + fmtTime(on.start) + (nightSleep() ? " · nuit" : " · sieste") + '</span></div></div>' +
+        (!nightSleep() && now - on.start > 4 * 3600000 ? '<p class="sl-pred late"><b>Sieste de plus de 4 h</b> : tu as peut-être oublié de noter son réveil. Touche « Il se réveille », puis corrige l\'heure dans la liste.</p>' : "") +
         '<button type="button" class="sl-go wake" id="slWake">' + SUN + '<span>Il se réveille</span></button>';
     } else {
       var last = null; for (var i = 0; i < state.sleeps.length; i++) if (state.sleeps[i].end !== null) { last = state.sleeps[i]; break; }
@@ -3686,17 +3693,34 @@
     if (prev.length < 3) return null;
     return prev[Math.floor(prev.length / 2)];
   }
+  /* Écart entre deux biberons : son vrai rythme de journée (médiane des 7 derniers jours) dès 6 mesures, sinon le repère de son âge */
+  function feedGap(pl) {
+    var lim = Date.now() - 7 * DAY, out = [], f = state.feeds, i;
+    for (i = 0; i + 1 < f.length && f[i + 1].ts > lim; i++) {
+      var a = f[i + 1], b = f[i], h = new Date(a.ts).getHours(), g = b.ts - a.ts;
+      if (h >= 6 && h < 20 && g >= 90 * 60000 && g <= 6 * 3600000) out.push(g);
+    }
+    if (out.length >= 6) {
+      var m = median(out);
+      return { ms: Math.min(5.5 * 3600000, Math.max(2 * 3600000, Math.round(m / 300000) * 300000)), perso: true, n: out.length };
+    }
+    return { ms: pl.gap * 3600000, perso: false, n: out.length };
+  }
+  /* Sommeil de nuit en cours (commencé entre 19 h et 5 h) */
+  function nightSleep() { var o = ongoingSleep(); if (!o) return null; var h = new Date(o.start).getHours(); return h >= 19 || h < 5 ? o : null; }
   function nextFeed(pl) {
-    var last = state.feeds[0], gap = pl.gap * 3600000;
+    var last = state.feeds[0];
     if (!last) return null;
-    var usual = usualBefore(0) || pl.per, ratio = last.ml / usual, f = 1;
-    /* Plus tôt s'il a bu nettement moins que d'habitude. Plus tard seulement s'il a bu plus que le repère pour son âge :
-       un biberon normal après quelques petits ne doit pas repousser le suivant. */
+    var fg = feedGap(pl), gap = fg.ms, hist = usualBefore(0), usual = hist || pl.per, f = 1;
+    /* Plus tôt s'il a bu nettement moins que d'habitude (moins de 75 %, avec au moins 3 biberons d'historique).
+       Plus tard seulement s'il a bu plus que le repère pour son âge. */
     var big = Math.max(usual, noBirth() ? usual : pl.per);
-    if (ratio < 0.85) f = Math.max(0.5, ratio); else if (last.ml > big * 1.1) f = Math.min(1.15, last.ml / big);
+    if (hist && last.ml < hist * 0.75) f = Math.max(0.5, last.ml / hist);
+    else if (last.ml > big * 1.1) f = Math.min(1.15, last.ml / big);
     var ms = Math.round(gap * f / 300000) * 300000;
-    var why = f < 1 ? "plus tôt : il n'a bu que " + last.ml + " ml sur " + usual + " habituels" : f > 1 ? "un peu plus tard : il a bu plus que d'habitude (" + last.ml + " ml)" : "";
-    return { ts: last.ts + ms, ms: ms, factor: f, usual: usual, why: why };
+    var why = f < 1 ? "plus tôt : il n'a bu que " + last.ml + " ml sur " + hist + " habituels" : f > 1 ? "un peu plus tard : il a bu plus que d'habitude (" + last.ml + " ml)" : "";
+    /* Avant 2 mois, les tétées de nuit restent prévues normalement */
+    return { ts: last.ts + ms, ms: ms, gap: gap, perso: fg.perso, n: fg.n, factor: f, usual: usual, why: why, night: pl.age.months >= 2 ? nightSleep() : null };
   }
   /* Plusieurs biberons pris à moins de la moitié sur 24 h */
   function lowAppetite() {
@@ -3828,15 +3852,16 @@
     for (i = 0; i < state.sleeps.length; i++) if (state.sleeps[i].end !== null) { lastS = state.sleeps[i]; break; }
     var f;
     if (last) {
-      var nextTs = nextFeed(pl).ts;
-      f = ["feeds", "Biberon", fmtDur(now - last.ts), nextTs <= now ? '<b class="due">à donner</b>' : "prochain " + fmtTime(nextTs)];
+      var nfo = nextFeed(pl), nextTs = nfo.ts;
+      f = ["feeds", "Biberon", fmtDur(now - last.ts), nfo.night ? "à son réveil" : nextTs <= now ? '<b class="due">à donner</b>' : "prochain " + fmtTime(nextTs)];
     } else f = ["feeds", "Biberon", "—", "rien de noté"];
     var sl;
-    if (on) sl = ["sleep", "Dort", fmtDur(now - on.start), "depuis " + fmtTime(on.start)];
+    if (on) sl = ["sleep", "Dort", fmtDur(now - on.start), !nightSleep() && now - on.start > 4 * 3600000 ? '<b class="due">réveil oublié ?</b>' : "depuis " + fmtTime(on.start)];
     else if (lastS && now - lastS.end < 12 * 3600000) {
-      var p = sleepPlan(), el = (now - lastS.end) / 60000;
-      sl = ["sleep", "Éveillé", now - lastS.end < 60000 ? "à l'instant" : fmtDur(now - lastS.end), el > p.hi ? '<b class="due">sieste !</b>' : el >= p.lo ? '<b class="due">bon moment</b>' : "sieste vers " + fmtTime(roundTo5(lastS.end + p.lo * 60000))];
-    } else sl = ["sleep", "Sommeil", "—", "rien de noté"];
+      var p = sleepPlan(), el = (now - lastS.end) / 60000, bedT = new Date(roundTo5(lastS.end + p.lo * 60000)).getHours() >= 18 || new Date(now).getHours() >= 18, wd = bedT ? "coucher" : "sieste";
+      sl = ["sleep", "Éveillé", now - lastS.end < 60000 ? "à l'instant" : fmtDur(now - lastS.end), el > p.hi ? '<b class="due">' + wd + ' !</b>' : el >= p.lo ? '<b class="due">bon moment</b>' : wd + " vers " + fmtTime(roundTo5(lastS.end + p.lo * 60000))];
+    } else if (lastS) sl = ["sleep", "Éveillé", fmtDur(now - lastS.end), "depuis " + (dayKey(lastS.end) === dayKey(now) ? fmtTime(lastS.end) : dayLabel(lastS.end).toLowerCase())];
+    else sl = ["sleep", "Sommeil", "—", "rien de noté"];
     var poop = null, temp = null;
     for (i = 0; i < state.events.length; i++) { var e = state.events[i]; if (!poop && e.kind === "poop") poop = e; if (!temp && e.temp !== null) temp = e; }
     var c, ds = doseStatus(now);
