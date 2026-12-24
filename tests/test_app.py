@@ -79,6 +79,8 @@ def main():
         pa, ea = page(br, url, seed(feeds=[{"id": "l1", "ts": T(16, 13, 0), "ml": 90, "by": "Maman"}] + base[::-1]))
         check("biberon à moitié : prochain plus tôt (expliqué)", "plus tôt" in pa.inner_text("#hero") and "90 ml sur 180" in pa.inner_text("#hero"), pa.inner_text("#hero"))
         check("pas d'alerte d'appétit pour un seul biberon", pa.locator("#appetite").is_hidden())
+        pc, ec = page(br, url, seed(feeds=[{"id": "l1", "ts": T(16, 10, 0), "ml": 90, "by": "Maman"}] + base[::-1]))
+        check("en retard : l'explication reste affichée", "à donner maintenant" in pc.inner_text("#hero").lower() and "90 ml sur 180" in pc.inner_text("#hero") and "Prévu vers" in pc.inner_text("#hero"), pc.inner_text("#hero"))
         pb, eb = page(br, url, seed(feeds=[{"id": "l3", "ts": T(16, 13, 0), "ml": 80, "by": "Maman"}, {"id": "l2", "ts": T(16, 10, 0), "ml": 70, "by": "Maman"}, {"id": "l1", "ts": T(16, 7, 0), "ml": 60, "by": "Maman"}] + base[::-1]))
         check("3 biberons à moins de la moitié : signal prudent", not pb.locator("#appetite").is_hidden() and "médecin" in pb.inner_text("#appetite"))
         check("pas d'erreur JS (ajustement)", not ea and not eb, ea + eb)

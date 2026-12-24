@@ -1205,7 +1205,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v5.4 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v5.5 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -2045,7 +2045,7 @@
     var lastDay = last.ts < t0 ? dayLabel(last.ts).toLowerCase() + " à " : "";
     var who = last.by ? '<span class="who ' + personClass(last.by) + '">' + esc(last.by) + '</span>' : "";
     var next = late
-      ? '<span class="v late">À donner maintenant</span><span class="s">Rythme habituel : toutes les ' + nf2.format(pl.gap) + ' h' + (noBirth() ? "" : ' · environ ' + pl.per + ' ml') + '</span>'
+      ? '<span class="v late">À donner maintenant</span><span class="s">' + (nfd.why ? "Prévu vers " + fmtTime(nextTs) + (noBirth() ? "" : ' · environ ' + pl.per + ' ml') : "Rythme habituel : toutes les " + fmtDur(pl.gap * 3600000) + (noBirth() ? "" : ' · environ ' + pl.per + ' ml')) + '</span>' + (nfd.why ? '<span class="s why">' + nfd.why + '</span>' : '')
       : '<span class="v">Vers ' + fmtTime(nextTs) + '</span><span class="s">dans ' + fmtDur(nextTs - now) + (noBirth() ? "" : ' · environ ' + pl.per + ' ml') + '</span>' + (nfd.why ? '<span class="s why">' + nfd.why + '</span>' : '');
     var html = '<div class="ring" role="img" aria-label="Dernier biberon il y a ' + fmtDur(elapsed) + '"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="52"/>' +
       '<circle class="ring-fg" cx="60" cy="60" r="52" stroke-dasharray="' + RING.toFixed(1) + '" stroke-dashoffset="' + (RING * (1 - frac)).toFixed(1) + '"/></svg>' +
