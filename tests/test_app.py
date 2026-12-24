@@ -165,6 +165,16 @@ def main():
         check("sons : bruit rose lancé (boucle générée) et rappel visible", ps.evaluate("document.getElementById('sndAudio').src.startsWith('blob:')") and not ps.locator("#sndPill").is_hidden())
         ps.click("#sndPill [data-snd-stop]"); ps.wait_for_timeout(200)
         check("sons : Arrêter", ps.locator("#sndPill").is_hidden() and ps.evaluate("document.getElementById('sndAudio').paused"))
+        # Nuit qui commence après minuit (sieste du soir avant) : rythme appris
+        PK = [(24 * 60 + 10, 27 * 60), (27 * 60 + 30, 31 * 60 + 15), (8 * 60, 9 * 60 + 45), (12 * 60, 12 * 60 + 45), (15 * 60, 17 * 60), (19 * 60 + 45, 20 * 60 + 50)]
+        kim = [x for x in wk(range(8, 16), PK) if x["start"] < T(16, 21, 0)] + [{"id": "ke", "start": T(16, 19, 50), "end": T(16, 21, 5), "by": "Maman"}]
+        pk, epk = page(br, url, seed(sleeps=sorted(kim, key=lambda x: -x["start"])), now="2026-12-16T21:46:00+01:00")
+        pk.evaluate("document.querySelector('#hmSeg [data-hm=sleep]').click()"); pk.wait_for_timeout(200)
+        plk = pk.inner_text("#slPlan")
+        check("nuit après minuit apprise : coucher vers 00:10, pas « maintenant »", "00:1" in plk and "bon moment" not in pk.inner_text("#slCard").lower(), (pk.inner_text("#slCard"), plk))
+        pk3, epk3 = page(br, url, seed(sleeps=sorted([x for x in kim if x["id"] != "ke"] + [{"id": "ke", "start": T(16, 19, 50), "end": None, "by": "Maman"}], key=lambda x: -x["start"])), now="2026-12-16T20:15:00+01:00")
+        check("sieste du soir (avant sa vraie nuit) : pas « À son réveil »", "À son réveil" not in pk3.inner_text("#hero"), pk3.inner_text("#hero"))
+        epp = epp + epk + epk3
         check("pas d'erreur JS (planning, sons)", not (epp or epn or eps), epp + epn + eps)
 
         # 1b. Quantité habituelle et barre du bas

@@ -1270,7 +1270,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v5.9 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v6.0 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -2735,7 +2735,7 @@
   function ongoingSleep() { for (var i = 0; i < state.sleeps.length; i++) if (state.sleeps[i].end === null) return state.sleeps[i]; return null; }
   function sEnd(s) { return s.end === null ? Date.now() : s.end; }
   /* Nuit : commence entre 19 h et 5 h, ou dure 5 h ou plus */
-  function isNight(s) { var h = new Date(s.start).getHours(); return h >= 19 || h < 5 || sEnd(s) - s.start >= 5 * 3600000; }
+  function isNight(s) { return nightStart(s.start) || sEnd(s) - s.start >= 5 * 3600000; }
   function sendSleep(ref, s) {
     var data = { start: s.start };
     if (s.end !== null) data.end = s.end;
@@ -2820,12 +2820,12 @@
     var beds = [], wakes = [], counts = [], wf = [], wm = [], wl = [];
     for (var d = 1; d <= 7; d++) {
       var a = t0 - d * DAY, b = a + DAY;
-      var ev = done.filter(function (x) { return x.start >= a + 17.5 * 3600000 && x.start < b && nightStart(x.start); }).sort(function (x, y) { return x.start - y.start; })[0];
-      if (ev) beds.push(minOfDay(ev.start));
       var mo = done.filter(function (x) { return x.end >= a + 4 * 3600000 && x.end < a + 10 * 3600000 && (nightStart(x.start) || x.end - x.start >= 5 * 3600000); }).sort(function (x, y) { return y.end - x.end; })[0];
       if (mo) {
         wakes.push(minOfDay(mo.end));
-        var dn = done.filter(function (x) { return x.start >= mo.end && x.start < b && isNapRec(x); }).sort(function (x, y) { return x.start - y.start; });
+        var dn = done.filter(function (x) { return x.start >= mo.end && x.start < b && isNapRec(x) && x.end - x.start >= 20 * 60000; }).sort(function (x, y) { return x.start - y.start; });
+        var after = dn.length ? dn[dn.length - 1].end : mo.end;
+        var ev = state.sleeps.filter(function (x) { return x.start > after && x.start < b + 6 * 3600000 && nightStart(x.start); }).sort(function (x, y) { return x.start - y.start; })[0];
         counts.push(dn.length);
         var gap = function (m) { return m >= 20 && m <= 6 * 60 ? m : null; }, g;
         if (dn.length) {
@@ -2835,10 +2835,10 @@
         }
       }
     }
-    return { napLen: lens.length >= 5 ? median(lens) : null, bed: beds.length >= 3 ? median(beds) : null, wake: wakes.length >= 3 ? median(wakes) : null, naps: counts.length >= 3 ? Math.round(median(counts)) : null, nNap: lens.length, nBed: beds.length, nDay: counts.length,
+    return { napLen: lens.length >= 5 ? median(lens) : null, bed: bedHabitRaw(), wake: wakes.length >= 3 ? median(wakes) : null, naps: counts.length >= 3 ? Math.round(median(counts)) : null, nNap: lens.length, nBed: beds.length, nDay: counts.length,
       wFirst: wf.length >= 3 ? median(wf) : null, wMid: wm.length >= 3 ? median(wm) : null, wLast: wl.length >= 3 ? median(wl) : null };
   }
-  function prefBed() { var b = state.profile && state.profile.bed; if (!b) return null; var p = b.split(":"); return +p[0] * 60 + +p[1]; }
+  function prefBed() { var b = state.profile && state.profile.bed; if (!b) return null; var p = b.split(":"), m = +p[0] * 60 + +p[1]; return m < 12 * 60 ? m + 1440 : m; }
   function dayPlan(now) {
     now = now || Date.now();
     if (noBirth()) return null;
@@ -2849,7 +2849,7 @@
     var bedMin = prefBed() || H.bed || (months < 3 ? 20 * 60 : 19 * 60 + 30);
     var src = { naps: state.profile && state.profile.naps ? "réglage" : H.naps ? "habitude" : "âge", bed: prefBed() ? "réglage" : H.bed ? "habitude" : "âge", len: H.napLen ? "habitude" : "âge" };
     var on = ongoingSleep(), night = nightSleep();
-    var t0 = midnight(now).getTime(), bedTs = t0 + bedMin * 60000;
+    var t0 = midnight(now).getTime() - (minOfDay(now) < 5 * 60 ? DAY : 0), bedTs = t0 + bedMin * 60000;
     if (night) return { night: true, on: night, wake: H.wake, napsN: napsN, src: src };
     var lastEnd = null; for (var i = 0; i < state.sleeps.length; i++) if (state.sleeps[i].end !== null) { lastEnd = state.sleeps[i]; break; }
     var todayNaps = state.sleeps.filter(function (x) { return x.start >= t0 + 5 * 3600000 && x.start < now && isNapRec(x); }).sort(function (a, b) { return a.start - b.start; });
@@ -2857,7 +2857,7 @@
     if (ongoingNap) t = Math.max(now + 5 * 60000, ongoingNap.start + napLen * 60000);
     else if (lastEnd && now - lastEnd.end < 14 * 3600000) t = lastEnd.end;
     else return null;
-    if (!ongoingNap && lastEnd && minOfDay(lastEnd.end) < 5 * 60 && dayKey(lastEnd.end) === dayKey(now) && now - lastEnd.end < 3 * 3600000 && minOfDay(now) < 5 * 60) return { night: true, on: null, wake: H.wake, napsN: napsN, src: src };
+    if (!ongoingNap && lastEnd && nightStart(lastEnd.start) && now - lastEnd.end < 3 * 3600000 && (minOfDay(now) < 5 * 60 || now > bedTs - 45 * 60000)) return { night: true, on: null, wake: H.wake, napsN: napsN, src: src };
     if (now > bedTs + 3 * 3600000) bedTs += DAY;
     var done = todayNaps.length, ramp = function (k) { return napsN <= 0 ? 1.2 : 0.85 + 0.35 * Math.min(k, napsN) / napsN; };
     /* Éveils de base selon la position (0 = premier du matin, napsN = dernier avant le coucher).
@@ -2930,7 +2930,7 @@
     if (on) {
       card = '<div class="sl-state night"><span class="sl-ic">' + MOON + '</span><div class="sl-txt"><span class="k">' + esc(name) + ' dort depuis</span><span class="v">' + fmtDur(now - on.start) + '</span>' +
         '<span class="s">Endormi à ' + fmtTime(on.start) + (nightSleep() ? " · nuit" : " · sieste") + '</span></div></div>' +
-        (!nightSleep() && now - on.start > 4 * 3600000 ? '<p class="sl-pred late"><b>Sieste de plus de 4 h</b> : tu as peut-être oublié de noter son réveil. Touche « Il se réveille », puis corrige l\'heure dans la liste.</p>' : "") +
+        (!nightSleep() && now - on.start > 4 * 3600000 && minOfDay(on.start) >= 6 * 60 && minOfDay(on.start) < 18 * 60 ? '<p class="sl-pred late"><b>Sieste de plus de 4 h</b> : tu as peut-être oublié de noter son réveil. Touche « Il se réveille », puis corrige l\'heure dans la liste.</p>' : "") +
         '<button type="button" class="sl-go wake" id="slWake">' + SUN + '<span>Il se réveille</span></button>';
     } else {
       var last = null; for (var i = 0; i < state.sleeps.length; i++) if (state.sleeps[i].end !== null) { last = state.sleeps[i]; break; }
@@ -3905,7 +3905,29 @@
     return { ms: pl.gap * 3600000, perso: false, n: out.length };
   }
   /* Sommeil de nuit en cours (commencé entre 19 h et 5 h) */
-  function nightStart(ts) { var d = new Date(ts), m = d.getHours() * 60 + d.getMinutes(); return m >= 18 * 60 + 30 || m < 5 * 60; }
+  /* Heure où commence sa vraie nuit : réglage « Coucher visé », sinon apprise (début du long sommeil qui va jusqu'au matin,
+     petits réveils de moins de 45 min compris), sinon 19:15. En minutes, au-delà de 24 h si après minuit (00:15 = 1455). */
+  var bedMemo = { k: "", v: null };
+  function bedHabitRaw() {
+    var now = Date.now(), f = state.sleeps[0], k = state.sleeps.length + "|" + (f ? f.id + ":" + f.end : "") + "|" + dayKey(now);
+    if (bedMemo.k === k) return bedMemo.v;
+    var t0 = midnight(now).getTime(), lim = t0 - 8 * DAY;
+    var done = state.sleeps.filter(function (x) { return x.end !== null && x.start > lim && x.start < now; }).sort(function (a, b) { return a.start - b.start; });
+    var inWin = function (ts) { var m = minOfDay(ts); return m >= 17 * 60 || m < 4 * 60; }, out = [];
+    for (var i = 0; i < done.length; i++) {
+      var s0 = done[i];
+      if (!inWin(s0.start)) continue;
+      if (i > 0 && s0.start - done[i - 1].end <= 45 * 60000 && inWin(done[i - 1].start)) continue;
+      var tot = s0.end - s0.start, end = s0.end, j = i;
+      while (j + 1 < done.length && done[j + 1].start - end <= 45 * 60000) { j++; tot += done[j].end - done[j].start; end = done[j].end; }
+      var em = minOfDay(end);
+      if (tot >= 4 * 3600000 && em >= 3 * 60 && em < 11 * 60) { var m = minOfDay(s0.start); out.push(m < 12 * 60 ? m + 1440 : m); }
+    }
+    bedMemo = { k: k, v: out.length >= 3 ? median(out.slice(-7)) : null };
+    return bedMemo.v;
+  }
+  function nightThreshold() { return (prefBed() || bedHabitRaw() || 19 * 60 + 15) - 45; }
+  function nightStart(ts) { var m = minOfDay(ts), mm = m < 12 * 60 ? m + 1440 : m; return mm >= nightThreshold() && mm < 1440 + 5 * 60; }
   function nightSleep() { var o = ongoingSleep(); return o && nightStart(o.start) ? o : null; }
   function nextFeed(pl) {
     var last = state.feeds[0];
@@ -4060,7 +4082,7 @@
       f = ["feeds", "Biberon", fmtDur(now - last.ts), nfo.night ? "à son réveil" : nextTs <= now ? '<b class="due">à donner</b>' : "prochain " + fmtTime(nextTs)];
     } else f = ["feeds", "Biberon", "—", "rien de noté"];
     var sl;
-    if (on) sl = ["sleep", "Dort", fmtDur(now - on.start), !nightSleep() && now - on.start > 4 * 3600000 ? '<b class="due">réveil oublié ?</b>' : "depuis " + fmtTime(on.start)];
+    if (on) sl = ["sleep", "Dort", fmtDur(now - on.start), !nightSleep() && now - on.start > 4 * 3600000 && minOfDay(on.start) >= 6 * 60 && minOfDay(on.start) < 18 * 60 ? '<b class="due">réveil oublié ?</b>' : "depuis " + fmtTime(on.start)];
     else if (lastS && now - lastS.end < 12 * 3600000) {
       var p = sleepPlan(), el = (now - lastS.end) / 60000, slt = nextSleepSlot(now), dpt = dayPlan(now);
       if (slt) p = { lo: (slt.from - lastS.end) / 60000, hi: (slt.to - lastS.end) / 60000 };
@@ -4641,7 +4663,7 @@
       b.classList.toggle("wake", waking);
       $("dSleepMain").textContent = waking ? "Il se réveille" : "Il s'endort";
       var o = ongoingSleep();
-      $("dSleepSub").textContent = waking && o ? "dort depuis " + fmtDur(Date.now() - o.start) : (new Date().getHours() >= 18 || new Date().getHours() < 5 ? "pour la nuit" : "pour la sieste");
+      $("dSleepSub").textContent = waking && o ? "dort depuis " + fmtDur(Date.now() - o.start) : (function () { var nw = Date.now(), sl = nextSleepSlot(nw); return nightStart(nw) || (sl && sl.kind === "bed" && nw >= sl.from - 3600000) || (!sl && new Date(nw).getHours() >= 18) ? "pour la nuit" : "pour la sieste"; })();
       b.disabled = !w && !st;
     }
     var dc = $("dCare");
