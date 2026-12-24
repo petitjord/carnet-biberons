@@ -78,6 +78,10 @@ def main():
         base = [{"id": "u%d" % k, "ts": T(15, 6 + 3 * k, 0), "ml": 180, "by": "Maman"} for k in range(5)]
         pa, ea = page(br, url, seed(feeds=[{"id": "l1", "ts": T(16, 13, 0), "ml": 90, "by": "Maman"}] + base[::-1]))
         check("biberon à moitié : prochain plus tôt (expliqué)", "plus tôt" in pa.inner_text("#hero") and "90 ml sur 180" in pa.inner_text("#hero"), pa.inner_text("#hero"))
+        # Cas réel : 180 ml après des biberons plus petits → pas de retard
+        mix = [{"id": "m%d" % k, "ts": T(15, 6 + 3 * k, 0), "ml": v, "by": "Maman"} for k, v in enumerate([180, 120, 150, 150, 90, 180])][::-1]
+        pm, em = page(br, url, seed(feeds=[{"id": "n1", "ts": T(16, 14, 0), "ml": 180, "by": "Papa"}] + mix))
+        check("biberon normal après des petits : heure non repoussée", "plus tard" not in pm.inner_text("#hero"), pm.inner_text("#hero"))
         check("pas d'alerte d'appétit pour un seul biberon", pa.locator("#appetite").is_hidden())
         pc, ec = page(br, url, seed(feeds=[{"id": "l1", "ts": T(16, 10, 0), "ml": 90, "by": "Maman"}] + base[::-1]))
         check("en retard : l'explication reste affichée", "à donner maintenant" in pc.inner_text("#hero").lower() and "90 ml sur 180" in pc.inner_text("#hero") and "Prévu vers" in pc.inner_text("#hero"), pc.inner_text("#hero"))

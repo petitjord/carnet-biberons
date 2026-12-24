@@ -1205,7 +1205,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v5.5 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v5.6 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -3690,9 +3690,12 @@
     var last = state.feeds[0], gap = pl.gap * 3600000;
     if (!last) return null;
     var usual = usualBefore(0) || pl.per, ratio = last.ml / usual, f = 1;
-    if (ratio < 0.85) f = Math.max(0.5, ratio); else if (ratio > 1.1) f = Math.min(1.2, ratio);
+    /* Plus tôt s'il a bu nettement moins que d'habitude. Plus tard seulement s'il a bu plus que le repère pour son âge :
+       un biberon normal après quelques petits ne doit pas repousser le suivant. */
+    var big = Math.max(usual, noBirth() ? usual : pl.per);
+    if (ratio < 0.85) f = Math.max(0.5, ratio); else if (last.ml > big * 1.1) f = Math.min(1.15, last.ml / big);
     var ms = Math.round(gap * f / 300000) * 300000;
-    var why = f < 1 ? "plus tôt : il n'a bu que " + last.ml + " ml sur " + usual + " habituels" : f > 1 ? "un peu plus tard : il a bien bu (" + last.ml + " ml)" : "";
+    var why = f < 1 ? "plus tôt : il n'a bu que " + last.ml + " ml sur " + usual + " habituels" : f > 1 ? "un peu plus tard : il a bu plus que d'habitude (" + last.ml + " ml)" : "";
     return { ts: last.ts + ms, ms: ms, factor: f, usual: usual, why: why };
   }
   /* Plusieurs biberons pris à moins de la moitié sur 24 h */
