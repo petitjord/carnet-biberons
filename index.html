@@ -1287,12 +1287,12 @@
     <section class="sleep" aria-labelledby="slH">
       <div class="sl-head"><h2 id="slH">Sommeil</h2><button type="button" class="sl-add" id="slAdd">+ Ajouter</button></div>
       <div id="slCard"></div>
-      <div class="sl-planbox" id="slPlan" hidden></div>
       <div class="snd-box" id="sndBox"></div>
       <div class="sl-daybar" id="slDayBar"></div>
       <p class="sl-sum" id="slSum"></p>
       <ul class="care-list" id="slList"></ul>
       <button type="button" class="sl-hist" id="slHist">Historique des jours passés ›</button>
+      <div class="sl-planbox" id="slPlan" hidden></div>
     </section>
   </div>
 
@@ -1315,7 +1315,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v6.3 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v6.4 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -4850,7 +4850,7 @@
     el.innerHTML = playing
       ? '<div class="snd-row on"><span class="snd-ic">' + NOTE_IC + '</span><button type="button" class="snd-txt" data-snd-open><b>' + sndLabel(sndKind) + '</b><span>' + (sndEnd ? "jusqu'à " + fmtTime(sndEnd) : "sans arrêt") + '</span></button>' +
         '<button type="button" class="snd-mini ico" data-snd-dark aria-label="Écran noir (le son continue)" title="Écran noir">' + MOON + '</button><button type="button" class="snd-mini stop" data-snd-stop>Arrêter</button></div>'
-      : '<div class="snd-row"><span class="snd-ic">' + NOTE_IC + '</span><span class="snd-txt"><b>Sons pour dormir</b></span>' +
+      : '<div class="snd-row"><span class="snd-ic">' + NOTE_IC + '</span><span class="snd-txt"><b>Sons</b><span>pour l\'endormir</span></span>' +
         '<button type="button" class="snd-mini play" data-snd="' + last + '"' + (sndBusy === last ? " disabled" : "") + '>' + (sndBusy === last ? "…" : "▶ " + sndLabel(last)) + '</button><button type="button" class="snd-mini" data-snd-open>Choisir</button></div>';
     /* Catalogue (fenêtre) */
     $("sndCatalog").innerHTML = SOUND_GROUPS.map(function (g) {
