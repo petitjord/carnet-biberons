@@ -118,6 +118,22 @@ def main():
         check("7. dernier sommeil > 12 h : carte « Éveillé », pas « rien de noté »", "rien de noté" not in p7.inner_text("#hmOv li.sleep"), p7.inner_text("#hmOv li.sleep"))
         check("pas d'erreur JS (calculs)", not (e1 or e2 or e3a or e3b or e4 or e5 or e6 or e7))
 
+        # 1a-quinquies. Vitamine D
+        pv, ev_ = page(br, url, seed())
+        check("vitamine D : rappel visible après 9:00", not pv.locator("#vitBanner").is_hidden())
+        pv.click("#vitBanner [data-vit]"); pv.wait_for_timeout(300)
+        stv = json.loads(pv.evaluate("localStorage.getItem('carnet-biberons:v1')"))
+        check("vitamine D : notée et rappel masqué", len(stv.get("vits", [])) == 1 and pv.locator("#vitBanner").is_hidden())
+        check("vitamine D : Annuler dans la confirmation", not pv.locator("#toastUndo").is_hidden())
+        pv.click("#toastUndo"); pv.wait_for_timeout(300)
+        check("vitamine D : Annuler la retire", len(json.loads(pv.evaluate("localStorage.getItem('carnet-biberons:v1')")).get("vits", [])) == 0)
+        pw7, ew7 = page(br, url, seed(), now="2026-12-16T07:30:00+01:00")
+        check("vitamine D : pas de rappel avant 9:00", pw7.locator("#vitBanner").is_hidden())
+        pv2, ev2 = page(br, url, dict(seed(), vits=[{"id": "v1", "ts": T(16, 8, 40), "by": "Maman"}]))
+        pv2.evaluate("document.querySelector('#hmSeg [data-hm=care]').click()"); pv2.wait_for_timeout(150)
+        check("vitamine D : « Donnée à 08:40 par Maman » dans Santé", "08:40" in pv2.inner_text("#vitCard") and "Maman" in pv2.inner_text("#vitCard") and pv2.locator("#vitBanner").is_hidden())
+        check("pas d'erreur JS (vitamine D)", not (ev_ or ew7 or ev2), ev_ + ew7 + ev2)
+
         # 1b. Quantité habituelle et barre du bas
         p2, _ = page(br, url, seed(feeds=[{"id": "a", "ts": T(16, 8, 0), "ml": 180, "by": "Maman"}, {"id": "b", "ts": T(16, 4, 0), "ml": 180, "by": "Maman"}]))
         check("quantité proposée = repère pour son âge (210 ml)", "210 ml" in p2.inner_text("#gSub") and "210 ml" in p2.inner_text("#hero"), p2.inner_text("#gSub"))

@@ -1092,6 +1092,25 @@
 
   /* Conseil sommeil : ne pas hériter du style de la date (.now) */
   .sl-pred.now { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 400; color: inherit; margin: 10px 0 0; }
+
+  /* ===== Vitamine D (v5.8) ===== */
+  .k-vit { background: color-mix(in srgb, #E3A43A 22%, var(--surface)); color: #9A5F07; }
+  .k-vit svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .vit-banner { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; padding: 6px 6px 6px 10px; border-radius: 16px; background: color-mix(in srgb, #E3A43A 14%, var(--surface)); color: var(--ink); font-size: 14.5px; font-weight: 600; }
+  .vit-banner[hidden] { display: none; }
+  .vit-banner > span:nth-child(2) { flex: 1 1 auto; }
+  .vit-banner button, .vit-btn { flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink, #fff); font-weight: 700; font-size: 14.5px; }
+  .vit-card { margin: 0 0 12px; padding: 12px 14px; border-radius: 18px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+  .vit-top { display: flex; align-items: center; gap: 10px; }
+  .vit-txt { flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; }
+  .vit-txt b { font-size: 15.5px; } .vit-txt span { font-size: 13.5px; color: var(--muted); }
+  .vit-ok { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 15%, var(--surface)); color: var(--accent); font-weight: 800; }
+  .vit-week { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .vit-week li { height: 26px; border-radius: 8px; background: var(--milk); display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: capitalize; }
+  .vit-week li.ok { background: color-mix(in srgb, #E3A43A 35%, var(--surface)); color: #6B4205; }
+  .vit-week li.today { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #E3A43A 70%, transparent); }
+  :root[data-theme="dark"] .k-vit, :root[data-theme="dark"] .vit-week li.ok { color: #F0C27A; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .k-vit, :root:not([data-theme="light"]) .vit-week li.ok { color: #F0C27A; } }
 </style>
 </head>
 <body>
@@ -1117,6 +1136,7 @@
       </ol>
     </div>
     <p class="unsync" id="unsync" role="status" hidden></p>
+    <div class="vit-banner" id="vitBanner" role="status" hidden><span class="care-ic k-vit sm" aria-hidden="true"></span><span>Vitamine D pas encore donnée aujourd'hui</span><button type="button" data-vit>Donnée</button></div>
     <div class="share-row" id="shareRow">
       <p id="shareStatus"></p>
       <button class="hm-share" id="shareBtn" type="button">Partager</button>
@@ -1193,6 +1213,7 @@
   <div class="bl-pane" id="hm-care" hidden>
     <section class="care" aria-labelledby="careTitle">
       <h2 id="careTitle">Santé et couches</h2>
+      <div class="vit-card" id="vitCard"></div>
       <div class="dose-card" id="doseCard" hidden></div>
       <div class="care-btns" id="careBtns"></div>
       <ul class="care-list" id="careList"></ul>
@@ -1208,7 +1229,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v5.7 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v5.8 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -1727,7 +1748,7 @@
     { m: 12, nb: [2, 3], ml: [210, 270], n: 2, per: 270 }
   ];
 
-  var state = { profile: null, profileLocal: false, feeds: [], events: [], evDenied: false, evToast: false, sleeps: [], slDenied: false, slToast: false, foods: [], fdDenied: false, fdToast: false, mode: "local", code: null, sync: "none" };
+  var state = { profile: null, profileLocal: false, feeds: [], events: [], evDenied: false, evToast: false, sleeps: [], slDenied: false, slToast: false, foods: [], fdDenied: false, fdToast: false, vits: [], vtDenied: false, vtToast: false, mode: "local", code: null, sync: "none" };
   var qty = defaultMl;
   var lastPress = 0, flashTimer = null, toastTimer = null;
 
@@ -1822,11 +1843,13 @@
       state.sleeps = (o.sleeps || []).map(function (x) { return cleanSleep(x, !!x.local); }).filter(validSleep);
       sortSleeps();
       state.foods = (o.foods || []).map(function (x) { return cleanFood(x, !!x.local); }).filter(validFood);
+      state.vits = (o.vits || []).map(function (x) { return { id: String(x.id), ts: Number(x.ts), by: cleanBy(x.by), local: !!x.local }; }).filter(function (v) { return isFinite(v.ts) && v.ts > 0; });
+      state.vits.sort(function (a, b) { return b.ts - a.ts; });
       sortFoods();
     } catch (e) { /* stockage indisponible */ }
   }
   function persistLocal() {
-    try { localStorage.setItem(LS_KEY, JSON.stringify({ profile: state.profile, profileLocal: state.profileLocal, feeds: state.feeds, events: state.events, sleeps: state.sleeps, foods: state.foods })); } catch (e) { /* ignoré */ }
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ profile: state.profile, profileLocal: state.profileLocal, feeds: state.feeds, events: state.events, sleeps: state.sleeps, foods: state.foods, vits: state.vits })); } catch (e) { /* ignoré */ }
   }
 
   /* ---------- Code famille ---------- */
@@ -1913,13 +1936,16 @@
     if (!state.slDenied) pendSl.forEach(function (x) { x.local = false; sendSleep(fsm.doc(sleepsCol(), x.id), x); });
     var pendFd = state.foods.filter(function (x) { return x.local; });
     if (!state.fdDenied) pendFd.forEach(function (x) { x.local = false; sendFood(fsm.doc(foodsCol(), x.id), x); });
-    if (pend.length || pendEv.length || pendSl.length || pendFd.length) persistLocal();
+    var pendVt = state.vits.filter(function (x) { return x.local; });
+    if (!state.vtDenied) pendVt.forEach(function (x) { x.local = false; sendVit(fsm.doc(vitsCol(), x.id), x); });
+    if (pend.length || pendEv.length || pendSl.length || pendFd.length || pendVt.length) persistLocal();
     unsubs.push(fsm.onSnapshot(profileRef(), { includeMetadataChanges: true }, onProfileSnap, onSyncError));
     var q = fsm.query(feedsCol(), fsm.orderBy("ts", "desc"), fsm.limit(500));
     unsubs.push(fsm.onSnapshot(q, { includeMetadataChanges: true }, onFeedsSnap, onSyncError));
     unsubs.push(fsm.onSnapshot(fsm.query(eventsCol(), fsm.orderBy("ts", "desc"), fsm.limit(500)), { includeMetadataChanges: true }, onEventsSnap, onEventsError));
     unsubs.push(fsm.onSnapshot(fsm.query(sleepsCol(), fsm.orderBy("start", "desc"), fsm.limit(500)), { includeMetadataChanges: true }, onSleepsSnap, onSleepsError));
     unsubs.push(fsm.onSnapshot(fsm.query(foodsCol(), fsm.orderBy("ts", "desc"), fsm.limit(500)), { includeMetadataChanges: true }, onFoodsSnap, onFoodsError));
+    unsubs.push(fsm.onSnapshot(fsm.query(vitsCol(), fsm.orderBy("ts", "desc"), fsm.limit(120)), { includeMetadataChanges: true }, onVitsSnap, onVitsError));
     render();
   }
   function onProfileSnap(snap) {
@@ -2406,13 +2432,15 @@
     if (ev.length) parts.push(ev.length + " soin" + (ev.length > 1 ? "s" : "") + (doses ? " dont " + doses + " Doliprane" : ""));
     if (sl.length) parts.push(sl.length + " sommeil" + (sl.length > 1 ? "s" : ""));
     if (fd.length) parts.push(fd.length + " repas");
+    var vtl = state.vits.filter(function (x) { return x.local; });
+    if (vtl.length) parts.push(vtl.length + " vitamine D");
     if (!parts.length) { el.hidden = true; return; }
     el.innerHTML = '<b>Pas encore sur l\'autre téléphone :</b> ' + parts.join(", ") + (doses ? '. Préviens l\'autre parent du Doliprane donné.' : ".");
     el.classList.toggle("dose", !!doses);
     el.hidden = false;
   }
 
-  function render() { renderMain(); try { syncQty(); syncDock(); renderSince(); checkClock(); document.body.classList.toggle("first-run", !state.profile && !state.feeds.length && !state.sleeps.length && !state.events.length && !state.foods.length); } catch (e) { /* ignoré */ } }
+  function render() { renderMain(); try { renderVit(); syncQty(); syncDock(); renderSince(); checkClock(); document.body.classList.toggle("first-run", !state.profile && !state.feeds.length && !state.sleeps.length && !state.events.length && !state.foods.length); } catch (e) { /* ignoré */ } }
   /* Une entrée « dans le futur » trahit une horloge décalée sur l'un des deux téléphones */
   var clockWarned = {};
   function checkClock() {
@@ -4019,7 +4047,7 @@
   function useCode(code) {
     if (state.mode === "shared") {
       stopSync();
-      state.feeds = []; state.events = []; state.evDenied = false; state.sleeps = []; state.slDenied = false; state.foods = []; state.fdDenied = false; state.profile = null; state.profileLocal = false;
+      state.feeds = []; state.events = []; state.evDenied = false; state.sleeps = []; state.slDenied = false; state.foods = []; state.fdDenied = false; state.vits = []; state.vtDenied = false; state.profile = null; state.profileLocal = false;
       state.mode = "local"; syncedCode = null;
     }
     if (state.mode !== "shared") {
@@ -4282,6 +4310,8 @@
     if (ev.length) { ev.forEach(function (e) { who[e.by] = 1; }); var ed = function (e) { return EVT[e.kind].label + (e.temp !== null ? " " + fmtTemp(e.temp) : "") + " à " + fmtTime(e.ts); }; rows.push([ev[0].ts, ev.map(ed).slice(0, 2).join(" · ") + (ev.length > 2 ? " · +" + (ev.length - 2) : ""), ev.map(function (e) { return [e.ts, ed(e)]; })]); }
     var fd = state.foods.filter(function (f) { return f.ts > sinceFrom && other(f); });
     if (fd.length) { fd.forEach(function (f) { who[f.by] = 1; }); rows.push([fd[0].ts, "Repas : " + fd.map(function (f) { return f.name; }).join(", "), fd.map(function (f) { return [f.ts, "Repas : " + f.name]; })]); }
+    var vt = state.vits.filter(function (v) { return v.ts > sinceFrom && other(v); });
+    if (vt.length) { vt.forEach(function (v) { who[v.by] = 1; }); rows.push([vt[0].ts, "Vitamine D donnée à " + fmtTime(vt[0].ts), vt.map(function (v) { return [v.ts, "Vitamine D"]; })]); }
     if (!rows.length) { el.hidden = true; return; }
     var names = Object.keys(who);
     $("sinceTitle").textContent = "Pendant ton absence, " + (names.length === 1 ? names[0] : "l'autre parent") + " a noté";
@@ -4298,6 +4328,61 @@
     $("sinceList").innerHTML = html + (n > rows.length ? '<li class="more"><button type="button" id="sinceMore">' + (sinceAll ? "Résumé" : "Tout voir (" + n + ")") + '</button></li>' : "");
     el.hidden = false;
   }
+  /* ---------- Vitamine D : une fois par jour, rappel le matin ---------- */
+  var VIT_HOUR = 9;
+  var VIT_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3 4 5.5 7 5.5 10.2a5.5 5.5 0 01-11 0C6.5 10.5 9 7.5 12 3.5z"/><path d="M10 14.5h4M12 12.5v4"/></svg>';
+  function vitsCol() { return fsm.collection(fsDb, "families", state.code, "vits"); }
+  function sendVit(ref, v) {
+    var d = { ts: v.ts }; if (v.by && !noBy()) d.by = v.by;
+    return fsm.setDoc(ref, d).catch(function (err) { if (err && err.code === "permission-denied") { vtDenied(v, ref.id); return; } writeFailed(err); });
+  }
+  function vtDenied(v, id) {
+    state.vtDenied = true;
+    var found = false; state.vits.forEach(function (x) { if (x.id === id) { x.local = true; found = true; } });
+    if (!found) { state.vits.push({ id: id, ts: v.ts, by: v.by, local: true }); state.vits.sort(function (a, b) { return b.ts - a.ts; }); }
+    persistLocal(); render();
+    if (!state.vtToast) { state.vtToast = true; toast("La vitamine D n'est pas encore partagée : elle reste sur ce téléphone pour l'instant."); }
+  }
+  function onVitsSnap(snap) {
+    var m = snap.metadata;
+    if (m.fromCache && snap.empty && !m.hasPendingWrites && state.vits.length) return;
+    var keep = state.vits.filter(function (x) { return x.local; });
+    state.vits = snap.docs.map(function (d) { var x = d.data() || {}; return { id: d.id, ts: Number(x.ts), by: cleanBy(x.by), local: false }; }).filter(function (v) { return isFinite(v.ts) && v.ts > 0; })
+      .concat(keep.filter(function (k) { return !snap.docs.some(function (d) { return d.id === k.id; }); }));
+    state.vits.sort(function (a, b) { return b.ts - a.ts; }); persistLocal(); render();
+  }
+  function onVitsError(e) { if (e && e.code === "permission-denied") state.vtDenied = true; render(); }
+  function vtShared() { return state.mode === "shared" && fsm && !state.vtDenied; }
+  function addVit(ts, by) {
+    if (vtShared()) { var ref = fsm.doc(vitsCol()); state.vits.unshift({ id: ref.id, ts: ts, by: by, local: false }); render(); sendVit(ref, { ts: ts, by: by }); return ref.id; }
+    var id = uid(); state.vits.unshift({ id: id, ts: ts, by: by, local: true }); persistLocal(); render(); return id;
+  }
+  function deleteVit(id) {
+    var ex = state.vits.filter(function (x) { return x.id === id; })[0];
+    if (vtShared() && ex && !ex.local) fsm.deleteDoc(fsm.doc(vitsCol(), id)).catch(writeFailed);
+    state.vits = state.vits.filter(function (x) { return x.id !== id; }); persistLocal(); render();
+  }
+  function vitToday() { var k = dayKey(Date.now()); for (var i = 0; i < state.vits.length; i++) if (dayKey(state.vits[i].ts) === k) return state.vits[i]; return null; }
+  function giveVit() {
+    if (vitToday()) return;
+    var now = Date.now(), id = addVit(now, curBy());
+    buzz(12);
+    toast("Vitamine D notée à " + fmtTime(now), function () { deleteVit(id); });
+  }
+  function renderVit() {
+    var v = vitToday(), now = Date.now(), due = !v && new Date(now).getHours() >= VIT_HOUR;
+    $("vitBanner").hidden = !due;
+    var t0 = midnight(now).getTime(), dots = "";
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(t0 - i * DAY + 3600000), k = iso(d), ok = state.vits.some(function (x) { return dayKey(x.ts) === k; });
+      dots += '<li class="' + (ok ? "ok" : i === 0 ? "today" : "") + '" title="' + d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric" }) + (ok ? " : donnée" : " : non notée") + '">' + d.toLocaleDateString("fr-FR", { weekday: "narrow" }) + '</li>';
+    }
+    $("vitCard").innerHTML = '<div class="vit-top"><span class="care-ic k-vit sm">' + VIT_IC + '</span><div class="vit-txt"><b>Vitamine D</b><span>' +
+      (v ? "Donnée à " + fmtTime(v.ts) + (v.by ? " par " + esc(v.by) : "") + (v.local && state.mode === "shared" ? " · sur ce téléphone seulement" : "") : due ? "Pas encore donnée aujourd'hui" : "Rappel à partir de " + pad(VIT_HOUR) + ":00") +
+      '</span></div>' + (v ? '<span class="vit-ok" aria-label="Donnée aujourd\'hui">✓</span>' : '<button type="button" class="vit-btn" data-vit>Donnée</button>') + '</div>' +
+      '<ul class="vit-week" aria-label="Vitamine D, 7 derniers jours">' + dots + '</ul>';
+  }
+
   /* ---------- Barre d'action en bas, selon la rubrique ---------- */
   function syncDock() {
     var d = $("dock"), on = curTab === "feeds";
@@ -4468,6 +4553,8 @@
   loadLocal();
   try { var savedCode = normCode(localStorage.getItem(LS_CODE)); if (validCode(savedCode)) state.code = savedCode; } catch (e) { /* ignoré */ }
   fillFeedChips(); document.querySelectorAll("[data-face]").forEach(function (x) { x.innerHTML = LIKE[x.getAttribute("data-face")][0]; }); bind(); bindRecap(); bindDock(); openSince();
+  document.querySelector("#vitBanner .care-ic").innerHTML = VIT_IC;
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-vit]")) giveVit(); });
   $("welcomeJoin").addEventListener("click", function () { openShare(); });
   $("sinceOk").addEventListener("click", function () { sinceDone = true; $("since").hidden = true; });
   $("since").addEventListener("click", function (e) { if (e.target.id === "sinceMore") { sinceAll = !sinceAll; renderSince(); } });

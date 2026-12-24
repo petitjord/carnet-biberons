@@ -59,6 +59,17 @@ service cloud.firestore {
             || (request.resource.data.by is string && request.resource.data.by.size() <= 20));
     }
 
+    // Vitamine D : une prise par jour (heure, et qui l'a donnée).
+    match /families/{code}/vits/{vitId} {
+      allow read, delete: if code.size() >= 16;
+      allow create, update: if code.size() >= 16
+        && request.resource.data.keys().hasOnly(['ts', 'by'])
+        && request.resource.data.keys().hasAll(['ts'])
+        && request.resource.data.ts is number
+        && (!('by' in request.resource.data)
+            || (request.resource.data.by is string && request.resource.data.by.size() <= 20));
+    }
+
     // Fiche du bébé
     match /families/{code}/baby/profile {
       allow read: if code.size() >= 16;
