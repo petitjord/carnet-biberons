@@ -1315,7 +1315,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v6.5 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v6.6 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -2920,17 +2920,22 @@
     if (!ongoingNap && lastEnd && nightStart(lastEnd.start) && now - lastEnd.end < 3 * 3600000 && (minOfDay(now) < 5 * 60 || now > bedTs - 45 * 60000)) return { night: true, on: null, wake: H.wake, napsN: napsN, src: src };
     /* Rythme standard : après l'heure du coucher (et jusqu'à 5 h), c'est le coucher qui est prévu, pas la journée du lendemain */
     if (now > bedTs + 3 * 3600000 && !(stdMode() && nightStart(now))) bedTs += DAY;
-    var done = todayNaps.length, ramp = function (k) { return napsN <= 0 ? 1.2 : 0.85 + 0.35 * Math.min(k, napsN) / napsN; };
+    /* Rythme standard : un sommeil commencé avant 7 h est la fin de la nuit, pas une sieste de la journée */
+    var done = stdMode() ? todayNaps.filter(function (x) { return minOfDay(x.start) >= 7 * 60; }).length : todayNaps.length, ramp = function (k) { return napsN <= 0 ? 1.2 : 0.85 + 0.35 * Math.min(k, napsN) / napsN; };
     /* Éveils de base selon la position (0 = premier du matin, napsN = dernier avant le coucher).
        Appris sur ses journées si le nombre de siestes est celui de ses habitudes, sinon rampe sur son éveil moyen. */
     var useL = src.naps === "habitude";
     var base = function (k) { return k >= napsN ? ((useL && H.wLast) || mid * 1.2) : k === 0 ? ((useL && H.wFirst) || mid * ramp(0)) : ((useL && H.wMid) || mid * ramp(k)); };
-    var capHi = src.naps === "réglage" || src.bed === "réglage" ? 1.8 : 1.25;
+    /* Rythme standard : les éveils restent dans le repère de son âge (on ajoute plutôt une petite sieste) */
+    var capHi = src.naps === "réglage" || src.bed === "réglage" ? 1.8 : stdMode() ? 1.1 : 1.25, catAt = stdMode() ? 1.15 : 1.45;
     /* Construit la journée avec R siestes restantes, en étirant ou resserrant les éveils pour viser l'heure du coucher */
     function build(R, cat) {
       var ws = [], lens = [], j;
-      for (j = 0; j < R; j++) { ws.push(base(done + j)); lens.push(cat && j === R - 1 ? 30 : napLen); }
-      ws.push(base(napsN));
+      /* Rythme standard : l'éveil dépend de l'heure (plus court le matin), pas du nombre de siestes déjà faites,
+         car les sommeils du petit matin comptent souvent comme des siestes */
+      var stdW = function (ts) { var h = new Date(ts).getHours(); return mid * (h < 12 ? 0.9 : h < 16 ? 1 : 1.1); }, clk = t;
+      for (j = 0; j < R; j++) { var w0 = stdMode() ? stdW(clk) : base(done + j), l0 = cat && j === R - 1 ? 30 : napLen; ws.push(w0); lens.push(l0); clk += (w0 + l0) * 60000; }
+      ws.push(stdMode() ? mid * 1.2 : base(napsN));
       var sumW = ws.reduce(function (x, y) { return x + y; }, 0), sumL = lens.reduce(function (x, y) { return x + y; }, 0);
       var raw = ((bedTs - t) / 60000 - sumL) / sumW, sc = Math.min(capHi, Math.max(0.8, raw));
       var cur = t, its = [], ok = true;
@@ -2939,7 +2944,7 @@
         if (st < now) { st = now; late = true; }
         var en = st + lens[j] * 60000;
         if (en + base(napsN) * 0.8 * 60000 > bedTs + 45 * 60000) ok = false;
-        its.push({ kind: cat && j === R - 1 ? "cat" : "nap", n: done + j + 1, start: late ? roundTo5(now) : roundTo5(st), end: roundTo5(en), late: late });
+        its.push({ kind: cat && j === R - 1 ? "cat" : "nap", n: todayNaps.length + j + 1, start: late ? roundTo5(now) : roundTo5(st), end: roundTo5(en), late: late });
         cur = en;
       }
       return { items: its, bed: cur + ws[R] * sc * 60000, raw: raw, ok: ok };
@@ -2948,7 +2953,7 @@
     for (var R = rem; R >= 0; R--) { var c = build(R, false); if (c.ok && (c.raw >= 0.75 || R === 0)) { plan = c; break; } }
     if (!plan) plan = build(0, false);
     /* Beaucoup trop de temps avant le coucher (sieste sautée, siestes très courtes) : petite sieste de 30 min, sauf réglage */
-    if (plan.raw > 1.45 && src.naps !== "réglage") { var c2 = build(plan.items.length + 1, true); if (c2.ok && c2.raw >= 0.8) plan = c2; }
+    if (plan.raw > catAt && src.naps !== "réglage") { var c2 = build(plan.items.length + 1, true); if (c2.ok && c2.raw >= 0.8) plan = c2; }
     var items = plan.items, bed = plan.bed, tol = src.bed === "réglage" ? 30 : 60;
     bed = Math.min(bedTs + tol * 60000, Math.max(bedTs - tol * 60000, bed));
     bed = Math.max(bed, now);
