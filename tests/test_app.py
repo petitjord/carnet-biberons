@@ -277,6 +277,18 @@ def main():
         p, errs = page(br, url, seed(), {"theme": json.dumps({"palette": "nuit", "mode": "dark"})})
         check("mode sombre appliqué", p.evaluate("document.documentElement.dataset.theme") == "dark")
 
+        # 10. Rythme standard (fiche) : écart fixe pour son âge, sans habitudes
+        fz = [{"id": "z%d" % k, "ts": T(16, 7, 0) - k * 150 * 60000, "ml": 180, "by": "Papa", "local": True} for k in range(12)]
+        d10 = seed(feeds=fz)
+        d10["profile"] = dict(d10["profile"], std=True)
+        p, errs = page(br, url, d10, now="2026-12-16T08:00:00+01:00")
+        check("rythme standard : biberon prévu 3 h 30 après", "10:30" in p.inner_text("#hero"), p.inner_text("#hero"))
+        p.click("#editBtn"); p.wait_for_timeout(300)
+        check("réglage Rythme standard affiché", p.locator("#fStd").input_value() == "1" and "Repères fixes" in p.inner_text("#fAuto"), p.inner_text("#fAuto"))
+        p.select_option("#fStd", ""); p.wait_for_timeout(100)
+        check("note des habitudes quand on repasse en auto", "habitudes" in p.inner_text("#fAuto"))
+        check("pas d'erreur JS (rythme standard)", not errs, errs)
+
         br.close()
     srv.shutdown()
     print("%d / %d tests réussis" % (ok, ok + fail))

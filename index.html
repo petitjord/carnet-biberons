@@ -1315,7 +1315,7 @@
 
     <footer class="foot">
       <p id="storage"></p>
-      <p class="jp-sig"><b>Carnet Biberons</b>v6.4 — Developed by J.P</p>
+      <p class="jp-sig"><b>Carnet Biberons</b>v6.5 — Developed by J.P</p>
     </footer>
   </div>
 
@@ -1458,6 +1458,7 @@
     <h3 class="set-h">Bébé</h3>
     <div class="field"><label for="fName">Prénom</label><input id="fName" maxlength="40" autocomplete="off"></div>
     <div class="field"><label for="fBirth">Date de naissance</label><input id="fBirth" type="date"></div>
+    <div class="field"><label for="fStd">Rythme des prévisions</label><select id="fStd"><option value="">S'adapter à ses habitudes</option><option value="1">Standard pour son âge</option></select></div>
     <div class="field two">
       <div><label for="fNaps">Siestes par jour</label><select id="fNaps"><option value="">Automatique</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
       <div><label for="fBed">Coucher visé</label><input id="fBed" type="time" step="300"></div>
@@ -1915,8 +1916,13 @@
     var p = { name: String(o.name || "Bébé").slice(0, 40), birthDate: o.birthDate };
     var n = Number(o.naps); if (n >= 1 && n <= 5 && Math.round(n) === n) p.naps = n;
     if (typeof o.bed === "string" && /^[0-2][0-9]:[0-5][0-9]$/.test(o.bed)) p.bed = o.bed;
+    if (o.std === true) p.std = true;
     return p;
   }
+  /* Rythme standard (réglage de la fiche) : repères fixes pour son âge, sans se caler sur les jours précédents */
+  function stdMode() { return !!(state.profile && state.profile.std); }
+  /* Écart standard entre deux biberons de jour, selon l'âge (en heures) */
+  function stdGapH(m) { return m < 1 ? 2.5 : m < 3 ? 3 : m < 6 ? 3.5 : 4; }
   function planFor(p) {
     var a = ageParts(p.birthDate, Date.now());
     var row = PLAN[Math.min(a.months, 12)];
@@ -2178,7 +2184,7 @@
     var next = nfd.night
       ? '<span class="v">À son réveil</span><span class="s">Il dort depuis ' + fmtTime(nfd.night.start) + (nextTs > now ? " · prévu vers " + fmtTime(nextTs) + " s'il se réveille" : " · le biberon attendra son réveil") + '</span>'
       : late
-      ? '<span class="v late">À donner maintenant</span><span class="s">' + (nfd.why ? "Prévu vers " + fmtTime(nextTs) + (noBirth() ? "" : ' · environ ' + pl.per + ' ml') : (nfd.perso ? "Son rythme : toutes les " : "Rythme habituel : toutes les ") + fmtDur(nfd.gap) + (noBirth() ? "" : ' · environ ' + pl.per + ' ml')) + '</span>' + (nfd.why ? '<span class="s why">' + nfd.why + '</span>' : '')
+      ? '<span class="v late">À donner maintenant</span><span class="s">' + (nfd.why ? "Prévu vers " + fmtTime(nextTs) + (noBirth() ? "" : ' · environ ' + pl.per + ' ml') : (nfd.perso ? "Son rythme : toutes les " : nfd.std ? "Rythme standard : toutes les " : "Rythme habituel : toutes les ") + fmtDur(nfd.gap) + (noBirth() ? "" : ' · environ ' + pl.per + ' ml')) + '</span>' + (nfd.why ? '<span class="s why">' + nfd.why + '</span>' : '')
       : '<span class="v">Vers ' + fmtTime(nextTs) + '</span><span class="s">dans ' + fmtDur(nextTs - now) + (noBirth() ? "" : ' · environ ' + pl.per + ' ml') + '</span>' + (nfd.why ? '<span class="s why">' + nfd.why + '</span>' : '');
     var html = '<div class="ring" role="img" aria-label="Dernier biberon il y a ' + fmtDur(elapsed) + '"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="52"/>' +
       '<circle class="ring-fg" cx="60" cy="60" r="52" stroke-dasharray="' + RING.toFixed(1) + '" stroke-dashoffset="' + (RING * (1 - frac)).toFixed(1) + '"/></svg>' +
@@ -2855,7 +2861,7 @@
     return out;
   }
   function sleepPlan() {
-    var a = ageParts(cur().birthDate, Date.now()), r = wakeRange(a.months), samples = wakeSamples(), mid = (r[0] + r[1]) / 2, perso = samples.length >= 5;
+    var a = ageParts(cur().birthDate, Date.now()), r = wakeRange(a.months), samples = wakeSamples(), mid = (r[0] + r[1]) / 2, perso = !stdMode() && samples.length >= 5;
     if (perso) mid = Math.min(r[1] * 1.2, Math.max(r[0] * 0.8, 0.5 * mid + 0.5 * median(samples)));
     var lo = perso ? mid - 15 : r[0], hi = perso ? mid + 15 : r[1];
     return { months: a.months, r: r, lo: lo, hi: hi, perso: perso, n: samples.length };
@@ -2868,6 +2874,7 @@
   function isNapRec(x) { return !nightStart(x.start) && (x.end === null || x.end - x.start < 4 * 3600000); }
   function minOfDay(ts) { var d = new Date(ts); return d.getHours() * 60 + d.getMinutes(); }
   function sleepHabits() {
+    if (stdMode()) return { napLen: null, bed: null, wake: null, naps: null, nNap: 0, nBed: 0, nDay: 0, wFirst: null, wMid: null, wLast: null };
     var now = Date.now(), t0 = midnight(now).getTime(), lim = t0 - 7 * DAY, done = state.sleeps.filter(function (x) { return x.end !== null && x.end > lim && x.start < t0; });
     var lens = done.filter(isNapRec).map(function (x) { return (x.end - x.start) / 60000; }).filter(function (m) { return m >= 15 && m <= 240; });
     var beds = [], wakes = [], counts = [], wf = [], wm = [], wl = [];
@@ -2911,7 +2918,8 @@
     else if (lastEnd && now - lastEnd.end < 14 * 3600000) t = lastEnd.end;
     else return null;
     if (!ongoingNap && lastEnd && nightStart(lastEnd.start) && now - lastEnd.end < 3 * 3600000 && (minOfDay(now) < 5 * 60 || now > bedTs - 45 * 60000)) return { night: true, on: null, wake: H.wake, napsN: napsN, src: src };
-    if (now > bedTs + 3 * 3600000) bedTs += DAY;
+    /* Rythme standard : après l'heure du coucher (et jusqu'à 5 h), c'est le coucher qui est prévu, pas la journée du lendemain */
+    if (now > bedTs + 3 * 3600000 && !(stdMode() && nightStart(now))) bedTs += DAY;
     var done = todayNaps.length, ramp = function (k) { return napsN <= 0 ? 1.2 : 0.85 + 0.35 * Math.min(k, napsN) / napsN; };
     /* Éveils de base selon la position (0 = premier du matin, napsN = dernier avant le coucher).
        Appris sur ses journées si le nombre de siestes est celui de ses habitudes, sinon rampe sur son éveil moyen. */
@@ -3000,7 +3008,7 @@
         pred = '<p class="sl-pred ' + lvl + '">' + (lvl === "late" ? "<b>Fenêtre d'éveil dépassée</b> : il risque d'être trop fatigué, c'est le moment de le coucher." :
           lvl === "now" ? "<b>C'est le bon moment</b> pour " + (bed ? "le coucher" : "la sieste") + " (jusqu'à " + hm(to) + ")." :
           "<b>" + what + "</b> entre " + hm(from) + " et " + hm(to) + ".") + '</p>' +
-          (slot ? "" : '<p class="sl-basis">' + (p.perso ? "Calculé sur ses " + p.n + " derniers éveils et son âge." : "Repère pour " + (p.months < 1 ? "un nouveau-né" : p.months + " mois") + " : " + fmtDur(p.r[0] * 60000) + " à " + fmtDur(p.r[1] * 60000) + " d'éveil. Ça s'affinera avec ses habitudes.") + '</p>');
+          (slot ? "" : '<p class="sl-basis">' + (p.perso ? "Calculé sur ses " + p.n + " derniers éveils et son âge." : "Repère pour " + (p.months < 1 ? "un nouveau-né" : p.months + " mois") + " : " + fmtDur(p.r[0] * 60000) + " à " + fmtDur(p.r[1] * 60000) + " d'éveil." + (stdMode() ? " Rythme standard choisi dans la fiche." : " Ça s'affinera avec ses habitudes.")) + '</p>');
       }
       card = '<div class="sl-state"><span class="sl-ic">' + SUN + '</span><div class="sl-txt"><span class="k">' + (last && now - last.end < 60000 ? "Vient de se réveiller" : "Éveillé depuis") + '</span><span class="v">' + (last ? (now - last.end < 60000 ? "à l'instant" : fmtDur(now - last.end)) : "—") + '</span>' +
         '<span class="s">' + (last ? "Réveillé à " + fmtTime(last.end) + (dayKey(last.end) !== dayKey(now) ? " (" + dayLabel(last.end).toLowerCase() + ")" : "") : "Note son premier dodo pour lancer les prévisions") + '</span></div></div>' + prog + pred +
@@ -3946,6 +3954,7 @@
   }
   /* Écart entre deux biberons : son vrai rythme de journée (médiane des 7 derniers jours) dès 6 mesures, sinon le repère de son âge */
   function feedGap(pl) {
+    if (stdMode() && !noBirth()) return { ms: stdGapH(pl.age.months) * 3600000, perso: false, std: true, n: 0 };
     var lim = Date.now() - 7 * DAY, out = [], f = state.feeds, i;
     for (i = 0; i + 1 < f.length && f[i + 1].ts > lim; i++) {
       var a = f[i + 1], b = f[i], h = new Date(a.ts).getHours(), g = b.ts - a.ts;
@@ -3962,6 +3971,7 @@
      petits réveils de moins de 45 min compris), sinon 19:15. En minutes, au-delà de 24 h si après minuit (00:15 = 1455). */
   var bedMemo = { k: "", v: null };
   function bedHabitRaw() {
+    if (stdMode()) return null;
     var now = Date.now(), f = state.sleeps[0], k = state.sleeps.length + "|" + (f ? f.id + ":" + f.end : "") + "|" + dayKey(now);
     if (bedMemo.k === k) return bedMemo.v;
     var t0 = midnight(now).getTime(), lim = t0 - 8 * DAY;
@@ -3979,22 +3989,23 @@
     bedMemo = { k: k, v: out.length >= 3 ? median(out.slice(-7)) : null };
     return bedMemo.v;
   }
-  function nightThreshold() { return (prefBed() || bedHabitRaw() || 19 * 60 + 15) - 45; }
+  function nightThreshold() { return (prefBed() || bedHabitRaw() || (stdMode() ? 19 * 60 + 30 : 19 * 60 + 15)) - 45; }
   function nightStart(ts) { var m = minOfDay(ts), mm = m < 12 * 60 ? m + 1440 : m; return mm >= nightThreshold() && mm < 1440 + 5 * 60; }
   function nightSleep() { var o = ongoingSleep(); return o && nightStart(o.start) ? o : null; }
   function nextFeed(pl) {
     var last = state.feeds[0];
     if (!last) return null;
-    var fg = feedGap(pl), gap = fg.ms, hist = usualBefore(0), usual = hist || pl.per, f = 1;
+    var fg = feedGap(pl), gap = fg.ms, hist = fg.std ? null : usualBefore(0), usual = hist || pl.per, f = 1;
     /* Plus tôt s'il a bu nettement moins que d'habitude (moins de 75 %, avec au moins 3 biberons d'historique).
        Plus tard seulement s'il a bu plus que le repère pour son âge. */
     var big = Math.max(usual, noBirth() ? usual : pl.per);
     if (hist && last.ml < hist * 0.75) f = Math.max(0.5, last.ml / hist);
+    else if (fg.std && last.ml < pl.per * 0.75) f = Math.max(0.5, last.ml / pl.per);
     else if (last.ml > big * 1.1) f = Math.min(1.15, last.ml / big);
     var ms = Math.round(gap * f / 300000) * 300000;
-    var why = f < 1 ? "plus tôt : il n'a bu que " + last.ml + " ml sur " + hist + " habituels" : f > 1 ? "un peu plus tard : il a bu plus que d'habitude (" + last.ml + " ml)" : "";
+    var why = f < 1 ? "plus tôt : il n'a bu que " + last.ml + " ml sur " + (hist || pl.per) + (hist ? " habituels" : " conseillés pour son âge") : f > 1 ? "un peu plus tard : il a bu plus que d'habitude (" + last.ml + " ml)" : "";
     /* Avant 2 mois, les tétées de nuit restent prévues normalement */
-    return { ts: last.ts + ms, ms: ms, gap: gap, perso: fg.perso, n: fg.n, factor: f, usual: usual, why: why, night: pl.age.months >= 2 ? nightSleep() : null };
+    return { ts: last.ts + ms, ms: ms, gap: gap, perso: fg.perso, std: !!fg.std, n: fg.n, factor: f, usual: usual, why: why, night: pl.age.months >= 2 ? nightSleep() : null };
   }
   /* Plusieurs biberons pris à moins de la moitié sur 24 h */
   function lowAppetite() {
@@ -4080,7 +4091,8 @@
     $("fBirth").max = iso(new Date());
     $("fNaps").value = state.profile && state.profile.naps ? String(state.profile.naps) : "";
     $("fBed").value = state.profile && state.profile.bed ? state.profile.bed : "";
-    try { var Hb = sleepHabits(), mo = ageParts(p.birthDate, Date.now()).months; $("fAuto").textContent = "Laisse vide pour suivre ses habitudes : en ce moment " + (Hb.naps || napsByAge(mo)) + " siestes et coucher vers " + clockMin(Hb.bed || 19 * 60 + 30) + (Hb.naps || Hb.bed ? " (d'après ses derniers jours)." : " (repère pour son âge)."); } catch (e4) { $("fAuto").textContent = ""; }
+    $("fStd").value = stdMode() ? "1" : "";
+    setAutoNote();
     syncFeteStyle();
     $("fDefault").value = defaultMl;
     $("fMe").value = curBy();
@@ -4091,6 +4103,15 @@
     $("sheetTitle").focus({ preventScroll: true });
   }
   function closeSheet() { $("sheet").hidden = true; $("editBtn").focus(); }
+  /* Texte sous les réglages de rythme : ce que l'appli utilise quand on laisse vide */
+  function setAutoNote() {
+    try {
+      var bd = $("fBirth").value || cur().birthDate, mo = ageParts(bd, Date.now()).months;
+      if ($("fStd").value === "1") { $("fAuto").textContent = "Repères fixes pour " + (mo < 1 ? "un nouveau-né" : mo + " mois") + " : un biberon toutes les " + fmtDur(stdGapH(mo) * 3600000) + " le jour, " + napsByAge(mo) + " siestes et coucher vers " + (mo < 3 ? "20:00" : "19:30") + ". Les siestes et le coucher ci-dessus passent avant, si tu les remplis."; return; }
+      var Hb = state.profile && state.profile.std ? { naps: null, bed: null } : sleepHabits();
+      $("fAuto").textContent = "Laisse vide pour suivre ses habitudes : en ce moment " + (Hb.naps || napsByAge(mo)) + " siestes et coucher vers " + clockMin(Hb.bed || 19 * 60 + 30) + (Hb.naps || Hb.bed ? " (d'après ses derniers jours)." : " (repère pour son âge).");
+    } catch (e4) { $("fAuto").textContent = ""; }
+  }
   async function submitProfile(e) {
     e.preventDefault();
     var err = "", birth = $("fBirth").value;
@@ -4103,6 +4124,7 @@
     var p = { name: ($("fName").value.trim() || "Bébé").slice(0, 40), birthDate: birth };
     var nv = parseInt($("fNaps").value, 10); if (nv >= 1 && nv <= 5) p.naps = nv;
     var bv = $("fBed").value; if (/^[0-2][0-9]:[0-5][0-9]$/.test(bv)) p.bed = bv;
+    if ($("fStd").value === "1") p.std = true;
     var me = cleanBy($("fMe").value);
     try { if (me) localStorage.setItem("carnet-biberons:moi", me); else localStorage.removeItem("carnet-biberons:moi"); } catch (e3) { /* ignoré */ }
     dm = Math.round(dm / 10) * 10;
@@ -4496,6 +4518,7 @@
     $("fCancel").addEventListener("click", closeSheet);
     $("sheetBack").addEventListener("click", closeSheet);
     $("profileForm").addEventListener("submit", submitProfile);
+    $("fStd").addEventListener("change", setAutoNote);
     $("shareBtn").addEventListener("click", function () { openShare(); });
     $("shareBack").addEventListener("click", closeShare);
     $("shareClose").addEventListener("click", closeShare);
